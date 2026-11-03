@@ -341,6 +341,28 @@
     margin-top: 4px;
   }
 
+  /* Start-date calendar (one month at a time) */
+  .slot-grid.cal-mode { display: block; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .cal-title { text-align: center; }
+  .cal-month { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-style: italic; color: var(--parchment); line-height: 1.2; }
+  .cal-left { font-size: 13px; color: var(--parchment-muted); margin-top: 2px; }
+  .cal-nav { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--ink-soft); color: var(--gold-bright); font-size: 22px; line-height: 1; cursor: pointer; transition: all var(--dur) var(--ease); }
+  .cal-nav:hover:not([disabled]) { border-color: var(--gold-dim); background: var(--ink-raised); }
+  .cal-nav[disabled] { opacity: 0.3; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--parchment-muted); padding-bottom: 4px; }
+  .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); font-size: 15px; font-family: inherit; }
+  .cal-blank { visibility: hidden; }
+  .cal-off { color: var(--parchment-muted); opacity: 0.35; }
+  .cal-taken { text-decoration: line-through; }
+  .cal-open { border: 1px solid var(--line); background: var(--ink-soft); color: var(--parchment); cursor: pointer; transition: all var(--dur) var(--ease); }
+  .cal-open:hover { border-color: var(--gold-dim); background: var(--ink-raised); }
+  .cal-open.selected { border-color: var(--gold-bright); background: rgba(201, 160, 95, 0.18); color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright) inset; font-weight: 600; }
+  .cal-tag { position: absolute; top: 2px; right: 4px; font-size: 10px; }
+  .cal-picked { margin-top: 14px; font-size: 14px; color: var(--parchment-muted); }
+  .cal-picked strong { color: var(--gold-bright); font-weight: 600; }
+
   /* Form Elements */
   label {
     font-size: 13px;
@@ -784,7 +806,7 @@
   <section class="step active" id="step0" aria-labelledby="step0Title">
     <div class="kicker">Milestone 1 of 4</div>
     <h2 id="step0Title">Choose Your Start Date</h2>
-    <p class="lead">Work for each month starts together on the first Monday. Pick the month you'd like to start in. Delivery is about five weeks after the start date. It's an estimate, and yours is set out in your agreement.</p>
+    <p class="lead">Pick the day you'd like work to start. Any highlighted date is open. Delivery is about five weeks after the start date. It's an estimate, and yours is set out in your agreement.</p>
     
     <div class="field">
       <label for="needBy">Need it by a certain date? (optional)</label>
@@ -1339,14 +1361,82 @@ async function loadData() {
   }
 }
 
+// Start-date calendar. Every open day the backend marks bookable is a start date
+// (get_slot_availability: status open, month under monthly_capacity, at least
+// studio_settings.min_notice_days away). One client per date: a taken date is greyed out.
+// The calendar shows one month at a time; the arrows move between months that have
+// dates. A deadline greys out the dates that would finish too late.
+let calMonth = null;      // 'YYYY-MM' shown in the calendar
+let calMonths = [];       // months that have at least one bookable date
+let calInfo = new Map();  // 'YYYY-MM-DD' -> { s, fits, est, rushTaken }
+
+function clearSlotSelection() {
+  state.slotId = null; state.slotLabel = ''; state.slotDate = null;
+  document.getElementById('toStep1').disabled = true;
+}
+
+function slotDateLabel(iso) {
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function drawCalendar() {
+  const grid = document.getElementById('slotGrid');
+  const idx = calMonths.indexOf(calMonth);
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7; // Monday first
+  const monthName = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const inMonth = slots.find(x => x.slot_date.slice(0, 7) === calMonth);
+  const left = inMonth ? Math.max(inMonth.capacity - inMonth.booked_count, 0) : 0;
+  const fitsHere = [...calInfo.values()].some(r => r.fits && r.s.slot_date.slice(0, 7) === calMonth);
+  const sub = left + ' place' + (left === 1 ? '' : 's') + ' left this month' + (fitsHere ? '' : ' · no dates here fit');
+
+  let html = `<div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month"${idx <= 0 ? ' disabled' : ''}>&lsaquo;</button>
+      <div class="cal-title"><div class="cal-month">${monthName}</div><div class="cal-left">${sub}</div></div>
+      <button type="button" class="cal-nav" id="calNext" aria-label="Next month"${idx >= calMonths.length - 1 ? ' disabled' : ''}>&rsaquo;</button>
+    </div><div class="cal-grid">`;
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+  for (let i = 0; i < lead; i++) html += '<div class="cal-day cal-blank"></div>';
+  for (let d = 1; d <= daysIn; d++) {
+    const iso = calMonth + '-' + String(d).padStart(2, '0');
+    const r = calInfo.get(iso);
+    if (r && r.fits) {
+      const sel = state.slotDate === iso;
+      const tag = (isRushRequested && document.getElementById('needBy').value) ? '<span class="cal-tag">⚡</span>' : '';
+      html += `<button type="button" class="cal-day cal-open${sel ? ' selected' : ''}" data-iso="${iso}" aria-pressed="${sel}" aria-label="Start ${slotDateLabel(iso)}">${d}${tag}</button>`;
+    } else {
+      const why = !r ? 'not available' : (r.s.taken ? 'already booked' : (r.rushTaken ? 'rush place taken this month' : 'too late for your date'));
+      html += `<div class="cal-day cal-off${r && r.s.taken ? ' cal-taken' : ''}" aria-label="${slotDateLabel(iso)}, ${why}" title="${why.charAt(0).toUpperCase() + why.slice(1)}">${d}</div>`;
+    }
+  }
+  html += '</div>';
+  if (state.slotDate) html += `<p class="cal-picked">Start date: <strong>${slotDateLabel(state.slotDate)}</strong></p>`;
+  grid.innerHTML = html;
+
+  const go = step => { calMonth = calMonths[idx + step]; drawCalendar(); };
+  document.getElementById('calPrev').addEventListener('click', () => go(-1));
+  document.getElementById('calNext').addEventListener('click', () => go(1));
+  grid.querySelectorAll('.cal-open').forEach(btn => btn.addEventListener('click', () => {
+    const r = calInfo.get(btn.dataset.iso);
+    state.slotId = r.s.id;
+    state.slotLabel = slotDateLabel(r.s.slot_date);
+    state.slotDate = r.s.slot_date;
+    document.getElementById('toStep1').disabled = false;
+    drawCalendar();
+  }));
+}
+
 function renderSlots() {
   const grid = document.getElementById('slotGrid');
   grid.innerHTML = '';
-  if (!slots.length) { 
-    grid.innerHTML = '<p class="loading-msg">No calendar slots currently open. Check back shortly or contact the studio.</p>'; 
-    return; 
+  grid.classList.add('cal-mode');
+  if (!slots.length) {
+    grid.innerHTML = '<p class="loading-msg">No start dates are open at the moment. Check back shortly or contact the studio.</p>';
+    return;
   }
-  
+
   const needBy = document.getElementById('needBy').value;
   const note = document.getElementById('needByNote');
   const rushBox = document.getElementById('rushOptionContainer');
@@ -1357,126 +1447,45 @@ function renderSlots() {
   earliestDeadline.setUTCDate(earliestDeadline.getUTCDate() + leadTimeWeeks * 7);
   const tooSoon = !!needBy && new Date(needBy + 'T00:00:00Z') < earliestDeadline;
 
-  // With no deadline entered, only offer the current month's open dates (rolling to the
-  // next month with room if this one is full). Once a deadline is entered, offer every
-  // start date, in any month, that the scheduling rules say will finish in time.
-  let listed = slots;
-  let monthNote = '';
-  if (!needBy) {
-    const fmtMonth = key => new Date(key + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const placesLeft = x => { const n = x.capacity - x.booked_count; return n + ' place' + (n === 1 ? '' : 's') + ' left this month.'; };
-    const todayKey = new Date().toISOString().slice(0, 7);
-    let key = todayKey;
-    let inMonth = slots.filter(x => x.slot_date.slice(0, 7) === key);
-    if (!inMonth.length) {
-      key = slots[0].slot_date.slice(0, 7);
-      inMonth = slots.filter(x => x.slot_date.slice(0, 7) === key);
-      monthNote = 'No start dates are left in ' + fmtMonth(todayKey) + ', so these are the next available dates (' + fmtMonth(key) + '). ' + placesLeft(inMonth[0]) + ' ';
-    } else {
-      monthNote = 'Showing available start dates for ' + fmtMonth(key) + '. ' + placesLeft(inMonth[0]) + ' ';
-    }
-    monthNote += 'Need it by a certain date? Enter it above to see the start dates that fit.';
-    listed = inMonth;
-  }
-  if (state.slotId && !listed.some(x => x.id === state.slotId)) {
-    state.slotId = null; state.slotLabel = ''; state.slotDate = null;
-    document.getElementById('toStep1').disabled = true;
-  }
+  // Normal turnaround: ~5 weeks (35 days) from the start date.
+  // Rush turnaround: about 2 weeks (14 days), one rush piece per month.
+  const estDays = isRushRequested ? 14 : 35;
+  // Keep a few days spare so slow feedback doesn't push delivery past the deadline.
+  const DEADLINE_BUFFER_DAYS = 5;
+  const needByDate = needBy ? new Date(needBy + 'T00:00:00Z') : null;
+  if (needByDate) needByDate.setUTCDate(needByDate.getUTCDate() - DEADLINE_BUFFER_DAYS);
 
+  calInfo = new Map();
   const shown = [];
-  listed.forEach(s => {
-    const el = document.createElement('div');
-    el.className = 'slot';
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    const remaining = s.capacity - s.booked_count;
-    const d = new Date(s.slot_date);
-    const dateLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    
-    // Normal turnaround: ~5 weeks (35 days) from slot start.
-    // Rush turnaround: about 2 weeks (14 days) from the start date, one rush piece per month.
-    const estDays = isRushRequested ? 14 : 35;
-    const est = new Date(s.slot_date); est.setUTCDate(est.getUTCDate() + estDays);
-    
-    // Keep a few days spare so slow feedback doesn't push delivery past the deadline.
-    const DEADLINE_BUFFER_DAYS = 5;
-    const needByDate = needBy ? new Date(needBy + 'T00:00:00Z') : null;
-    if (needByDate) needByDate.setUTCDate(needByDate.getUTCDate() - DEADLINE_BUFFER_DAYS);
-    let fits = false;
+  slots.forEach(s => {
+    const est = new Date(s.slot_date + 'T00:00:00Z'); est.setUTCDate(est.getUTCDate() + estDays);
     const rushTaken = isRushRequested && s.rushRemaining <= 0;
-    if (s.taken) {
-      fits = false;
-    } else if (rushTaken) {
-      fits = false;
-    } else if (!needBy) {
-      fits = true;
-    } else if (isRushRequested) {
-      fits = est <= needByDate;
-    } else {
-      fits = !tooSoon && est <= needByDate;
-    }
-
+    let fits;
+    if (s.taken || rushTaken) fits = false;
+    else if (!needBy) fits = true;
+    else if (isRushRequested) fits = est <= needByDate;
+    else fits = !tooSoon && est <= needByDate;
+    calInfo.set(s.slot_date, { s, fits, est, rushTaken });
     if (fits) { anyFits = true; shown.push(s); }
-
-    // Places left are stated once in the note under the date box, not on every date.
-    const statusNote = s.taken
-      ? 'Booked'
-      : (rushTaken
-        ? 'Rush place taken this month'
-        : (fits && needBy && isRushRequested
-          ? `Expedited finish by ${est.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-          : (fits ? '' : 'Too close to your date')));
-
-    el.setAttribute('aria-label', `${dateLabel}` + (s.taken ? ', already booked' : `, ${remaining} slot${remaining === 1 ? '' : 's'} available` + (fits ? '' : ', too late for your date')));
-    el.innerHTML = `<div class="d">${dateLabel}${isRushRequested && fits ? ' <span class="rush-badge-slot">⚡ Rush</span>' : ''}</div>${statusNote ? `<div class="m">${statusNote}</div>` : ''}`;
-    
-    if (!fits) {
-      el.classList.add('unavailable');
-      el.setAttribute('aria-disabled', 'true');
-      el.removeAttribute('tabindex');
-      if (state.slotId === s.id) { state.slotId = null; state.slotLabel = ''; state.slotDate = null; document.getElementById('toStep1').disabled = true; }
-      if (!needBy) grid.appendChild(el);
-      return;
-    }
-    
-    const select = () => {
-      document.querySelectorAll('.slot').forEach(x => { 
-        x.classList.remove('selected'); 
-        x.setAttribute('aria-pressed', 'false'); 
-      });
-      el.classList.add('selected');
-      el.setAttribute('aria-pressed', 'true');
-      state.slotId = s.id;
-      state.slotLabel = dateLabel;
-      state.slotDate = s.slot_date;
-      document.getElementById('toStep1').disabled = false;
-    };
-    
-    el.addEventListener('click', select);
-    el.addEventListener('keydown', (e) => { 
-      if (e.key === 'Enter' || e.key === ' ') { 
-        e.preventDefault(); 
-        select(); 
-      } 
-    });
-    if (state.slotId === s.id) { el.classList.add('selected'); el.setAttribute('aria-pressed', 'true'); }
-    grid.appendChild(el);
   });
 
-  if (needBy && !grid.children.length) {
-    grid.innerHTML = '<p class="loading-msg">No start date leaves enough time before your deadline. Try a later date, or contact the studio.</p>';
-  }
+  if (state.slotDate && !(calInfo.get(state.slotDate) || {}).fits) clearSlotSelection();
 
-  // Render guidance note and interactive Rush Commission option
+  calMonths = [...new Set(slots.map(x => x.slot_date.slice(0, 7)))];
+  calMonth = (state.slotDate && state.slotDate.slice(0, 7))
+    || (shown.length ? shown[0].slot_date.slice(0, 7) : calMonths[0]);
+  drawCalendar();
+
+  // Guidance note and the Rush Commission option
   if (!needBy) {
-    note.textContent = monthNote;
+    note.textContent = !shown.length ? 'Every open date has been booked. Check back shortly or contact the studio.' : shown.length + ' start dates are open between ' + slotDateLabel(shown[0].slot_date) + ' and ' + slotDateLabel(shown[shown.length - 1].slot_date) + '. Use the arrows to see other months. Need it by a certain date? Enter it above to see the dates that fit.';
     if (rushBox) rushBox.innerHTML = '';
   } else if (isRushRequested) {
     const formattedDate = new Date(needBy + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const anyRushLeft = slots.some(x => x.rushRemaining > 0);
     note.innerHTML = '<span style="color:var(--gold-bright);font-weight:600;">⚡ Rush Commission active (+30% priority turnaround).</span> ' + (!anyRushLeft
       ? 'The rush place is taken for every open month. Untick Rush to see standard dates, or contact the studio.'
-      : (anyFits ? 'Showing start dates where a rush finish (about two weeks) lands before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
+      : (anyFits ? 'Highlighted dates are start dates where a rush finish (about two weeks) lands before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
     if (rushBox) {
       rushBox.innerHTML = `
         <div class="rush-panel active">
@@ -1492,7 +1501,7 @@ function renderSlots() {
           </div>
           <p class="rush-desc">
             Your piece will be fast-tracked to deliver by <strong>${formattedDate}</strong>.
-            ${!anyFits ? '<br><span style="color:var(--err);font-weight:600;display:block;margin-top:6px;">No calendar weeks begin early enough to finish by that date. Please contact the studio directly below for emergency turnaround.</span>' : ''}
+            ${!anyFits ? '<br><span style="color:var(--err);font-weight:600;display:block;margin-top:6px;">No start date is early enough to finish by that date. Please contact the studio directly below for emergency turnaround.</span>' : ''}
           </p>
           ${!anyFits ? `
             <div style="margin-top:6px;">
@@ -1539,19 +1548,8 @@ function renderSlots() {
       });
     }
   } else {
-    note.textContent = 'Showing start dates where the estimated finish (about five weeks later) lands at least 5 days before your date, so a slow round of feedback does not put it at risk.';
+    note.textContent = 'Highlighted dates are start dates where the estimated finish (about five weeks later) lands at least 5 days before your date, so a slow round of feedback does not put it at risk. The latest is ' + slotDateLabel(shown[shown.length - 1].slot_date) + '.';
     if (rushBox) rushBox.innerHTML = '';
-  }
-
-  // State places left once, per month, after the availability check (deadline view)
-  if (needBy && shown.length) {
-    const perMonth = new Map();
-    shown.forEach(x => perMonth.set(x.slot_date.slice(0, 7), x.capacity - x.booked_count));
-    const name = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
-    const entries = [...perMonth];
-    note.insertAdjacentText('beforeend', entries.length === 1
-      ? ' ' + name(entries[0][0]) + ' has ' + entries[0][1] + ' place' + (entries[0][1] === 1 ? '' : 's') + ' left.'
-      : ' Places left: ' + entries.map(([k, n]) => name(k) + ' ' + n).join(' · ') + '.');
   }
 }
 document.getElementById('needBy').addEventListener('change', () => { if (slots.length) renderSlots(); });
