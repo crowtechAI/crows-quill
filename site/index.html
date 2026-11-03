@@ -15,6 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
+<script src="/site/lightbox.js" defer></script>
 
 <style>
   :root {
@@ -766,6 +767,27 @@
   .returning-banner a { color:var(--gold-bright); text-decoration:underline; font-size:13px; }
   .returning-hint { font-size:13.5px; color:var(--parchment-muted); margin:0 0 22px; }
   .returning-hint a { color:var(--gold-bright); text-decoration:underline; }
+  /* Repeat order: the piece being repeated, shown as a card so similar pieces can't be mixed up */
+  .rp-what { display:grid; grid-template-columns:88px 1fr; gap:14px 16px; align-items:start; background:var(--ink-soft); border:1px solid var(--line-gold); border-radius:12px; padding:14px; margin:0 0 18px; }
+  .rp-what .rp-media { width:88px; height:88px; }
+  .rp-what .thumb { position:relative; display:block; width:100%; height:100%; padding:0; border:1px solid var(--line-gold); border-radius:8px; overflow:hidden; background:var(--ink-raised); cursor:pointer; transition:border-color 250ms ease; }
+  .rp-what .thumb:hover { border-color:var(--gold-bright); }
+  .rp-what .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .rp-what .thumb-count { position:absolute; right:5px; bottom:5px; font-size:11px; font-weight:600; color:var(--parchment); background:rgba(14,12,21,0.82); border-radius:9999px; padding:1px 7px; }
+  .rp-what .thumb-ph { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border:1px dashed var(--line-gold); border-radius:8px; background:linear-gradient(160deg, var(--ink-raised), var(--ink-subtle)); color:var(--gold-bright); }
+  .rp-what .thumb-ph svg { width:32px; height:32px; }
+  .rp-what .rp-title { font-family:'Cormorant Garamond', Georgia, serif; font-size:22px; color:var(--parchment); line-height:1.15; }
+  .rp-what .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  .rp-what .chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; line-height:1.3; color:var(--parchment-dim); background:var(--ink-raised); border:1px solid var(--line); border-radius:9999px; padding:3px 10px; }
+  .rp-what .chip svg { width:13px; height:13px; flex:none; }
+  .rp-what .chip.key { color:var(--gold-luminous); background:var(--gold-soft); border-color:var(--line-gold); font-weight:600; }
+  .rp-what .rp-subject { font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-size:16px; color:var(--parchment-dim); line-height:1.35; margin:5px 0 0; }
+  .rp-what .rp-meta { font-size:12.5px; color:var(--parchment-muted); margin-top:6px; }
+  .rp-what .rp-meta .ref { font-family:'Cinzel', serif; letter-spacing:0.06em; color:var(--parchment-dim); }
+  .rp-what .rp-alt { grid-column:1 / -1; font-size:13px; color:var(--parchment-muted); border-top:1px solid var(--line); padding-top:10px; }
+  .rp-what .rp-alt a { color:var(--gold-bright); text-decoration:underline; }
+  @media (max-width:600px) { .rp-what { grid-template-columns:68px 1fr; } .rp-what .rp-media { width:68px; height:68px; } .rp-what .thumb-ph svg { width:26px; height:26px; } }
+  @media (prefers-reduced-motion:reduce) { .rp-what .thumb { transition:none; } }
 </style>
 <script src="/protect.js"></script>
 </head>
@@ -2187,6 +2209,46 @@ var REPEAT = null;
   const what = () => [REPEAT.typeLabel, ...REPEAT.extras].join(' + ');
 
   const preview = call({ action: 'preview', from: fromId });
+  // The same card details My Commissions shows (thumbnail, characters, who it shows, date), display only.
+  const detail = fetch(FN + 'portal-account', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ session, action: 'list' }) })
+    .then((r) => r.ok ? r.json() : {}).then((d) => (d.commissions || []).find((c) => c.id === fromId) || null).catch(() => null);
+  const ICON = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/><path d="M16 4.13a4 4 0 0 1 0 7.75"/><path d="M22 21v-1a7 7 0 0 0-4-6.3"/></svg>',
+    scene: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
+  };
+  const fmtDate = (d) => d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const SHORT_EXTRA = { 'Commercial merchandise licence': 'Merch licence' };
+  function whatCard(r, d) {
+    const label = r.typeLabel || '';
+    const framing = label.split(' — ')[0] || label;
+    const n = Number((label.match(/(\d+)\s+character/i) || [])[1] || 0);
+    const scene = /scene/i.test(label);
+    const imgs = (d && d.images) || [];
+    const media = imgs.length
+      ? `<button type="button" class="thumb" id="repeatThumb" aria-label="View images of commission ${esc(r.sourceRef)}"><img src="${esc(imgs[0].url)}" alt="" draggable="false">${imgs.length > 1 ? `<span class="thumb-count">${imgs.length}</span>` : ''}</button>`
+      : `<div class="thumb-ph" aria-hidden="true">${scene ? ICON.scene : (n > 1 ? ICON.users : ICON.user)}</div>`;
+    const chips = [n ? `<span class="chip key">${n > 1 ? ICON.users : ICON.user}${n} character${n === 1 ? '' : 's'}</span>` : '']
+      .concat((r.extras || []).filter((e) => !/^rush/i.test(e)).map((e) => `<span class="chip">+ ${esc(SHORT_EXTRA[e] || e)}</span>`)).filter(Boolean).join('');
+    const meta = [r.bookTitle ? esc(r.bookTitle) : '', d && d.createdAt ? 'Booked ' + fmtDate(d.createdAt) : '', `<span class="ref">Ref ${esc(r.sourceRef)}</span>`].filter(Boolean).join(' · ');
+    return `<div class="rp-media">${media}</div>
+      <div style="min-width:0;">
+        <div class="rp-title">${esc(framing)}</div>
+        ${chips ? `<div class="chips">${chips}</div>` : ''}
+        ${d && d.subject ? `<p class="rp-subject">${esc(d.subject)}</p>` : ''}
+        <div class="rp-meta">${meta}</div>
+      </div>
+      <div class="rp-alt">Same commission and extras as before. Want something different? <a href="/site/">Use the quick form instead</a>.</div>`;
+  }
+  function showWhat(r, d) {
+    const box = $('repeatWhat');
+    if (!box) return;
+    box.innerHTML = whatCard(r, d);
+    const t = $('repeatThumb');
+    if (t && d) t.addEventListener('click', () => {
+      if (typeof openLightbox === 'function') openLightbox(d.images.map((m) => ({ url: m.url, name: r.typeLabel, caption: `${r.typeLabel} · Ref ${r.sourceRef}${m.at ? ' · ' + fmtDate(m.at) : ''}` })), 0, t);
+    });
+  }
   // Wait for the quick returning-client form to switch on, then turn it into a repeat order.
   let tries = 0;
   const wait = setInterval(async () => {
@@ -2212,7 +2274,9 @@ var REPEAT = null;
     const label = [...part1.querySelectorAll('.section-label')].find((el) => /commissioned/i.test(el.textContent));
     if (label) {
       label.textContent = 'Your repeat commission';
-      label.insertAdjacentHTML('afterend', `<p id="repeatWhat" style="font-size:15px;color:var(--parchment);margin:0 0 18px;">${esc(what())}<br><span style="font-size:13px;color:var(--parchment-muted);">Same as commission ${esc(r.sourceRef)}. Want something different? <a href="/site/" style="color:var(--gold-bright);text-decoration:underline;">Use the quick form instead</a>.</span></p>`);
+      label.insertAdjacentHTML('afterend', '<div id="repeatWhat" class="rp-what"></div>');
+      showWhat(r, null);
+      detail.then((d) => { if (d) showWhat(r, d); });
     }
     hide($('framingOptions').closest('.field'));
     hide($('charOptions').closest('.field'));

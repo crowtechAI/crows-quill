@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="/config.js"></script>
+<script src="/site/lightbox.js" defer></script>
 
 <style>
   :root {
@@ -128,10 +129,57 @@
   .comm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .comm-actions a.btn-ghost { display: inline-flex; align-items: center; text-decoration: none; }
   .empty { color: var(--parchment-muted); font-size: 14.5px; }
-  .comm-actions .btn-repeat { padding: 10px 18px; min-height: 44px; font-size: 14px; text-decoration: none; }
+  .btn-repeat { padding: 10px 18px; min-height: 44px; font-size: 14px; text-decoration: none; white-space: nowrap; }
   .repeat-note { font-size: 13px; color: var(--parchment-muted); margin-top: 10px; }
   #repeatMsg { margin: 0 0 22px; }
-  .repeat-list { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+
+  /* Order the same again: one card per piece, with what tells similar pieces apart */
+  .rp-sec { margin: -8px 0 34px; }
+  .rp-sec h3 { font-size: 24px; margin-bottom: 4px; }
+  .rp-intro { font-size: 14px; color: var(--parchment-muted); margin-bottom: 16px; }
+  .rp-list { display: flex; flex-direction: column; gap: 12px; }
+  .rp-card { display: grid; grid-template-columns: 96px 1fr auto; grid-template-areas: "media head foot" "media desc foot"; gap: 0 18px; align-items: center; background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 14px 18px 14px 14px; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .rp-card:hover { border-color: var(--gold); box-shadow: 0 10px 26px rgba(0,0,0,0.35); }
+  .rp-media { grid-area: media; width: 96px; height: 96px; align-self: start; }
+  .rp-head { grid-area: head; align-self: end; min-width: 0; }
+  .rp-desc { grid-area: desc; align-self: start; min-width: 0; }
+  .thumb { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--line-gold); border-radius: var(--radius-md); overflow: hidden; background: var(--ink-raised); cursor: pointer; transition: border-color var(--dur) var(--ease); }
+  .thumb:hover { border-color: var(--gold-bright); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .thumb-count { position: absolute; right: 5px; bottom: 5px; font-size: 11px; font-weight: 600; color: var(--parchment); background: rgba(14,12,21,0.82); border-radius: var(--radius-full); padding: 1px 7px; }
+  .thumb-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; border: 1px dashed var(--line-gold); border-radius: var(--radius-md); background: linear-gradient(160deg, var(--ink-raised), var(--ink-subtle)); color: var(--gold-bright); }
+  .thumb-ph svg { width: 34px; height: 34px; }
+  .thumb-ph span { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--parchment-muted); }
+  .rp-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 500; color: var(--parchment); line-height: 1.15; }
+  .rp-subject { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 16px; color: var(--parchment-dim); line-height: 1.35; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .rp-meta { font-size: 12.5px; color: var(--parchment-muted); margin-top: 6px; }
+  .rp-meta .ref { font-family: 'Cinzel', serif; letter-spacing: 0.06em; color: var(--parchment-dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1.3; color: var(--parchment-dim); background: var(--ink-raised); border: 1px solid var(--line); border-radius: var(--radius-full); padding: 3px 10px; }
+  .chip svg { width: 13px; height: 13px; flex: none; }
+  .chip.key { color: var(--gold-luminous); background: var(--gold-soft); border-color: var(--line-gold); font-weight: 600; }
+  .rp-foot { grid-area: foot; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+  .rp-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: var(--parchment); line-height: 1; }
+  .rp-price small { display: block; font-family: 'Inter', sans-serif; font-size: 11.5px; color: var(--parchment-muted); margin-top: 4px; }
+  .rp-more { margin-top: 12px; }
+  @media (max-width: 600px) {
+    .rp-card { grid-template-columns: 64px 1fr; grid-template-areas: "media head" "desc desc" "foot foot"; padding: 14px; gap: 0 14px; }
+    .rp-media { width: 64px; height: 64px; align-self: center; }
+    .rp-head { align-self: center; }
+    .rp-desc { margin-top: 4px; }
+    .thumb-ph svg { width: 26px; height: 26px; } .thumb-ph span { display: none; }
+    .rp-foot { margin-top: 12px; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+    .rp-price { font-size: 24px; }
+  }
+
+  /* The same details on each commission in the list */
+  .comm-what { display: flex; gap: 14px; align-items: flex-start; margin: -2px 0 14px; }
+  .comm-what .comm-thumb { width: 64px; height: 64px; flex: none; }
+  .comm-what .chips { margin-top: 0; }
+  .comm-what .rp-subject { font-size: 15px; margin-top: 6px; }
+  .comm-what .chips + .rp-subject { margin-top: 6px; }
+  .comm-what > div > .rp-subject:first-child { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .rp-card, .thumb { transition: none; } }
   .filter { display: flex; gap: 8px; margin-bottom: 16px; }
   .filter button { background: transparent; border: 1px solid var(--line); color: var(--parchment-muted); border-radius: var(--radius-full); padding: 6px 14px; font-size: 13px; cursor: pointer; }
   .filter button.on { border-color: var(--gold-bright); color: var(--parchment); background: var(--gold-soft); }
@@ -208,13 +256,16 @@
       <div>
         <h3>Commission a new piece</h3>
         <p>Your details are already on file, so the form is much shorter. You'll still see the full price before you commit.</p>
-        <div id="repeatCta" style="display:none;margin-top:10px;">
-          <p>Want the same again? Book and pay straight away at the price you paid last time, with no waiting for a quote:</p>
-          <div class="repeat-list" id="repeatList"></div>
-        </div>
       </div>
       <a class="btn" href="/site/">Book a new piece</a>
     </div>
+
+    <section class="rp-sec" id="repeatCta" style="display:none;" aria-labelledby="repeatHead">
+      <h3 id="repeatHead">Order the same again</h3>
+      <p class="rp-intro">Book and pay straight away at the price you paid last time, with no waiting for a quote. Choose the piece you'd like repeated:</p>
+      <div class="rp-list" id="repeatList"></div>
+      <button type="button" class="linkish rp-more" id="repeatMore" style="display:none;"></button>
+    </section>
 
     <div class="filter" id="filterBar" style="display:none;">
       <button type="button" data-f="active" class="on">Current</button>
@@ -303,6 +354,73 @@ const STATUS = {
 const STAGE = { enquiry: 1, quoted: 1, accepted: 2, in_progress: 3, delivered: 4 };
 const DONE = new Set(['delivered', 'declined', 'cancelled']);
 
+// ---------- What tells one piece from another ----------
+const ICON = {
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/><path d="M16 4.13a4 4 0 0 1 0 7.75"/><path d="M22 21v-1a7 7 0 0 0-4-6.3"/></svg>',
+  scene: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
+};
+const charsText = (n) => n ? `${n} character${n === 1 ? '' : 's'}` : '';
+const SHORT_EXTRA = { merch: 'Merch licence', rush: 'Rush' };
+// Chips: number of characters first (the usual difference), then every extra.
+function chipsFor(c, { dropRush = false, noChars = false } = {}) {
+  const out = [];
+  if (c.characters && !noChars) out.push(`<span class="chip key">${c.characters > 1 ? ICON.users : ICON.user}${charsText(c.characters)}</span>`);
+  (c.extras || []).forEach((e) => {
+    if (dropRush && e.id === 'rush') return;
+    out.push(`<span class="chip">+ ${esc(SHORT_EXTRA[e.id] || e.label)}</span>`);
+  });
+  return out.length ? `<div class="chips">${out.join('')}</div>` : '';
+}
+// Latest progress image (opens the viewer), or a placeholder showing the framing.
+const LB = [];
+function thumbFor(c, cls) {
+  const imgs = c.images || [];
+  if (imgs.length) {
+    const i = LB.push(imgs.map((m) => ({ url: m.url, name: c.typeLabel, caption: `${c.typeLabel} · Ref ${c.id.slice(0, 8).toUpperCase()}${m.at ? ' · ' + fmtDate(m.at) : ''}` }))) - 1;
+    return `<button type="button" class="thumb ${cls || ''}" data-lb="${i}" aria-label="View images of ${esc(c.typeLabel)}, ref ${esc(c.id.slice(0, 8).toUpperCase())}"><img src="${esc(imgs[0].url)}" alt="" loading="lazy" draggable="false">${imgs.length > 1 ? `<span class="thumb-count">${imgs.length}</span>` : ''}</button>`;
+  }
+  if (cls) return ''; // list cards only show a thumbnail when there is a real image
+  const icon = c.category === 'illustrated_scene' ? ICON.scene : (c.characters > 1 ? ICON.users : ICON.user);
+  return `<div class="thumb-ph" aria-hidden="true">${icon}<span>${esc(c.framing ? c.framing.split(',')[0] : 'Commission')}</span></div>`;
+}
+function wireThumbs(root) {
+  root.querySelectorAll('[data-lb]').forEach((b) => b.addEventListener('click', () => {
+    if (typeof openLightbox === 'function') openLightbox(LB[Number(b.dataset.lb)], 0, b);
+  }));
+}
+const REPEAT_SHOWN = 4;
+let repeatAll = false;
+function renderRepeat() {
+  const repeatable = commissions.filter((c) => c.repeatPrice);
+  $('repeatCta').style.display = repeatable.length ? 'block' : 'none';
+  const shown = repeatAll ? repeatable : repeatable.slice(0, REPEAT_SHOWN);
+  $('repeatList').innerHTML = shown.map((c) => {
+    const ref = c.id.slice(0, 8).toUpperCase();
+    const meta = [c.bookTitle ? esc(c.bookTitle) : '', `Booked ${fmtDate(c.createdAt)}`, esc(STATUS[c.status] || c.status), `<span class="ref">Ref ${esc(ref)}</span>`].filter(Boolean).join(' · ');
+    return `<article class="rp-card">
+      <div class="rp-media">${thumbFor(c)}</div>
+      <div class="rp-head">
+        <div class="rp-title">${esc(c.framing || c.typeLabel)}</div>
+        ${chipsFor(c, { dropRush: true })}
+      </div>
+      <div class="rp-desc">
+        ${c.subject ? `<p class="rp-subject">${esc(c.subject)}</p>` : ''}
+        <div class="rp-meta">${meta}</div>
+      </div>
+      <div class="rp-foot">
+        <div class="rp-price">${money(c.repeatPrice)}<small>Same as last time</small></div>
+        <a class="btn btn-repeat" href="/site/?repeat=${encodeURIComponent(c.id)}" aria-label="Order again: ${esc(c.typeLabel)}${c.extras && c.extras.length ? ' with ' + esc(c.extras.filter((e) => e.id !== 'rush').map((e) => e.label).join(', ')) : ''}, ref ${esc(ref)}, ${money(c.repeatPrice)}">Order again &rarr;</a>
+      </div>
+    </article>`;
+  }).join('');
+  const more = $('repeatMore');
+  more.style.display = repeatable.length > REPEAT_SHOWN ? 'inline' : 'none';
+  more.textContent = repeatAll ? 'Show fewer' : `Show all ${repeatable.length} pieces`;
+  wireThumbs($('repeatList'));
+}
+$('repeatMore').addEventListener('click', () => { repeatAll = !repeatAll; renderRepeat(); });
+
 function paymentNote(c) {
   if (c.status === 'declined' || c.status === 'cancelled') return '';
   if (c.balancePaid) return 'Paid in full. Thank you!';
@@ -326,6 +444,7 @@ function renderList() {
         <div><div class="comm-title">${esc(c.typeLabel)}</div><div class="comm-sub">${c.bookTitle ? esc(c.bookTitle) + ' · ' : ''}Booked ${fmtDate(c.createdAt)} · Ref ${esc(c.id.slice(0, 8).toUpperCase())}${c.isRepeat ? ' · Repeat order' : ''}</div></div>
         <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
       </div>
+      ${(c.images && c.images.length) || c.subject || (c.extras && c.extras.length) ? `<div class="comm-what">${thumbFor(c, 'comm-thumb')}<div style="min-width:0;">${chipsFor(c, { noChars: true })}${c.subject ? `<p class="rp-subject">${esc(c.subject)}</p>` : ''}</div></div>` : ''}
       ${ended ? '' : `<div class="steps">${[1, 2, 3, 4].map((i) => `<div class="${i <= stage ? 'on' : ''}"></div>`).join('')}</div>
       <div class="steps-labels"><div>Agreement</div><div>Booked</div><div>In progress</div><div>Delivered</div></div>`}
       <div class="comm-grid">
@@ -335,10 +454,11 @@ function renderList() {
         <div><span>Progress updates</span>${c.updatesCount ? `${c.updatesCount}${c.latestUpdateAt ? ', latest ' + fmtDate(c.latestUpdateAt) : ''}` : 'None yet'}</div>
       </div>
       ${note ? `<div class="pay-note">${esc(note)}</div>` : ''}
-      <div class="comm-actions"><a class="btn-ghost" href="${esc(c.portalUrl)}">View details, updates &amp; files &rarr;</a>${c.repeatPrice ? `<a class="btn btn-repeat" href="/site/?repeat=${encodeURIComponent(c.id)}">Order this again · ${money(c.repeatPrice)}</a>` : ''}</div>
-      ${c.repeatPrice ? '<p class="repeat-note">Same commission at the price you paid last time. Add the brief for the new piece, pick a start date and pay in full to confirm. No waiting for a quote.</p>' : ''}
+      <div class="comm-actions"><a class="btn-ghost" href="${esc(c.portalUrl)}">View details, updates &amp; files &rarr;</a>${c.repeatPrice ? `<a class="btn btn-repeat" href="/site/?repeat=${encodeURIComponent(c.id)}" aria-label="Order this again: ${esc(c.typeLabel)}, ref ${esc(c.id.slice(0, 8).toUpperCase())}, ${money(c.repeatPrice)}">Order this again · ${money(c.repeatPrice)}</a>` : ''}</div>
+      ${c.repeatPrice ? '<p class="repeat-note">Same commission and extras at the price you paid last time. Add the brief for the new piece, pick a start date and pay in full to confirm. No waiting for a quote.</p>' : ''}
     </article>`;
   }).join('');
+  wireThumbs($('commList'));
 }
 
 async function loadDashboard() {
@@ -353,9 +473,8 @@ async function loadDashboard() {
   $('dashEmail').innerHTML = `Signed in as <strong>${esc(p.email)}</strong>`;
   $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
   commissions = data.commissions || [];
-  const repeatable = commissions.filter((c) => c.repeatPrice).slice(0, 3);
-  $('repeatCta').style.display = repeatable.length ? 'block' : 'none';
-  $('repeatList').innerHTML = repeatable.map((c) => `<a class="btn-ghost" href="/site/?repeat=${encodeURIComponent(c.id)}">Order again: ${esc(c.typeLabel)}${c.bookTitle ? ' (' + esc(c.bookTitle) + ')' : ''} · ${money(c.repeatPrice)} &rarr;</a>`).join('');
+  LB.length = 0;
+  renderRepeat();
   const active = commissions.filter((c) => !DONE.has(c.status)).length;
   $('filterBar').style.display = commissions.length ? 'flex' : 'none';
   if (!active && filter === 'active') { filter = 'all'; document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); }
