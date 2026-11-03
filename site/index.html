@@ -360,6 +360,7 @@
   .cal-open:hover { border-color: var(--gold-dim); background: var(--ink-raised); }
   .cal-open.selected { border-color: var(--gold-bright); background: rgba(201, 160, 95, 0.18); color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright) inset; font-weight: 600; }
   .cal-tag { position: absolute; top: 2px; right: 4px; font-size: 10px; }
+  @media (min-width: 600px) { .cal-day { aspect-ratio: auto; height: 54px; } }
   .cal-picked { margin-top: 14px; font-size: 14px; color: var(--parchment-muted); }
   .cal-picked strong { color: var(--gold-bright); font-weight: 600; }
 
