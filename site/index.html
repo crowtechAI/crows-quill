@@ -737,6 +737,12 @@
   @media (max-width: 768px) {
     input, select, textarea, input.sign-field { font-size: 16px !important; }
   }
+  .returning-banner { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border:1px solid var(--line-gold); border-radius:8px; padding:14px 18px; margin:0 0 26px; font-size:14px; color:var(--parchment-dim); }
+  .returning-banner strong { color:var(--parchment); font-weight:600; }
+  .returning-banner .rb-id { font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.08em; color:var(--gold-luminous); background:rgba(201,160,95,0.12); border:1px solid var(--line-gold); border-radius:9999px; padding:2px 10px; margin-left:4px; }
+  .returning-banner a { color:var(--gold-bright); text-decoration:underline; font-size:13px; }
+  .returning-hint { font-size:13.5px; color:var(--parchment-muted); margin:0 0 22px; }
+  .returning-hint a { color:var(--gold-bright); text-decoration:underline; }
 </style>
 <script src="/protect.js"></script>
 </head>
@@ -754,6 +760,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         <span>Back to Overview</span>
       </a>
+      <a href="/site/account/" class="back-home" id="navAccountLink">My Commissions</a>
       <a href="/site/track.html" class="back-home">Track Commission</a>
     </div>
   </div>
@@ -768,6 +775,10 @@
     <div class="seg" id="seg3"></div>
     <div class="seg" id="seg4"></div>
   </div>
+
+  <!-- Returning clients: who's booking, and the way back to the full form -->
+  <div id="returningBanner" class="returning-banner" style="display:none;"></div>
+  <p id="returningHint" class="returning-hint" style="display:none;">Booked with us before? <a href="/site/account/">Sign in</a> for a much quicker form.</p>
 
   <!-- Step 0: Slot Selection -->
   <section class="step active" id="step0" aria-labelledby="step0Title">
@@ -1782,7 +1793,9 @@ document.getElementById('toStep2').addEventListener('click', async () => {
   btn.textContent = 'Computing quote…';
 
   try {
-    const { data: quoteData, error } = await sb.rpc('create_commission_and_quote', {
+    const { data: quoteData, error } = RETURNING ? await RETURNING.createQuote({
+      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds
+    }) : await sb.rpc('create_commission_and_quote', {
       p_slot_id: state.slotId,
       p_author_name: name,
       p_author_email: email,
@@ -1987,5 +2000,131 @@ document.getElementById('intendedUse').addEventListener('change', (ev) => {
 loadData();
 </script>
 
+<script>
+// ---------- Returning clients: quick booking form ----------
+// When a client is signed in to their account (see /site/account/), this page skips everything
+// already on file (name, email, author details), shows the brief as one screen with a single
+// description box, and books through the portal-book function so the commission is tied to
+// their account email. Start date, live price, formal quote and signed agreement are unchanged.
+// Add ?full=1 to the URL to use the full form instead.
+var RETURNING = null;
+(function () {
+  const SKEY = 'cq_client_session';
+  const session = localStorage.getItem(SKEY);
+  const full = new URLSearchParams(location.search).get('full') === '1';
+  const FN = window.SUPABASE_URL + '/functions/v1/';
+  const KEY = window.SUPABASE_ANON_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function call(fn, body) {
+    const r = await fetch(FN + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    return { status: r.status, data };
+  }
+  if (!session) { $('returningHint').style.display = 'block'; return; }
+  if (full) {
+    $('returningBanner').innerHTML = '<span>You\'re using the full booking form.</span><a href="/site/">Use my quick returning-client form</a>';
+    $('returningBanner').style.display = 'flex';
+    return;
+  }
+  call('portal-account', { session, action: 'profile' }).then(({ status, data }) => {
+    if (status === 401) { localStorage.removeItem(SKEY); $('returningHint').style.display = 'block'; return; }
+    if (status !== 200 || !data.profile) return; // fall back to the full form
+    enable(data.profile, data.books || []);
+  }).catch(() => {});
+
+  function hide(el) { if (el) el.style.display = 'none'; }
+  function enable(profile, books) {
+    RETURNING = {
+      profile,
+      async createQuote({ book, typeId, brief, slotId, extraIds }) {
+        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds });
+        if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions, or use the full form (add ?full=1 to this page\'s address).') };
+        if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'An error occurred while calculating your quote. Please retry.') };
+        return { data: data.quote, error: null };
+      },
+    };
+
+    $('returningBanner').innerHTML = `<span>Booking as <strong>${esc(profile.name || profile.email)}</strong>${profile.clientRef ? ` <span class="rb-id">${esc(profile.clientRef)}</span>` : ''} &middot; quick form for returning clients</span>` +
+      `<span><a href="/site/account/">My commissions</a> &nbsp;&middot;&nbsp; <a href="/site/?full=1">Use the full form</a></span>`;
+    $('returningBanner').style.display = 'flex';
+
+    // Details on file: filled in from the account and hidden.
+    $('name').value = profile.name || profile.email;
+    $('email').value = profile.email;
+    hide($('name').closest('.field'));
+    hide($('email').parentElement);
+    ['authorBiz', 'series', 'published'].forEach((id) => hide($(id).closest('.row')));
+
+    // Book: pick one from previous commissions, or add a new one.
+    const bookInput = $('book');
+    $('book').previousElementSibling.textContent = 'Which book is this for?';
+    if (books.length) {
+      const sel = document.createElement('select');
+      sel.id = 'bookPick';
+      sel.innerHTML = books.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('') + '<option value="__new">A new book or series…</option>';
+      bookInput.parentElement.insertBefore(sel, bookInput);
+      bookInput.style.marginTop = '10px';
+      const sync = () => {
+        const isNew = sel.value === '__new';
+        bookInput.style.display = isNew ? '' : 'none';
+        bookInput.value = isNew ? '' : sel.value;
+        if (isNew) bookInput.focus();
+      };
+      sel.addEventListener('change', sync);
+      sync();
+    }
+
+    // Art brief: one description box instead of six.
+    ['charDetails', 'poseNotes', 'sceneNotes', 'moodNotes'].forEach((id) => hide($(id).closest('.field')));
+    hide($('mustInclude').closest('.row'));
+    const part2Label = document.querySelector('#step1Part2 .section-label');
+    if (part2Label) part2Label.textContent = 'Describe the piece';
+    $('brief').previousElementSibling.textContent = 'What would you like this time? *';
+    $('brief').placeholder = 'Characters (or "same as last time"), pose and expression, scene, mood and colours, plus anything it must or mustn\'t include. Link a moodboard if you have one.';
+    $('brief').style.minHeight = '170px';
+
+    // The rest of the flow comes back to the account.
+    const home = document.querySelector('#step4 a.btn-ghost[href="/"]');
+    if (home) { home.href = '/site/account/'; home.textContent = 'Back to My Commissions'; }
+    const navAcct = $('navAccountLink'); if (navAcct) navAcct.textContent = 'My Commissions';
+  }
+
+  // One screen instead of two parts.
+  const originalShowPart = showStep1Part;
+  showStep1Part = function (n) {
+    if (!RETURNING) return originalShowPart(n);
+    $('step1Part1').style.display = '';
+    $('step1Part2').style.display = '';
+    $('step1Row1').style.display = 'none';
+    $('step1Row2').style.display = '';
+    $('step1Title').textContent = 'Your new piece';
+    $('step1PartLabel').textContent = 'Quick form';
+    $('step1Error').style.display = 'none';
+    const t = $('step1Title'); if (t.scrollIntoView) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  // "Back" on the single screen returns to the start date, and a description is required
+  // because the detailed questions are gone. Document-level capture runs before the page's own handlers.
+  document.addEventListener('click', (e) => {
+    if (!RETURNING || !e.target.closest) return;
+    if (e.target.closest('#backToPart1')) {
+      e.stopPropagation();
+      showStep('step0');
+    } else if (e.target.closest('#toStep2') && !$('brief').value.trim()) {
+      e.stopPropagation();
+      const err = $('step1Error');
+      err.textContent = 'Please describe the piece you\'d like.';
+      err.style.display = 'block';
+      $('brief').focus();
+    }
+  }, true);
+  // In the studio's copy of the brief, the single box reads as the description.
+  const originalComposeBrief = composeBrief;
+  composeBrief = function () {
+    const b = originalComposeBrief();
+    return RETURNING && b ? b.replace('Other brief notes: ', 'Description: ') : b;
+  };
+})();
+</script>
 </body>
 </html>

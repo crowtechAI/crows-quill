@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Your client account at The Crow's Quill: every commission in one place, and quick booking for returning clients.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0c15">
+<meta name="robots" content="noindex">
+<title>My Commissions — The Crow's Quill</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+
+<style>
+  :root {
+    --ink: #0e0c15; --ink-subtle: #14111f; --ink-soft: #1a1628; --ink-raised: #221d33; --ink-surface: #2b2540;
+    --gold-dim: #8a6b3c; --gold: #b08a4e; --gold-bright: #c9a05f; --gold-luminous: #dfba77; --gold-soft: rgba(201,160,95,0.12);
+    --parchment: #f4efe6; --parchment-dim: #d5cbba; --parchment-muted: #8d859b; --text-body: #cdc4d9;
+    --line: rgba(205,196,217,0.12); --line-gold: rgba(201,160,95,0.22);
+    --ok: #6e8f6b; --ok-glow: rgba(110,143,107,0.2); --err: #d98fa0; --err-bg: rgba(217,143,160,0.08);
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 14px; --radius-full: 9999px;
+    --ease: cubic-bezier(0.4,0,0.2,1); --dur: 250ms;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1100px 600px at 50% -10%, var(--ink-soft) 0%, var(--ink) 65%) fixed;
+    color: var(--text-body); font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; color: var(--parchment); line-height: 1.15; }
+  a { color: var(--gold-bright); text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+  .nav-header { background: rgba(14,12,21,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+  .nav-wrap { max-width: 720px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .brand-logo { display: flex; align-items: center; }
+  .brand-logo img { height: 42px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(201, 160, 95, 0.18)); }
+  .back-home { font-size: 13.5px; color: var(--parchment-muted); }
+  .back-home:hover { color: var(--parchment); }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 120px; }
+  .kicker { font-family: 'Cinzel', serif; color: var(--gold-bright); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: clamp(28px, 4vw, 36px); margin-bottom: 10px; }
+  .lead { color: var(--parchment-muted); margin-bottom: 32px; }
+
+  label { font-size: 13px; font-weight: 600; color: var(--parchment-dim); margin-bottom: 8px; display: block; }
+  .field { margin-bottom: 20px; }
+  input, textarea, select {
+    width: 100%; background: var(--ink-raised); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 13px 16px; font-family: 'Inter', sans-serif; font-size: 15px; color: var(--parchment); min-height: 48px;
+    transition: all var(--dur) var(--ease);
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright); }
+
+  .btn {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%); color: var(--ink); font-weight: 600;
+    padding: 14px 28px; border-radius: var(--radius-sm); border: none; font-size: 15px; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(176,138,78,0.3); transition: all var(--dur) var(--ease);
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(201,160,95,0.45); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: transparent; color: var(--parchment); border: 1px solid var(--line-gold); padding: 12px 20px;
+    border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; min-height: 44px;
+  }
+
+  .error-msg { color: var(--err); font-size: 14px; margin-top: 12px; padding: 12px 16px; border: 1px solid rgba(217,143,160,0.4); border-radius: var(--radius-sm); background: var(--err-bg); display: none; }
+
+  .card { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 30px 28px; box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+  .badge { display: inline-block; padding: 5px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; text-transform: capitalize; background: var(--gold-soft); color: var(--gold-luminous); border: 1px solid var(--line-gold); margin-bottom: 18px; }
+  .kv { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .kv:last-child { border-bottom: none; }
+  .kv span:first-child { color: var(--parchment-muted); }
+  .paid-yes { color: var(--ok); font-weight: 600; }
+  .paid-no { color: var(--gold-bright); font-weight: 600; }
+
+  .note { background: var(--ink); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 10px; font-size: 13.5px; }
+  .note .meta { color: var(--parchment-muted); font-size: 11.5px; margin-top: 6px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.05em; margin: 28px 0 12px; }
+  .ok-msg { color: var(--ok); font-size: 13.5px; margin-top: 10px; display: none; }
+
+  /* iPhone: stop tap-to-zoom (fields under 16px) and date inputs widening the page */
+  html { overflow-x: hidden; max-width: 100%; }
+  body { max-width: 100%; overflow-x: hidden; }
+  input[type="date"], input[type="datetime-local"] {
+    -webkit-appearance: none; appearance: none;
+    min-width: 0; max-width: 100%; display: block; min-height: 46px;
+  }
+  @media (max-width: 768px) {
+    input, select, textarea, input.sign-field { font-size: 16px !important; }
+  }
+</style>
+<script src="/protect.js"></script>
+<style>
+  .wrap { max-width: 760px; }
+  .nav-wrap { max-width: 760px; }
+  .tabs-note { font-size: 13.5px; color: var(--parchment-muted); margin-top: 18px; }
+  .tabs-note a { text-decoration: underline; }
+  .linkish { background: none; border: 0; color: var(--gold-bright); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; padding: 0; }
+  .ok-box { color: var(--parchment); font-size: 14.5px; padding: 14px 16px; border: 1px solid rgba(110,143,107,0.5); border-radius: var(--radius-sm); background: var(--ok-glow); display: none; margin-top: 14px; }
+  .acct-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .acct-meta { font-size: 13.5px; color: var(--parchment-muted); }
+  .acct-meta strong { color: var(--parchment); font-weight: 600; }
+  .client-id { display: inline-block; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em; color: var(--gold-luminous); background: var(--gold-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-full); padding: 3px 12px; margin-left: 6px; }
+  .book-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 30px; background: linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border: 1px solid var(--gold); }
+  .book-cta h3 { font-size: 24px; margin-bottom: 4px; }
+  .book-cta p { font-size: 14px; color: var(--parchment-muted); }
+  .comm { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 16px; }
+  .comm-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .comm-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; color: var(--parchment); line-height: 1.2; }
+  .comm-sub { font-size: 13px; color: var(--parchment-muted); }
+  .comm .badge { margin-bottom: 0; }
+  .badge.st-delivered { background: var(--ok-glow); color: #a9c6a5; border-color: rgba(110,143,107,0.5); }
+  .badge.st-declined, .badge.st-cancelled { background: var(--err-bg); color: var(--err); border-color: rgba(217,143,160,0.4); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 16px; }
+  .steps div { height: 4px; border-radius: 4px; background: var(--ink-surface); }
+  .steps div.on { background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
+  .steps-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 11px; color: var(--parchment-muted); margin-top: -10px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; font-size: 14px; margin-bottom: 14px; }
+  .comm-grid span { display: block; font-size: 11.5px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pay-note { font-size: 13.5px; color: var(--parchment-dim); background: var(--ink); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; }
+  .comm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .comm-actions a.btn-ghost { display: inline-flex; align-items: center; text-decoration: none; }
+  .empty { color: var(--parchment-muted); font-size: 14.5px; }
+  .filter { display: flex; gap: 8px; margin-bottom: 16px; }
+  .filter button { background: transparent; border: 1px solid var(--line); color: var(--parchment-muted); border-radius: var(--radius-full); padding: 6px 14px; font-size: 13px; cursor: pointer; }
+  .filter button.on { border-color: var(--gold-bright); color: var(--parchment); background: var(--gold-soft); }
+  @media (max-width: 560px) { .comm { padding: 18px 16px; } .card { padding: 24px 18px; } }
+</style>
+</head>
+<body>
+
+<header class="nav-header">
+  <div class="nav-wrap">
+    <a href="/" class="brand-logo" aria-label="The Crow's Quill — home">
+      <img src="/images/crows-quill-logo.png" alt="The Crow's Quill" width="391" height="300">
+    </a>
+    <a href="/" class="back-home" id="navRight">&larr; Back to Studio Home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Sign in -->
+  <section id="signinView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Welcome back</h2>
+    <p class="lead">Sign in to see all your commissions in one place and book new pieces with a much shorter form.</p>
+    <form class="card" id="signinForm" novalidate>
+      <div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="siPassword">Password</label><input id="siPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit" id="siBtn" style="width:100%;">Sign in</button>
+      <div class="error-msg" id="siErr"></div>
+      <p class="tabs-note">First time here, or forgotten your password? <button type="button" class="linkish" data-go="request">Set or reset my password</button></p>
+    </form>
+    <p class="tabs-note">Just want to check one commission? <a href="/site/track.html">Track it with your commission reference</a>.</p>
+  </section>
+
+  <!-- Request a set / reset link -->
+  <section id="requestView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Set or reset your password</h2>
+    <p class="lead">Enter the email you booked with. We'll email you a secure link to choose a password. Your account already includes every commission booked under that email.</p>
+    <form class="card" id="requestForm" novalidate>
+      <div class="field"><label for="rqEmail">Email</label><input id="rqEmail" type="email" autocomplete="email" required></div>
+      <button class="btn" type="submit" id="rqBtn" style="width:100%;">Email me a link</button>
+      <div class="error-msg" id="rqErr"></div>
+      <div class="ok-box" id="rqOk">If that email has commissions with us, a link is on its way. It works once and expires in 60 minutes. Check your spam folder if it hasn't arrived in a few minutes.</div>
+      <p class="tabs-note"><button type="button" class="linkish" data-go="signin">&larr; Back to sign in</button></p>
+    </form>
+  </section>
+
+  <!-- Choose a password (from the emailed link) -->
+  <section id="setView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Choose your password</h2>
+    <p class="lead">At least 8 characters. You'll use it with your email to sign in from now on.</p>
+    <form class="card" id="setForm" novalidate>
+      <div class="field"><label for="spPass">New password</label><input id="spPass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="spPass2">Confirm password</label><input id="spPass2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn" type="submit" id="spBtn" style="width:100%;">Save and sign in</button>
+      <div class="error-msg" id="spErr"></div>
+      <p class="tabs-note" id="spAgain" style="display:none;"><button type="button" class="linkish" data-go="request">Request a new link</button></p>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashView" style="display:none;">
+    <div class="kicker">My Commissions</div>
+    <h2 id="dashHello">Welcome back</h2>
+    <div class="acct-bar">
+      <div class="acct-meta"><span id="dashEmail"></span><span id="dashRef"></span></div>
+      <button class="btn-ghost" id="signoutBtn" type="button">Sign out</button>
+    </div>
+
+    <div class="card book-cta">
+      <div>
+        <h3>Commission a new piece</h3>
+        <p>Your details are already on file, so the form is much shorter. You'll still see the full price before you commit.</p>
+      </div>
+      <a class="btn" href="/site/">Book a new piece</a>
+    </div>
+
+    <div class="filter" id="filterBar" style="display:none;">
+      <button type="button" data-f="active" class="on">Current</button>
+      <button type="button" data-f="all">All</button>
+      <button type="button" data-f="done">Completed</button>
+    </div>
+    <div id="commList"><p class="empty">Loading your commissions…</p></div>
+  </section>
+</main>
+
+<script>
+const FN = window.SUPABASE_URL + '/functions/v1/';
+const KEY = window.SUPABASE_ANON_KEY;
+const SKEY = 'cq_client_session';
+const $ = (id) => document.getElementById(id);
+let commissions = [], filter = 'active';
+
+async function call(fn, body) {
+  const r = await fetch(FN + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) });
+  let data = {}; try { data = await r.json(); } catch (_) {}
+  return { status: r.status, data };
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function money(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+function fmtDate(d) { return d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
+function show(view) {
+  ['signinView', 'requestView', 'setView', 'dashView'].forEach((v) => $(v).style.display = v === view ? 'block' : 'none');
+  window.scrollTo(0, 0);
+}
+function err(id, msg) { const el = $(id); el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.go === 'request') { $('rqEmail').value = $('siEmail').value; $('rqOk').style.display = 'none'; show('requestView'); }
+  else show('signinView');
+}));
+
+$('signinForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('siErr');
+  const email = $('siEmail').value.trim(), password = $('siPassword').value;
+  if (!email || !password) return err('siErr', 'Please enter your email and password.');
+  $('siBtn').disabled = true; $('siBtn').textContent = 'Signing in…';
+  const { status, data } = await call('portal-auth', { action: 'signin', email, password });
+  $('siBtn').disabled = false; $('siBtn').textContent = 'Sign in';
+  if (status === 200 && data.session) { localStorage.setItem(SKEY, data.session); $('siPassword').value = ''; loadDashboard(); }
+  else err('siErr', data.error || 'Something went wrong. Please try again.');
+});
+
+$('requestForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('rqErr'); $('rqOk').style.display = 'none';
+  const email = $('rqEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('rqErr', 'Please enter a valid email address.');
+  $('rqBtn').disabled = true; $('rqBtn').textContent = 'Sending…';
+  const { status, data } = await call('portal-auth', { action: 'request_link', email });
+  $('rqBtn').disabled = false; $('rqBtn').textContent = 'Email me a link';
+  if (status === 200) $('rqOk').style.display = 'block'; else err('rqErr', data.error || 'Something went wrong. Please try again.');
+});
+
+let setupToken = null;
+$('setForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('spErr'); $('spAgain').style.display = 'none';
+  const p1 = $('spPass').value, p2 = $('spPass2').value;
+  if (p1.length < 8) return err('spErr', 'Please choose a password of at least 8 characters.');
+  if (p1 !== p2) return err('spErr', "Those passwords don't match.");
+  $('spBtn').disabled = true; $('spBtn').textContent = 'Saving…';
+  const { status, data } = await call('portal-auth', { action: 'set_password', token: setupToken, password: p1 });
+  $('spBtn').disabled = false; $('spBtn').textContent = 'Save and sign in';
+  if (status === 200 && data.session) { localStorage.setItem(SKEY, data.session); setupToken = null; loadDashboard(); }
+  else { err('spErr', data.error || 'Something went wrong. Please try again.'); $('spAgain').style.display = 'block'; }
+});
+
+$('signoutBtn').addEventListener('click', async () => {
+  const s = localStorage.getItem(SKEY); localStorage.removeItem(SKEY);
+  if (s) call('portal-auth', { action: 'signout', session: s });
+  show('signinView');
+});
+
+document.querySelectorAll('#filterBar button').forEach((b) => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x === b));
+  renderList();
+}));
+
+const STATUS = {
+  enquiry: 'Enquiry', quoted: 'Awaiting your agreement', accepted: 'Booked', in_progress: 'In progress',
+  delivered: 'Delivered', declined: 'Declined', cancelled: 'Cancelled',
+};
+const STAGE = { enquiry: 1, quoted: 1, accepted: 2, in_progress: 3, delivered: 4 };
+const DONE = new Set(['delivered', 'declined', 'cancelled']);
+
+function paymentNote(c) {
+  if (c.status === 'declined' || c.status === 'cancelled') return '';
+  if (c.priceUnconfirmed) return 'Your price is an estimate. The studio will confirm the final price before anything is due.';
+  if (c.balancePaid) return 'Paid in full. Thank you!';
+  if (c.depositPaid) return c.status === 'delivered' ? 'Deposit paid.' : `Deposit paid. The studio will email you a secure link for the remaining ${money(c.balance)} before final delivery.`;
+  if (c.paymentLinkSentAt) return `Your secure deposit link for ${money(c.deposit)} was emailed on ${fmtDate(c.paymentLinkSentAt)}. Check your inbox for an email from the studio.`;
+  if (c.status === 'quoted') return 'Open this commission to review and sign the agreement.';
+  return `The studio will email you a secure link for your ${money(c.deposit)} deposit.`;
+}
+
+function renderList() {
+  const list = commissions.filter((c) => filter === 'all' || (filter === 'done' ? DONE.has(c.status) : !DONE.has(c.status)));
+  if (!commissions.length) { $('commList').innerHTML = '<p class="empty">No commissions yet.</p>'; return; }
+  if (!list.length) { $('commList').innerHTML = `<p class="empty">${filter === 'active' ? 'Nothing in progress right now.' : 'Nothing here yet.'}</p>`; return; }
+  $('commList').innerHTML = list.map((c) => {
+    const stage = STAGE[c.status] || 0;
+    const ended = c.status === 'declined' || c.status === 'cancelled';
+    const note = paymentNote(c);
+    return `<article class="comm">
+      <div class="comm-head">
+        <div><div class="comm-title">${esc(c.typeLabel)}</div><div class="comm-sub">${c.bookTitle ? esc(c.bookTitle) + ' · ' : ''}Booked ${fmtDate(c.createdAt)} · Ref ${esc(c.id.slice(0, 8).toUpperCase())}</div></div>
+        <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
+      </div>
+      ${ended ? '' : `<div class="steps">${[1, 2, 3, 4].map((i) => `<div class="${i <= stage ? 'on' : ''}"></div>`).join('')}</div>
+      <div class="steps-labels"><div>Agreement</div><div>Booked</div><div>In progress</div><div>Delivered</div></div>`}
+      <div class="comm-grid">
+        <div><span>Start date</span>${fmtDate(c.startDate)}</div>
+        <div><span>Total</span>${money(c.total)}${c.priceUnconfirmed ? ' (estimate)' : ''}</div>
+        <div><span>Deposit</span>${money(c.deposit)} · ${c.depositPaid ? '<span class="paid-yes" style="display:inline;font-size:inherit;text-transform:none;letter-spacing:0;">Paid</span>' : 'Due'}</div>
+        <div><span>Progress updates</span>${c.updatesCount ? `${c.updatesCount}${c.latestUpdateAt ? ', latest ' + fmtDate(c.latestUpdateAt) : ''}` : 'None yet'}</div>
+      </div>
+      ${note ? `<div class="pay-note">${esc(note)}</div>` : ''}
+      <div class="comm-actions"><a class="btn-ghost" href="${esc(c.portalUrl)}">View details, updates &amp; files &rarr;</a></div>
+    </article>`;
+  }).join('');
+}
+
+async function loadDashboard() {
+  const s = localStorage.getItem(SKEY);
+  if (!s) return show('signinView');
+  show('dashView');
+  const { status, data } = await call('portal-account', { session: s, action: 'list' });
+  if (status === 401) { localStorage.removeItem(SKEY); err('siErr', 'Your session has ended. Please sign in again.'); return show('signinView'); }
+  if (status !== 200) { $('commList').innerHTML = '<p class="empty">We couldn\'t load your commissions just now. Please refresh to try again.</p>'; return; }
+  const p = data.profile || {};
+  $('dashHello').textContent = `Welcome back, ${p.firstName || 'there'}`;
+  $('dashEmail').innerHTML = `Signed in as <strong>${esc(p.email)}</strong>`;
+  $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
+  commissions = data.commissions || [];
+  const active = commissions.filter((c) => !DONE.has(c.status)).length;
+  $('filterBar').style.display = commissions.length ? 'flex' : 'none';
+  if (!active && filter === 'active') { filter = 'all'; document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); }
+  renderList();
+}
+
+(function init() {
+  const m = location.hash.match(/setup=([A-Za-z0-9_-]{20,100})/);
+  if (m) {
+    setupToken = m[1];
+    history.replaceState(null, '', location.pathname + location.search); // keep the token out of history
+    return show('setView');
+  }
+  loadDashboard();
+})();
+</script>
+</body>
+</html>

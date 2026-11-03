@@ -431,3 +431,12 @@ verify_jwt = true
 
 [functions.send-progress-update]
 verify_jwt = true
+
+[functions.portal-auth]
+verify_jwt = true
+
+[functions.portal-account]
+verify_jwt = true
+
+[functions.portal-book]
+verify_jwt = true
