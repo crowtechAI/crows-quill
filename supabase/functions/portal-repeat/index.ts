@@ -2,8 +2,11 @@
 // commissions at the same price, sign the agreement and pay in full on Stripe straight
 // away, with no studio review. The booking is confirmed by stripe-webhook.
 //
-//   action "preview"  {from}                                  -> what is being repeated and its price
-//   action "quote"    {from, slot_id, rush, book_title, brief} -> creates the booking (awaiting payment) + quote
+//   action "preview"  {from, character?}                      -> what is being repeated and its price
+//   action "quote"    {from, slot_id, rush, book_title, brief, character_id?}
+//                                                             -> creates the booking (awaiting payment) + quote
+// character / character_id: one of the client's saved characters ("My characters"). It only adds
+// the character to the brief and links it to the new booking; the price rules are unchanged.
 //   action "checkout" {quote_id, signer}                      -> signs the agreement, returns a Stripe Checkout URL
 //   action "cancel"   {commission_id}                         -> client backed out of Stripe: release the date
 //
@@ -40,6 +43,11 @@ Deno.serve(async (req) => {
       .eq("token_hash", await sha256(s)).eq("kind", "session").maybeSingle();
     if (!sess || new Date(sess.expires_at) < new Date()) return json({ error: "expired" }, 401);
     const email = String(sess.email).trim().toLowerCase();
+    const savedCharacter = async (id: unknown) => {
+      if (!isUuid(id)) return null;
+      const { data } = await admin.from("client_characters").select("id, email, name, description").eq("id", id).is("archived_at", null).maybeSingle();
+      return data && String(data.email).trim().toLowerCase() === email ? { id: data.id, name: data.name, description: data.description ?? "" } : null;
+    };
 
     if (action === "preview") {
       if (!isUuid(b.from)) return json({ error: "Invalid commission." }, 400);
@@ -49,7 +57,9 @@ Deno.serve(async (req) => {
       if (!r) return json({ error: "That commission can't be repeated automatically. Please use the booking form instead." }, 400);
       const { data: ex } = await admin.from("extras").select("id, label, sort_order").order("sort_order");
       const extras = (ex ?? []).filter((e) => (r.extras ?? []).includes(e.id)).map((e) => e.label);
+      const character = b.character ? await savedCharacter(b.character) : null;
       return json({
+        character,
         repeat: {
           sourceId: r.source_id, sourceRef: ref(r.source_id),
           typeId: r.commission_type, typeLabel: r.type_label, extras,
@@ -65,8 +75,11 @@ Deno.serve(async (req) => {
       const brief = String(b.brief ?? "").trim();
       if (brief.length < 10) return json({ error: "Please describe the new piece." }, 400);
       const { data: acct } = await admin.from("client_accounts").select("client_ref").eq("email", email).maybeSingle();
+      const character = b.character_id ? await savedCharacter(b.character_id) : null;
+      if (b.character_id && !character) return json({ error: "That character couldn't be found. Please pick it again from My characters." }, 400);
       const header = `Repeat order of commission ${ref(String(b.from))}, booked from the client account` +
-        `${acct?.client_ref ? ` (Client ID ${acct.client_ref})` : ""}. Same commission at the price paid last time, paid in full online \u2014 no quote review needed.`;
+        `${acct?.client_ref ? ` (Client ID ${acct.client_ref})` : ""}. Same commission at the price paid last time, paid in full online \u2014 no quote review needed.` +
+        `${character ? ` Featuring the client's saved character ${character.name} (refs in My characters).` : ""}`;
       const { data, error } = await admin.rpc("create_repeat_order", {
         p_email: email,
         p_source: b.from,
@@ -78,6 +91,10 @@ Deno.serve(async (req) => {
       if (error) return json({ error: error.message }, 400);
       const quote = Array.isArray(data) ? data[0] : data;
       if (!quote) return json({ error: "No quote was returned. Please try again." }, 500);
+      if (character && quote.commission_id) {
+        const { error: linkErr } = await admin.from("commission_characters").insert({ commission_id: quote.commission_id, character_id: character.id });
+        if (linkErr) console.error("character link", linkErr);
+      }
       return json({ quote });
     }
 

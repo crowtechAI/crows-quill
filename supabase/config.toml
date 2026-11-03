@@ -443,3 +443,9 @@ verify_jwt = true
 
 [functions.portal-repeat]
 verify_jwt = true
+
+[functions.portal-messages]
+verify_jwt = true
+
+[functions.portal-characters]
+verify_jwt = true

@@ -1,6 +1,7 @@
 // Emails the artist when something needs attention (new enquiry, signed contract,
 // client message or upload, repeat order paid). For a paid repeat order the client also
-// gets a booking confirmation. Called by database triggers via pg_net, not by browsers,
+// gets a booking confirmation, and when the studio replies in a commission's message
+// thread the client gets the message (kind "studio_message"). Called by database triggers via pg_net, not by browsers,
 // so it is protected by a shared secret instead of a user JWT (verify_jwt = false).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -10,6 +11,8 @@ const TITLES: Record<string, string> = {
   client_note: "New message from a client",
   client_file: "A client uploaded a file",
   repeat_paid: "Repeat order booked and paid",
+  client_message: "New message from a client",
+  studio_message: "New message from the studio",
 };
 
 Deno.serve(async (req) => {
@@ -25,12 +28,22 @@ Deno.serve(async (req) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: c } = await admin
       .from("commissions")
-      .select("*, client:clients(*), slot:slots(*), commission_notes(note, created_by, created_at)")
+      .select("*, client:clients(*), slot:slots(*), commission_notes(note, created_by, created_at), commission_messages(body, sender, created_at)")
       .eq("id", commission_id).single();
     if (!c) return new Response("not found", { status: 404 });
 
     const to = Deno.env.get("ARTIST_EMAIL");
     const resendKey = Deno.env.get("RESEND_API_KEY");
+    const lastMessage = (sender: string) => [...(c.commission_messages ?? [])].filter((m) => m.sender === sender)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+    if (kind === "studio_message") {
+      // The studio's reply goes to the client, not the artist.
+      const m = lastMessage("studio");
+      if (!resendKey || !c.client?.email || !m) return new Response("not sent", { status: 200 });
+      const ok = await sendStudioMessage(c, m.body, (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, ""), resendKey,
+        Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "studio@crowsquill.art");
+      return new Response(ok ? "sent" : "email failed", { status: 200 });
+    }
     if (!to || !resendKey) {
       console.error("ARTIST_EMAIL or RESEND_API_KEY not set; alert not sent");
       return new Response("not configured", { status: 200 });
@@ -52,13 +65,18 @@ Deno.serve(async (req) => {
       if (c.brief) rows.push(["Brief", String(c.brief).slice(0, 1200)]);
     }
     if (kind === "client_note" && lastNote) rows.push(["Message", lastNote.note]);
+    if (kind === "client_message") {
+      const m = lastMessage("client");
+      rows.push(["Reference", String(c.id).slice(0, 8).toUpperCase()]);
+      if (m) rows.push(["Message", String(m.body).slice(0, 3000)]);
+    }
     if (kind === "enquiry" && c.brief) rows.push(["Brief", String(c.brief).slice(0, 600)]);
 
     const html = emailLayout(`${title} — ${c.client?.name ?? ""}`.trim(), `
       <h2 class="cq-serif" style="margin:0 0 18px;font-family:${SERIF};font-size:30px;font-weight:500;line-height:1.15;color:#f4efe6">${gl(esc(title))}</h2>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">${rows.map(([k, v]) =>
         `<tr><td valign="top" style="padding:12px 14px 10px 0;font-family:${CAPS};font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#c9a05f;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:10px 0;font-family:${SANS};font-size:15px;line-height:1.55;color:#f4efe6">${gl(esc(v))}</td></tr>${emailRule()}`).join("")}</table>
-      ${site ? `<div style="padding-top:26px">${emailButton(`${site}/admin/`, "Open the studio dashboard")}</div>` : ""}`);
+      ${site ? `<div style="padding-top:26px">${emailButton(`${site}/admin/?c=${commission_id}`, kind === "client_message" ? "Reply in the studio dashboard" : "Open the studio dashboard")}</div>` : ""}`);
 
     const send = (from: string) => fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -121,6 +139,40 @@ async function sendRepeatConfirmation(c: any, site: string, resendKey: string, f
     if (!r.ok) console.error("Resend (client confirmation) failed", r.status, (await r.text()).slice(0, 300));
   } catch (e) {
     console.error("Repeat confirmation email error", e);
+  }
+}
+
+// Client's copy of a message the studio posted in the commission's thread (My Commissions).
+// deno-lint-ignore no-explicit-any
+async function sendStudioMessage(c: any, body: string, site: string, resendKey: string, from: string) {
+  try {
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: type } = await admin.from("commission_types").select("label").eq("id", c.commission_type).maybeSingle();
+    const ref = String(c.id).slice(0, 8).toUpperCase();
+    const link = site ? `${site}/site/account/?c=${c.id}#messages` : "";
+    const subject = "New message about your commission — The Crow's Quill";
+    const paras = String(body).slice(0, 5000).split(/\n{2,}/).map((t) => `<p style="margin:0 0 12px;font-family:${SANS};font-size:16px;line-height:1.65;color:#f4efe6">${gl(esc(t).replace(/\n/g, "<br>"))}</p>`).join("");
+    const html = emailLayout(subject, `
+      <p style="${KICKER}">New message</p>
+      <h2 class="cq-serif" style="margin:0 0 18px;font-family:${SERIF};font-size:30px;font-weight:500;line-height:1.15;color:#f4efe6">${gl("A message from the studio")}</h2>
+      <p style="${P}">${gl(`Hi ${esc(String(c.client?.name ?? "there").split(" ")[0] || "there")},`)}</p>
+      <p style="${P}">${gl(`There's a new message about your ${esc(type?.label ?? "commission")} (ref ${ref}):`)}</p>
+      ${emailPanelStart("4px 0 24px")}<tr><td style="padding:18px 20px 8px">${paras}</td></tr>${EMAIL_PANEL_END}
+      ${link ? emailButton(link, "Reply in My Commissions") : ""}
+      <p style="${P}">${gl("Your messages, progress updates and files for this piece are all in one place in My Commissions.")}</p>
+      ${emailSignature("Thank you,")}`);
+    const send = (f: string) => fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: f, to: c.client.email, subject, html }),
+    });
+    let r = await send(from);
+    if (!r.ok && from !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
+    if (!r.ok) console.error("Resend (studio message) failed", r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  } catch (e) {
+    console.error("Studio message email error", e);
+    return false;
   }
 }
 

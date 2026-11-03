@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="../config.js"></script>
 <script src="/admin/social.js" defer></script>
+<script src="/admin/client-account.js" defer></script>
 <style>
   :root {
     --ink: #0e0c15;
@@ -587,8 +588,18 @@ async function loadCommissions() {
   }
   if (error) { document.getElementById('listWrap').innerHTML = '<p class="empty">Could not load commissions.</p>'; console.error(error); return; }
   allCommissions = data || [];
+  // Client messages you haven't read yet (from My Commissions), shown on each row.
+  const { data: um } = await sb.from('commission_messages').select('commission_id').eq('sender', 'client').is('read_at', null);
+  const unreadBy = {};
+  (um || []).forEach(m => { unreadBy[m.commission_id] = (unreadBy[m.commission_id] || 0) + 1; });
+  allCommissions.forEach(c => { c._unread = unreadBy[c.id] || 0; });
   updateCounts();
   renderList();
+  const deepC = new URLSearchParams(location.search).get('c');
+  if (deepC && !window._cqDeepDone) {
+    const dc = allCommissions.find(x => x.id === deepC);
+    if (dc) { window._cqDeepDone = true; history.replaceState(null, '', location.pathname); openPanel(dc); }
+  }
 }
 
 function updateCounts() {
@@ -626,6 +637,7 @@ function renderList() {
         <div class="name">${name}</div>
         <div class="sub">${c.client?.book_title || ''}</div>
         <div style="font-family:monospace;font-size:11px;color:var(--bronze-bright);margin-top:2px;">REF: ${c.id.slice(0,8)}</div>
+        ${c._unread ? `<div class="sub" style="margin-top:4px;color:var(--bronze-bright);font-weight:600;">${c._unread} new message${c._unread === 1 ? '' : 's'} from the client</div>` : ''}
       </div>
       <div class="sub">${labelFromType(c.commission_type)}</div>
       <div class="sub">${slotDate}</div>
@@ -1023,6 +1035,8 @@ function openPanel(c) {
         </div>
       </div>
 
+      ${window.cqAcct ? cqAcct.commissionSection(c) : ''}
+
       ${quote ? `
       <div class="panel-section" id="quoteSection">
         <h3>Quote</h3>
@@ -1261,6 +1275,7 @@ function openPanel(c) {
     loadCommissions();
   });
 
+  if (window.cqAcct) cqAcct.wireCommission(c);
   overlay.classList.add('show');
   overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('show'); };
   setTimeout(() => document.getElementById('closePanel')?.focus(), 50);
@@ -1656,7 +1671,8 @@ function openClientPanel(clientId) {
       <button class="close" id="closePanel" aria-label="Close panel">×</button>
     </div>
     <div class="panel-body">
-    <div class="panel-section" style="margin-top:0;">
+    ${window.cqAcct && cl.email ? cqAcct.clientSection(cl).replace('class="panel-section"', 'class="panel-section" style="margin-top:0;"') : ''}
+    <div class="panel-section">
       <h3>Testimonial</h3>
       ${testimonialsReady ? '' : '<div class="setup-hint">Testimonials aren’t set up yet. Run the <code>20261001100000_testimonials.sql</code> migration in Supabase, then refresh.</div>'}
       <p class="link-status" style="margin:0 0 4px;">Sends the client a private link to rate their experience and write a testimonial. It appears on your homepage as soon as they submit.</p>
@@ -1809,6 +1825,7 @@ function openClientPanel(clientId) {
     reopen();
   });
 
+  if (window.cqAcct && cl.email) cqAcct.wireClient(cl, comms);
   overlay.classList.add('show');
 }
 
