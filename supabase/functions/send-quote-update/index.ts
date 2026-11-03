@@ -123,8 +123,9 @@ function emailLayout(title: string, inner: string) {
 <title>${t}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>body,table,td,p,a,span,div{font-family:Arial,Helvetica,sans-serif!important}.cq-serif{font-family:Georgia,'Times New Roman',serif!important}</style><![endif]-->
 <style>
-u + .body .cq-gs{background:#000;mix-blend-mode:screen}
-u + .body .cq-gd{background:#000;mix-blend-mode:difference}
+u + .body .cq-gs{display:block;background:#000;mix-blend-mode:screen}
+u + .body .cq-gd{display:block;background:#000;mix-blend-mode:difference}
+u + .body .cq-gi{display:inline-block}
 </style>
 <!--[if !mso]><!--><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet"><!--<![endif]-->
 <style>
@@ -169,8 +170,11 @@ function bgLock(hex: string, tile = "") {
 // inverted text back to light and a screen blend drops the helper backgrounds; in light
 // mode and every other client the result is the original colour. Gold text is left out
 // (a difference blend would turn it blue); Gmail only darkens it slightly.
-function gl(html: string) {
-  return `<span class="cq-gs"><span class="cq-gd">${html}</span></span>`;
+// In Gmail both spans are boxes (block, or inline-block for text that shares its line):
+// as plain inline spans their backgrounds did not line up and the white helper background
+// showed as a bar above and below every line of text.
+function gl(html: string, inline = false) {
+  return `<span class="cq-gs${inline ? " cq-gi" : ""}"><span class="cq-gd">${html}</span></span>`;
 }
 
 // 1px rule as its own row with a locked colour (Gmail would invert a CSS border).
@@ -195,7 +199,7 @@ function emailLinkPanel(href: string) {
 }
 
 function emailSignature(lead = "") {
-  return `<p style="margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:1.65;color:#cdc4d9">${lead ? `${gl(lead)}<br>` : ""}<span class="cq-serif" style="font-family:${SERIF};font-size:22px;line-height:1.4;color:#f4efe6">${gl("The Crow's ")}<em style="font-style:italic;color:#c9a05f">Quill</em></span></p>`;
+  return `<p style="margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:1.65;color:#cdc4d9">${lead ? `${gl(lead, true)}<br>` : ""}<span class="cq-serif" style="font-family:${SERIF};font-size:22px;line-height:1.4;color:#f4efe6">${gl("The Crow's", true)} <em style="font-style:italic;color:#c9a05f">Quill</em></span></p>`;
 }
 
 function esc(s: unknown) {

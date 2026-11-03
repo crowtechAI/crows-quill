@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
     const rows: [string, string][] = [
       ["Client", `${c.client?.name ?? "—"} (${c.client?.email ?? "—"})`],
       ["Book / series", c.client?.book_title ?? "—"],
-      ["Commission", String(c.commission_type ?? "—")],
-      ["Slot", c.slot?.slot_date ?? "—"],
+      ["Commission", await describeCommission(admin, c)],
+      ["Slot", c.slot?.slot_date ? niceDate(c.slot.slot_date) : "—"],
       [kind === "repeat_paid" ? "Paid in full" : "Estimate", money(c.total_price)],
     ];
     if (kind === "repeat_paid") {
@@ -97,16 +97,38 @@ Deno.serve(async (req) => {
 });
 
 // Client's confirmation for a repeat order: paid in full, booked, no review step.
+// Friendly values for the emails instead of raw codes: "half1" with a pet reads
+// "Half body, 1 character + Small pet / familiar", and "2027-03-03" reads "Wed 3 March 2027".
+// deno-lint-ignore no-explicit-any
+async function describeCommission(admin: any, c: any, withExtras = true): Promise<string> {
+  if (!c.commission_type) return "—";
+  try {
+    const [{ data: type }, { data: ex }] = await Promise.all([
+      admin.from("commission_types").select("label").eq("id", c.commission_type).maybeSingle(),
+      withExtras && (c.extras ?? []).length ? admin.from("extras").select("id, label, sort_order").order("sort_order") : { data: [] },
+    ]);
+    const label = type?.label ? String(type.label).replace(/\s+[—–-]\s+/g, ", ") : String(c.commission_type);
+    // deno-lint-ignore no-explicit-any
+    const extras = (ex ?? []).filter((e: any) => (c.extras ?? []).includes(e.id)).map((e: any) => e.label);
+    return [label, ...extras].join(" + ");
+  } catch (_) {
+    return String(c.commission_type);
+  }
+}
+
+function niceDate(iso: string) {
+  const d = new Date(`${String(iso).slice(0, 10)}T12:00:00Z`);
+  if (isNaN(d.getTime())) return String(iso);
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${days[d.getUTCDay()]} ${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 // deno-lint-ignore no-explicit-any
 async function sendRepeatConfirmation(c: any, site: string, resendKey: string, from: string, money: (v: unknown) => string) {
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const [{ data: type }, { data: ex }] = await Promise.all([
-      admin.from("commission_types").select("label").eq("id", c.commission_type).maybeSingle(),
-      admin.from("extras").select("id, label, sort_order").order("sort_order"),
-    ]);
-    const extras = (ex ?? []).filter((e) => (c.extras ?? []).includes(e.id)).map((e) => e.label);
-    const what = [type?.label ?? c.commission_type, ...extras].filter(Boolean).join(" + ");
+    const what = await describeCommission(admin, c);
     const start = c.slot?.slot_date
       ? new Date(`${c.slot.slot_date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
       : "To be confirmed";
@@ -147,7 +169,7 @@ async function sendRepeatConfirmation(c: any, site: string, resendKey: string, f
 async function sendStudioMessage(c: any, body: string, site: string, resendKey: string, from: string) {
   try {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: type } = await admin.from("commission_types").select("label").eq("id", c.commission_type).maybeSingle();
+    const type = await describeCommission(admin, c, false);
     const ref = String(c.id).slice(0, 8).toUpperCase();
     const link = site ? `${site}/site/account/?c=${c.id}#messages` : "";
     const subject = "New message about your commission — The Crow's Quill";
@@ -156,7 +178,7 @@ async function sendStudioMessage(c: any, body: string, site: string, resendKey: 
       <p style="${KICKER}">New message</p>
       <h2 class="cq-serif" style="margin:0 0 18px;font-family:${SERIF};font-size:30px;font-weight:500;line-height:1.15;color:#f4efe6">${gl("A message from the studio")}</h2>
       <p style="${P}">${gl(`Hi ${esc(String(c.client?.name ?? "there").split(" ")[0] || "there")},`)}</p>
-      <p style="${P}">${gl(`There's a new message about your ${esc(type?.label ?? "commission")} (ref ${ref}):`)}</p>
+      <p style="${P}">${gl(`There's a new message about your ${esc(type || "commission")} (ref ${ref}):`)}</p>
       ${emailPanelStart("4px 0 24px")}<tr><td style="padding:18px 20px 8px">${paras}</td></tr>${EMAIL_PANEL_END}
       ${link ? emailButton(link, "Reply in My Commissions") : ""}
       <p style="${P}">${gl("Your messages, progress updates and files for this piece are all in one place in My Commissions.")}</p>
@@ -203,8 +225,9 @@ function emailLayout(title: string, inner: string) {
 <title>${t}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>body,table,td,p,a,span,div{font-family:Arial,Helvetica,sans-serif!important}.cq-serif{font-family:Georgia,'Times New Roman',serif!important}</style><![endif]-->
 <style>
-u + .body .cq-gs{background:#000;mix-blend-mode:screen}
-u + .body .cq-gd{background:#000;mix-blend-mode:difference}
+u + .body .cq-gs{display:block;background:#000;mix-blend-mode:screen}
+u + .body .cq-gd{display:block;background:#000;mix-blend-mode:difference}
+u + .body .cq-gi{display:inline-block}
 </style>
 <!--[if !mso]><!--><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet"><!--<![endif]-->
 <style>
@@ -249,8 +272,11 @@ function bgLock(hex: string, tile = "") {
 // inverted text back to light and a screen blend drops the helper backgrounds; in light
 // mode and every other client the result is the original colour. Gold text is left out
 // (a difference blend would turn it blue); Gmail only darkens it slightly.
-function gl(html: string) {
-  return `<span class="cq-gs"><span class="cq-gd">${html}</span></span>`;
+// In Gmail both spans are boxes (block, or inline-block for text that shares its line):
+// as plain inline spans their backgrounds did not line up and the white helper background
+// showed as a bar above and below every line of text.
+function gl(html: string, inline = false) {
+  return `<span class="cq-gs${inline ? " cq-gi" : ""}"><span class="cq-gd">${html}</span></span>`;
 }
 
 // 1px rule as its own row with a locked colour (Gmail would invert a CSS border).
@@ -275,7 +301,7 @@ function emailLinkPanel(href: string) {
 }
 
 function emailSignature(lead = "") {
-  return `<p style="margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:1.65;color:#cdc4d9">${lead ? `${gl(lead)}<br>` : ""}<span class="cq-serif" style="font-family:${SERIF};font-size:22px;line-height:1.4;color:#f4efe6">${gl("The Crow's ")}<em style="font-style:italic;color:#c9a05f">Quill</em></span></p>`;
+  return `<p style="margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:1.65;color:#cdc4d9">${lead ? `${gl(lead, true)}<br>` : ""}<span class="cq-serif" style="font-family:${SERIF};font-size:22px;line-height:1.4;color:#f4efe6">${gl("The Crow's", true)} <em style="font-style:italic;color:#c9a05f">Quill</em></span></p>`;
 }
 
 function esc(s: string) {
