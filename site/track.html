@@ -453,5 +453,14 @@ document.getElementById('lookupAnother').addEventListener('click', () => {
   document.getElementById('noteOk').style.display = 'none';
 });
 </script>
+<script>
+// Signed-in clients get a way back to their account.
+try {
+  if (localStorage.getItem('cq_client_session')) {
+    const a = document.querySelector('.nav-header .back-home');
+    if (a) { a.href = '/site/account/'; a.innerHTML = '&larr; Back to My Commissions'; }
+  }
+} catch (_) {}
+</script>
 </body>
 </html>

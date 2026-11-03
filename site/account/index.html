@@ -295,8 +295,8 @@ const DONE = new Set(['delivered', 'declined', 'cancelled']);
 
 function paymentNote(c) {
   if (c.status === 'declined' || c.status === 'cancelled') return '';
-  if (c.priceUnconfirmed) return 'Your price is an estimate. The studio will confirm the final price before anything is due.';
   if (c.balancePaid) return 'Paid in full. Thank you!';
+  if (c.priceUnconfirmed) return 'Your price is an estimate. The studio will confirm the final price before anything is due.';
   if (c.depositPaid) return c.status === 'delivered' ? 'Deposit paid.' : `Deposit paid. The studio will email you a secure link for the remaining ${money(c.balance)} before final delivery.`;
   if (c.paymentLinkSentAt) return `Your secure deposit link for ${money(c.deposit)} was emailed on ${fmtDate(c.paymentLinkSentAt)}. Check your inbox for an email from the studio.`;
   if (c.status === 'quoted') return 'Open this commission to review and sign the agreement.';
@@ -321,7 +321,7 @@ function renderList() {
       <div class="comm-grid">
         <div><span>Start date</span>${fmtDate(c.startDate)}</div>
         <div><span>Total</span>${money(c.total)}${c.priceUnconfirmed ? ' (estimate)' : ''}</div>
-        <div><span>Deposit</span>${money(c.deposit)} · ${c.depositPaid ? '<span class="paid-yes" style="display:inline;font-size:inherit;text-transform:none;letter-spacing:0;">Paid</span>' : 'Due'}</div>
+        <div><span>Deposit</span>${money(c.deposit)}${ended ? '' : ' · ' + (c.depositPaid ? '<span class="paid-yes" style="display:inline;font-size:inherit;text-transform:none;letter-spacing:0;">Paid</span>' : 'Due')}</div>
         <div><span>Progress updates</span>${c.updatesCount ? `${c.updatesCount}${c.latestUpdateAt ? ', latest ' + fmtDate(c.latestUpdateAt) : ''}` : 'None yet'}</div>
       </div>
       ${note ? `<div class="pay-note">${esc(note)}</div>` : ''}

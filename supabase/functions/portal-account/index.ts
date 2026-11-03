@@ -52,7 +52,6 @@ Deno.serve(async (req) => {
       admin.from("commission_types").select("id, label"),
     ]);
     const label = new Map((types ?? []).map((t) => [t.id, t.label]));
-    const site = (Deno.env.get("SITE_URL") ?? "https://crows-quill.vercel.app").replace(/\/$/, "");
     // deno-lint-ignore no-explicit-any
     const commissions = (comms ?? []).map((c: any) => {
       const ups = (c.updates ?? []).map((u: { created_at: string }) => u.created_at).sort().reverse();
@@ -70,11 +69,11 @@ Deno.serve(async (req) => {
         depositPaid: !!c.deposit_paid,
         balancePaid: !!c.balance_paid,
         paymentLinkSentAt: c.deposit_link_sent_at ?? null,
-        priceUnconfirmed: !!c.is_estimate && !adjusted,
+        priceUnconfirmed: !!c.is_estimate && !adjusted && !c.deposit_paid,
         updatesCount: ups.length,
         latestUpdateAt: ups[0] ?? null,
         // The same per-commission portal link the studio's emails use, so it keeps working.
-        portalUrl: `${site}/site/track.html?cid=${c.id}&email=${encodeURIComponent(String(owner?.email ?? email).trim())}`,
+        portalUrl: `/site/track.html?cid=${c.id}&email=${encodeURIComponent(String(owner?.email ?? email).trim())}`,
       };
     });
     return json({ profile, books, commissions });
