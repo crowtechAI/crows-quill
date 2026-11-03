@@ -13,7 +13,7 @@ insert into commission_types (id, label, base_price, is_estimate, sort_order) va
 on conflict (id) do nothing;
 
 insert into extras (id, label, price, is_percentage, percentage) values
-  ('rush', 'Rush delivery', null, true, 25),
+  ('rush', 'Rush delivery', null, true, 40),
   ('extra_char', 'Additional character', 30, false, null),
   ('bg_detail', 'Detailed background', 25, false, null),
   ('commercial', 'Commercial licence add-on', null, true, 50)

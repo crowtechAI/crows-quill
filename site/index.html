@@ -1217,8 +1217,10 @@ const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let commissionTypes = [];
 let extras = [];
 let slots = [];
-let leadTimeWeeks = 6; // overwritten from studio_settings.lead_time_weeks
 let isRushRequested = false;
+// Deadline the form switched Rush on for by itself, and a deadline where the client then took it off again.
+let rushAutoFor = null;
+let rushDeclinedFor = null;
 let state = { 
   slotId: null, 
   slotLabel: '', 
@@ -1322,25 +1324,14 @@ function parseUrlParams() {
 async function loadData() {
   try {
     const todayIso = new Date().toISOString().slice(0, 10);
-    const [{ data: ct }, { data: ex }, { data: sl, error: slErr }, { data: cfg }] = await Promise.all([
+    const [{ data: ct }, { data: ex }, { data: sl, error: slErr }] = await Promise.all([
       sb.from('commission_types').select('*').order('sort_order'),
       sb.from('extras').select('*').order('sort_order'),
-      sb.rpc('get_slot_availability', { p_from: todayIso }),
-      sb.from('studio_settings').select('lead_time_weeks, monthly_capacity').maybeSingle()
+      sb.rpc('get_slot_availability', { p_from: todayIso })
     ]);
     if (slErr) throw slErr;
     commissionTypes = ct || [];
     extras = ex || [];
-    if (cfg) {
-      if (cfg.lead_time_weeks != null && cfg.lead_time_weeks !== 6) {
-        leadTimeWeeks = cfg.lead_time_weeks;
-      } else {
-        // Dynamic Safety Margin Check:
-        // Scaling up to 6 commissions/mo changes the safe booking window from 6 to 8 weeks
-        // (2 months prior to deadline) so author sketch feedback delays never bottleneck delivery.
-        leadTimeWeeks = (cfg.monthly_capacity >= 6) ? 8 : (cfg.lead_time_weeks || 6);
-      }
-    }
     // Monthly cap lives in the backend (studio_settings.monthly_capacity). A date is
     // only offered while its whole month still has room; the fields are mapped so the
     // picker's "remaining" maths (capacity - booked_count) now means "places left this month".
@@ -1443,29 +1434,43 @@ function renderSlots() {
   const rushBox = document.getElementById('rushOptionContainer');
   let anyFits = false;
 
-  // Minimum notice before a client's deadline (studio_settings.lead_time_weeks).
-  const earliestDeadline = new Date(); earliestDeadline.setUTCHours(0, 0, 0, 0);
-  earliestDeadline.setUTCDate(earliestDeadline.getUTCDate() + leadTimeWeeks * 7);
-  const tooSoon = !!needBy && new Date(needBy + 'T00:00:00Z') < earliestDeadline;
-
-  // Normal turnaround: ~5 weeks (35 days) from the start date.
+  // No fixed notice period: whether a deadline can be met is worked out from the open dates.
+  // Standard turnaround: about 5 weeks (35 days) from the start date.
   // Rush turnaround: about 2 weeks (14 days), one rush piece per month.
-  const estDays = isRushRequested ? 14 : 35;
+  const STANDARD_DAYS = 35, RUSH_DAYS = 14;
   // Keep a few days spare so slow feedback doesn't push delivery past the deadline.
   const DEADLINE_BUFFER_DAYS = 5;
   const needByDate = needBy ? new Date(needBy + 'T00:00:00Z') : null;
   if (needByDate) needByDate.setUTCDate(needByDate.getUTCDate() - DEADLINE_BUFFER_DAYS);
+  const finish = (s, days) => { const d = new Date(s.slot_date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d; };
+  const inTime = (s, days) => !needByDate || finish(s, days) <= needByDate;
+
+  // If no standard start date can make the deadline, the piece needs Rush: switch it on
+  // (once per deadline, so a client who unticks it keeps it off), provided a rush place fits.
+  const standardFits = slots.some(s => !s.taken && inTime(s, STANDARD_DAYS));
+  const rushTimeFits = slots.some(s => !s.taken && inTime(s, RUSH_DAYS));
+  const rushFits = slots.some(s => !s.taken && s.rushRemaining > 0 && inTime(s, RUSH_DAYS));
+  if (needBy && !standardFits && rushFits && !isRushRequested && rushDeclinedFor !== needBy) {
+    rushAutoFor = needBy;
+    setExtra('rush', true);
+  } else if (rushAutoFor && isRushRequested) {
+    if (needBy && !standardFits && rushFits) {
+      rushAutoFor = needBy; // the deadline moved but still needs Rush
+    } else {
+      // The deadline moved or was cleared: a standard date fits again, or not even Rush can make it.
+      rushAutoFor = null;
+      setExtra('rush', false);
+    }
+  }
+  const rushIsAuto = isRushRequested && rushAutoFor === needBy && !!needBy;
+  const estDays = isRushRequested ? RUSH_DAYS : STANDARD_DAYS;
 
   calInfo = new Map();
   const shown = [];
   slots.forEach(s => {
-    const est = new Date(s.slot_date + 'T00:00:00Z'); est.setUTCDate(est.getUTCDate() + estDays);
+    const est = finish(s, estDays);
     const rushTaken = isRushRequested && s.rushRemaining <= 0;
-    let fits;
-    if (s.taken || rushTaken) fits = false;
-    else if (!needBy) fits = true;
-    else if (isRushRequested) fits = est <= needByDate;
-    else fits = !tooSoon && est <= needByDate;
+    const fits = !s.taken && !rushTaken && inTime(s, estDays);
     calInfo.set(s.slot_date, { s, fits, est, rushTaken });
     if (fits) { anyFits = true; shown.push(s); }
   });
@@ -1484,20 +1489,22 @@ function renderSlots() {
   } else if (isRushRequested) {
     const formattedDate = new Date(needBy + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const anyRushLeft = slots.some(x => x.rushRemaining > 0);
-    note.innerHTML = '<span style="color:var(--gold-bright);font-weight:600;">⚡ Rush Commission active (+30% priority turnaround).</span> ' + (!anyRushLeft
+    note.innerHTML = '<span style="color:var(--gold-bright);font-weight:600;">⚡ Rush Commission active (+40% priority turnaround).</span> '
+      + (rushIsAuto ? 'A standard commission takes about five weeks, and no standard start date finishes at least 5 days before ' + formattedDate + ', so Rush has been added for you. ' : '')
+      + (!anyRushLeft
       ? 'The rush place is taken for every open month. Untick Rush to see standard dates, or contact the studio.'
-      : (anyFits ? 'Highlighted dates are start dates where a rush finish (about two weeks) lands before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
+      : (anyFits ? 'Highlighted dates are start dates where a rush finish (about two weeks) lands at least 5 days before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
     if (rushBox) {
       rushBox.innerHTML = `
         <div class="rush-panel active">
           <div class="rush-panel-head">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="rush-tag" style="background:rgba(201,160,95,0.3);color:var(--parchment);">⚡ Rush Active</span>
-              <span class="rush-title">Priority Schedule (+30% surcharge)</span>
+              <span class="rush-title">Priority Schedule (+40% surcharge)</span>
             </div>
             <label class="rush-toggle-label" for="rushCheckbox" style="background:rgba(201,160,95,0.15);border-color:var(--gold-bright);">
               <input type="checkbox" id="rushCheckbox" checked>
-              <span>Rush Applied (+30%)</span>
+              <span>Rush Applied (+40%)</span>
             </label>
           </div>
           <p class="rush-desc">
@@ -1514,16 +1521,38 @@ function renderSlots() {
           ` : ''}
         </div>
       `;
-      document.getElementById('rushCheckbox').addEventListener('change', (e) => {
-        isRushRequested = e.target.checked;
-        setExtra('rush', isRushRequested);
-        renderSlots();
-      });
+      document.getElementById('rushCheckbox').addEventListener('change', onRushToggle);
     }
-  } else if (tooSoon || !anyFits) {
-    note.textContent = tooSoon
-      ? `We ask for at least ${leadTimeWeeks} weeks between booking and your deadline so feedback delays never put your launch at risk. If you need it sooner, you can request an expedited Rush Commission below.`
-      : `No start date leaves enough time before your deadline. A later deadline will open more dates, or you can request an expedited Rush Commission below.`;
+  } else if (!anyFits && !rushFits) {
+    // Not even Rush can make this deadline.
+    const formattedDate = slotDateLabel(needBy);
+    note.textContent = rushTimeFits
+      ? `No standard start date finishes at least 5 days before ${formattedDate}, and the rush place is already taken in every month that could. Choose a later deadline, or email the studio below.`
+      : `No start date leaves enough time before ${formattedDate}, even with Rush (about two weeks, plus 5 days spare). Choose a later deadline, or email the studio below.`;
+    if (rushBox) {
+      rushBox.innerHTML = `
+        <div class="rush-panel">
+          <div class="rush-panel-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="rush-tag">⚡ Too soon for Rush</span>
+              <span class="rush-title">Talk to the studio</span>
+            </div>
+          </div>
+          <p class="rush-desc">
+            Rush finishes about two weeks after the start date and only one rush piece is taken each month. Neither a standard nor a rush commission can be ready in time for this date.
+          </p>
+          <div style="margin-top:6px;">
+            <a href="mailto:studio@crowsquill.art?subject=Emergency%20Rush%20Commission%20Enquiry%20-%20Needed%20by%20${needBy}&body=Hi%20there,%0A%0AI%20need%20a%20rush%20illustration%20by%20${needBy}.%20Can%20you%20accommodate%20an%20emergency%20turnaround?%0A%0ABook:%20%0ACharacters:%20" class="btn-ghost" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:12.5px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Email Studio for Emergency Rush
+            </a>
+          </div>
+        </div>
+      `;
+    }
+  } else if (!anyFits) {
+    // Rush would fit, but the client has unticked it.
+    note.textContent = `A standard commission takes about five weeks, and no standard start date finishes at least 5 days before ${slotDateLabel(needBy)}. Tick Rush below to see the start dates that work, or choose a later deadline.`;
     if (rushBox) {
       rushBox.innerHTML = `
         <div class="rush-panel">
@@ -1534,24 +1563,28 @@ function renderSlots() {
             </div>
             <label class="rush-toggle-label" for="rushCheckbox">
               <input type="checkbox" id="rushCheckbox">
-              <span>Apply Rush Commission (+30%)</span>
+              <span>Apply Rush Commission (+40%)</span>
             </label>
           </div>
           <p class="rush-desc">
-            Rush finishes about two weeks after your start date instead of five. Only one rush piece is taken each month, so it can run out. A +30% priority surcharge applies.
+            Rush finishes about two weeks after your start date instead of five. Only one rush piece is taken each month, so it can run out. A +40% priority surcharge applies.
           </p>
         </div>
       `;
-      document.getElementById('rushCheckbox').addEventListener('change', (e) => {
-        isRushRequested = e.target.checked;
-        setExtra('rush', isRushRequested);
-        renderSlots();
-      });
+      document.getElementById('rushCheckbox').addEventListener('change', onRushToggle);
     }
   } else {
     note.textContent = 'Highlighted dates are start dates where the estimated finish (about five weeks later) lands at least 5 days before your date, so a slow round of feedback does not put it at risk. The latest is ' + slotDateLabel(shown[shown.length - 1].slot_date) + '.';
     if (rushBox) rushBox.innerHTML = '';
   }
+}
+// The client ticked or unticked Rush themselves.
+function onRushToggle(e) {
+  const needBy = document.getElementById('needBy').value;
+  rushAutoFor = null;
+  rushDeclinedFor = e.target.checked ? null : (needBy || null);
+  setExtra('rush', e.target.checked);
+  renderSlots();
 }
 document.getElementById('needBy').addEventListener('change', () => { if (slots.length) renderSlots(); });
 
