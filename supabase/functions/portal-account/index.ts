@@ -1,6 +1,7 @@
 // Returning-client account data. Every call needs a valid session from portal-auth.
 //   action "profile" -> name, email, client ID and previous book titles (for the quick booking form)
 //   action "list"    -> the above plus every commission booked under that email
+//                       (repeatPrice is set on paid commissions that can be re-ordered at the same price)
 // Only commissions whose client email exactly matches the signed-in email are ever returned.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -43,17 +44,21 @@ Deno.serve(async (req) => {
     if (action === "profile") return json({ profile, books });
 
     const byClient = new Map(clients.map((c) => [c.id, c]));
-    const [{ data: comms }, { data: types }] = await Promise.all([
+    const [{ data: comms }, { data: types }, { data: repeatable }] = await Promise.all([
       clients.length
         ? admin.from("commissions")
-            .select("id, client_id, status, commission_type, total_price, is_estimate, deposit_amount, deposit_paid, balance_paid, deposit_link_sent_at, created_at, slot:slots(slot_date), quotes(adjusted_at), updates:commission_updates(created_at)")
+            .select("id, client_id, status, repeat_of, commission_type, total_price, is_estimate, deposit_amount, deposit_paid, balance_paid, deposit_link_sent_at, created_at, slot:slots(slot_date), quotes(adjusted_at), updates:commission_updates(created_at)")
             .in("client_id", clients.map((c) => c.id)).order("created_at", { ascending: false })
         : Promise.resolve({ data: [] }),
       admin.from("commission_types").select("id, label"),
+      // Paid commissions the client can re-order at the same price (worked out in the database).
+      admin.rpc("repeatable_commissions", { p_email: email }),
     ]);
+    const repeatPrice = new Map((repeatable ?? []).map((r: { source_id: string; price: number }) => [r.source_id, Number(r.price)]));
     const label = new Map((types ?? []).map((t) => [t.id, t.label]));
+    // Repeat orders still on the Stripe page are not bookings yet, so they are left out.
     // deno-lint-ignore no-explicit-any
-    const commissions = (comms ?? []).map((c: any) => {
+    const commissions = (comms ?? []).filter((c: any) => c.status !== "awaiting_payment").map((c: any) => {
       const ups = (c.updates ?? []).map((u: { created_at: string }) => u.created_at).sort().reverse();
       const adjusted = (c.quotes ?? []).some((q: { adjusted_at: string | null }) => !!q.adjusted_at);
       const owner = byClient.get(c.client_id);
@@ -70,6 +75,8 @@ Deno.serve(async (req) => {
         balancePaid: !!c.balance_paid,
         paymentLinkSentAt: c.deposit_link_sent_at ?? null,
         priceUnconfirmed: !!c.is_estimate && !adjusted && !c.deposit_paid,
+        isRepeat: !!c.repeat_of,
+        repeatPrice: repeatPrice.get(c.id) ?? null,
         updatesCount: ups.length,
         latestUpdateAt: ups[0] ?? null,
         // The same per-commission portal link the studio's emails use, so it keeps working.

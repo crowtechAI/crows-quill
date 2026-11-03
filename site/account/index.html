@@ -128,6 +128,10 @@
   .comm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .comm-actions a.btn-ghost { display: inline-flex; align-items: center; text-decoration: none; }
   .empty { color: var(--parchment-muted); font-size: 14.5px; }
+  .comm-actions .btn-repeat { padding: 10px 18px; min-height: 44px; font-size: 14px; text-decoration: none; }
+  .repeat-note { font-size: 13px; color: var(--parchment-muted); margin-top: 10px; }
+  #repeatMsg { margin: 0 0 22px; }
+  .repeat-list { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
   .filter { display: flex; gap: 8px; margin-bottom: 16px; }
   .filter button { background: transparent; border: 1px solid var(--line); color: var(--parchment-muted); border-radius: var(--radius-full); padding: 6px 14px; font-size: 13px; cursor: pointer; }
   .filter button.on { border-color: var(--gold-bright); color: var(--parchment); background: var(--gold-soft); }
@@ -198,10 +202,16 @@
       <button class="btn-ghost" id="signoutBtn" type="button">Sign out</button>
     </div>
 
+    <div class="ok-box" id="repeatMsg" role="status"></div>
+
     <div class="card book-cta">
       <div>
         <h3>Commission a new piece</h3>
         <p>Your details are already on file, so the form is much shorter. You'll still see the full price before you commit.</p>
+        <div id="repeatCta" style="display:none;margin-top:10px;">
+          <p>Want the same again? Book and pay straight away at the price you paid last time, with no waiting for a quote:</p>
+          <div class="repeat-list" id="repeatList"></div>
+        </div>
       </div>
       <a class="btn" href="/site/">Book a new piece</a>
     </div>
@@ -313,7 +323,7 @@ function renderList() {
     const note = paymentNote(c);
     return `<article class="comm">
       <div class="comm-head">
-        <div><div class="comm-title">${esc(c.typeLabel)}</div><div class="comm-sub">${c.bookTitle ? esc(c.bookTitle) + ' · ' : ''}Booked ${fmtDate(c.createdAt)} · Ref ${esc(c.id.slice(0, 8).toUpperCase())}</div></div>
+        <div><div class="comm-title">${esc(c.typeLabel)}</div><div class="comm-sub">${c.bookTitle ? esc(c.bookTitle) + ' · ' : ''}Booked ${fmtDate(c.createdAt)} · Ref ${esc(c.id.slice(0, 8).toUpperCase())}${c.isRepeat ? ' · Repeat order' : ''}</div></div>
         <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
       </div>
       ${ended ? '' : `<div class="steps">${[1, 2, 3, 4].map((i) => `<div class="${i <= stage ? 'on' : ''}"></div>`).join('')}</div>
@@ -325,7 +335,8 @@ function renderList() {
         <div><span>Progress updates</span>${c.updatesCount ? `${c.updatesCount}${c.latestUpdateAt ? ', latest ' + fmtDate(c.latestUpdateAt) : ''}` : 'None yet'}</div>
       </div>
       ${note ? `<div class="pay-note">${esc(note)}</div>` : ''}
-      <div class="comm-actions"><a class="btn-ghost" href="${esc(c.portalUrl)}">View details, updates &amp; files &rarr;</a></div>
+      <div class="comm-actions"><a class="btn-ghost" href="${esc(c.portalUrl)}">View details, updates &amp; files &rarr;</a>${c.repeatPrice ? `<a class="btn btn-repeat" href="/site/?repeat=${encodeURIComponent(c.id)}">Order this again · ${money(c.repeatPrice)}</a>` : ''}</div>
+      ${c.repeatPrice ? '<p class="repeat-note">Same commission at the price you paid last time. Add the brief for the new piece, pick a start date and pay in full to confirm. No waiting for a quote.</p>' : ''}
     </article>`;
   }).join('');
 }
@@ -342,10 +353,38 @@ async function loadDashboard() {
   $('dashEmail').innerHTML = `Signed in as <strong>${esc(p.email)}</strong>`;
   $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
   commissions = data.commissions || [];
+  const repeatable = commissions.filter((c) => c.repeatPrice).slice(0, 3);
+  $('repeatCta').style.display = repeatable.length ? 'block' : 'none';
+  $('repeatList').innerHTML = repeatable.map((c) => `<a class="btn-ghost" href="/site/?repeat=${encodeURIComponent(c.id)}">Order again: ${esc(c.typeLabel)}${c.bookTitle ? ' (' + esc(c.bookTitle) + ')' : ''} · ${money(c.repeatPrice)} &rarr;</a>`).join('');
   const active = commissions.filter((c) => !DONE.has(c.status)).length;
   $('filterBar').style.display = commissions.length ? 'flex' : 'none';
   if (!active && filter === 'active') { filter = 'all'; document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); }
   renderList();
+}
+
+// Back from Stripe after a repeat order: confirm, or release the date if they backed out.
+async function handleRepeatReturn() {
+  const q = new URLSearchParams(location.search);
+  const kind = q.get('repeat'), ref = q.get('ref') || '';
+  if (!kind) return;
+  history.replaceState(null, '', location.pathname);
+  const box = $('repeatMsg'), s = localStorage.getItem(SKEY);
+  if (kind === 'paid') {
+    box.textContent = 'Payment received, thank you. Your new commission is booked and confirmed, and a confirmation email is on its way.';
+    box.style.display = 'block';
+    // The booking appears once Stripe has told us about the payment (usually a few seconds).
+    for (let i = 0; i < 6 && !commissions.some((c) => c.id === ref); i++) {
+      await new Promise((r) => setTimeout(r, 2500));
+      await loadDashboard();
+    }
+    if (!commissions.some((c) => c.id === ref)) {
+      box.textContent = "Thanks, you're back from the payment page. Your new commission will appear here as soon as the payment is confirmed, and you'll get a confirmation email.";
+    }
+  } else if (kind === 'cancelled') {
+    if (s && /^[0-9a-f-]{36}$/i.test(ref)) await call('portal-repeat', { session: s, action: 'cancel', commission_id: ref });
+    box.textContent = 'Payment cancelled. Nothing was charged and the start date has been released. You can order again whenever you like.';
+    box.style.display = 'block';
+  }
 }
 
 (function init() {
@@ -355,7 +394,7 @@ async function loadDashboard() {
     history.replaceState(null, '', location.pathname + location.search); // keep the token out of history
     return show('setView');
   }
-  loadDashboard();
+  loadDashboard().then(handleRepeatReturn);
 })();
 </script>
 </body>

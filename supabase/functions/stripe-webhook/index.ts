@@ -2,7 +2,8 @@
 // Checkout session was paid. Public endpoint (verify_jwt = false in
 // config.toml) — authenticity comes from the Stripe signature, not a JWT.
 // A DB trigger moves an "accepted" commission to "in_progress" when the
-// deposit flips to paid.
+// deposit flips to paid. Repeat orders (payment_kind "repeat") are paid in
+// full and confirmed by the confirm_repeat_order database function.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 
@@ -58,6 +59,23 @@ Deno.serve(async (req) => {
     if (dedupeError.code === "23505") return ok({ received: true, duplicate: true });
     console.error("stripe_events insert failed", dedupeError);
     return new Response("Database error", { status: 500 });
+  }
+
+  // Repeat orders (booked from the client account at the previous price) are paid in
+  // full at checkout; confirm_repeat_order checks the amount, confirms the booking and
+  // sends the studio + client emails.
+  if (kind === "repeat") {
+    const { data: result, error: repeatError } = await admin.rpc("confirm_repeat_order", {
+      p_commission_id: commissionId,
+      p_session_id: session.id,
+      p_amount_cents: session.amount_total ?? 0,
+    });
+    if (repeatError) {
+      console.error("Failed to confirm repeat order", commissionId, event.id, repeatError);
+      await admin.from("stripe_events").delete().eq("id", event.id);
+      return new Response("Database error", { status: 500 });
+    }
+    return ok({ received: true, repeat: result });
   }
 
   const patch = kind === "balance" ? { balance_paid: true } : { deposit_paid: true };

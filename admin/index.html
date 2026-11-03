@@ -70,6 +70,7 @@
   .badge.accepted { background:rgba(110,143,107,0.18); color:var(--ok); }
   .badge.in_progress { background:rgba(92,36,56,0.35); color:#e8a8bb; }
   .badge.delivered { background:rgba(110,143,107,0.3); color:#8fc78a; }
+  .badge.awaiting_payment { background:rgba(201,160,95,0.12); color:var(--bronze-bright); }
   .badge.declined, .badge.cancelled { background:rgba(193,127,143,0.15); color:var(--err); }
   .empty { color:var(--lilac-dim); font-size:14px; padding:40px 0; text-align:center; }
 
@@ -629,7 +630,7 @@ function renderList() {
       <div class="sub">${labelFromType(c.commission_type)}</div>
       <div class="sub">${slotDate}</div>
       <div class="sub">$${c.total_price ?? '—'}</div>
-      <div><span class="badge ${c.status}">${c.status.replace('_',' ')}</span></div>
+      <div><span class="badge ${c.status}">${c.status.replace('_',' ')}</span>${c.repeat_of ? '<div class="sub" style="margin-top:4px;color:var(--gold-bright);">Repeat · paid online</div>' : ''}</div>
     `;
     row.addEventListener('click', () => openPanel(c));
     row.addEventListener('keydown', (e) => {
@@ -959,6 +960,7 @@ function openPanel(c) {
           <span class="badge ${esc(c.status)}">${esc(String(c.status || '').replace('_',' '))}</span>
           <span class="pill ${c.deposit_paid ? 'ok' : 'warn'}">${c.deposit_paid ? '✓ Deposit paid' : 'Deposit unpaid'}</span>
           <span class="pill ${c.balance_paid ? 'ok' : ''}">${c.balance_paid ? '✓ Balance paid' : 'Balance unpaid'}</span>
+          ${c.repeat_of ? `<span class="pill">Repeat of ${esc(String(c.repeat_of).slice(0,8).toUpperCase())} · paid in full, no review</span>` : ''}
         </div>
       </div>
       <button class="close" id="closePanel" aria-label="Close panel">×</button>
@@ -1004,7 +1006,7 @@ function openPanel(c) {
         <h3>Status &amp; payment</h3>
         <label class="field-label" for="statusSelect">Commission status</label>
         <select id="statusSelect">
-          ${['enquiry','quoted','accepted','declined','in_progress','delivered','cancelled'].map(st =>
+          ${[...(c.status === 'awaiting_payment' ? ['awaiting_payment'] : []), 'enquiry','quoted','accepted','declined','in_progress','delivered','cancelled'].map(st =>
             `<option value="${st}" ${st === c.status ? 'selected' : ''}>${st.replace('_',' ')}</option>`).join('')}
         </select>
         <label class="toggle-row" for="depositChk"><span>Deposit paid</span><input type="checkbox" id="depositChk" ${c.deposit_paid ? 'checked' : ''}><span class="sw"></span></label>

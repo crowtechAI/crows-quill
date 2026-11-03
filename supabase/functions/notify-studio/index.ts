@@ -1,5 +1,6 @@
 // Emails the artist when something needs attention (new enquiry, signed contract,
-// client message or upload). Called by database triggers via pg_net, not by browsers,
+// client message or upload, repeat order paid). For a paid repeat order the client also
+// gets a booking confirmation. Called by database triggers via pg_net, not by browsers,
 // so it is protected by a shared secret instead of a user JWT (verify_jwt = false).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -8,6 +9,7 @@ const TITLES: Record<string, string> = {
   contract_signed: "Contract signed",
   client_note: "New message from a client",
   client_file: "A client uploaded a file",
+  repeat_paid: "Repeat order booked and paid",
 };
 
 Deno.serve(async (req) => {
@@ -42,8 +44,13 @@ Deno.serve(async (req) => {
       ["Book / series", c.client?.book_title ?? "—"],
       ["Commission", String(c.commission_type ?? "—")],
       ["Slot", c.slot?.slot_date ?? "—"],
-      ["Estimate", money(c.total_price)],
+      [kind === "repeat_paid" ? "Paid in full" : "Estimate", money(c.total_price)],
     ];
+    if (kind === "repeat_paid") {
+      rows.splice(3, 0, ["Repeat of", c.repeat_of ? `Commission ${String(c.repeat_of).slice(0, 8).toUpperCase()}` : "—"]);
+      rows.push(["Reference", String(c.id).slice(0, 8).toUpperCase()]);
+      if (c.brief) rows.push(["Brief", String(c.brief).slice(0, 1200)]);
+    }
     if (kind === "client_note" && lastNote) rows.push(["Message", lastNote.note]);
     if (kind === "enquiry" && c.brief) rows.push(["Brief", String(c.brief).slice(0, 600)]);
 
@@ -63,12 +70,59 @@ Deno.serve(async (req) => {
     // Until a domain is verified Resend only allows its own test sender
     if (!r.ok && configured !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
     if (!r.ok) console.error("Resend failed", r.status, (await r.text()).slice(0, 300));
+    if (kind === "repeat_paid" && c.client?.email) await sendRepeatConfirmation(c, site, resendKey, configured, money);
     return new Response(r.ok ? "sent" : "email failed", { status: 200 });
   } catch (e) {
     console.error(e);
     return new Response("error", { status: 500 });
   }
 });
+
+// Client's confirmation for a repeat order: paid in full, booked, no review step.
+// deno-lint-ignore no-explicit-any
+async function sendRepeatConfirmation(c: any, site: string, resendKey: string, from: string, money: (v: unknown) => string) {
+  try {
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const [{ data: type }, { data: ex }] = await Promise.all([
+      admin.from("commission_types").select("label").eq("id", c.commission_type).maybeSingle(),
+      admin.from("extras").select("id, label, sort_order").order("sort_order"),
+    ]);
+    const extras = (ex ?? []).filter((e) => (c.extras ?? []).includes(e.id)).map((e) => e.label);
+    const what = [type?.label ?? c.commission_type, ...extras].filter(Boolean).join(" + ");
+    const start = c.slot?.slot_date
+      ? new Date(`${c.slot.slot_date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+      : "To be confirmed";
+    const rows: [string, string][] = [
+      ["Commission", what],
+      ["Book / series", c.client?.book_title ?? "—"],
+      ["Start date", start],
+      ["Paid in full", money(c.total_price)],
+      ["Reference", String(c.id).slice(0, 8).toUpperCase()],
+    ];
+    const track = site ? `${site}/site/track.html?cid=${c.id}&email=${encodeURIComponent(String(c.client.email).trim())}` : "";
+    const subject = "Your commission is booked — The Crow's Quill";
+    const html = emailLayout(subject, `
+      <p style="${KICKER}">Booking confirmed</p>
+      <h2 class="cq-serif" style="margin:0 0 18px;font-family:${SERIF};font-size:30px;font-weight:500;line-height:1.15;color:#f4efe6">${gl("Your repeat commission is booked")}</h2>
+      <p style="${P}">${gl(`Hi ${esc(String(c.client?.name ?? "there").split(" ")[0] || "there")},`)}</p>
+      <p style="${P}">${gl("Thank you, your payment has been received and your new piece is confirmed. It's the same commission and price as last time, so there's nothing more to approve. Work starts from your brief on your start date, and you'll see the sketch for approval before the final artwork.")}</p>
+      ${emailPanelStart("4px 0 24px")}<tr><td style="padding:6px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">${rows.map(([k, v], i) =>
+        `<tr><td valign="top" style="padding:12px 14px 10px 0;font-family:${CAPS};font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#c9a05f;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:10px 0;font-family:${SANS};font-size:15px;line-height:1.55;color:#f4efe6">${gl(esc(v))}</td></tr>${i < rows.length - 1 ? emailRule() : ""}`).join("")}</table></td></tr>${EMAIL_PANEL_END}
+      ${track ? emailButton(track, "View your commission") : ""}
+      <p style="${P}">${gl("You can follow progress, send messages and add reference images from My Commissions in your account at any time.")}</p>
+      ${emailSignature("Thank you,")}`);
+    const send = (f: string) => fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: f, to: c.client.email, subject, html }),
+    });
+    let r = await send(from);
+    if (!r.ok && from !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
+    if (!r.ok) console.error("Resend (client confirmation) failed", r.status, (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.error("Repeat confirmation email error", e);
+  }
+}
 
 // ---- Email look: matches crows-quill.vercel.app (ink background, gold accents,
 // Cormorant Garamond / Cinzel / Inter with email-safe fallbacks). Table layout and

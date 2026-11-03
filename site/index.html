@@ -2158,5 +2158,171 @@ var RETURNING = null;
   };
 })();
 </script>
+<script>
+// ---------- Returning clients: repeat orders ----------
+// /site/?repeat=<commission id> (from "Order this again" in My Commissions). Same quick form
+// and start-date calendar, but the commission and price are fixed to the previous piece:
+// the client writes the brief, picks a date, signs and pays in full on Stripe straight away.
+// No quote review; the booking is confirmed when Stripe reports the payment. Prices come from
+// the portal-repeat function, which works them out from the stored commission.
+var REPEAT = null;
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fromId = params.get('repeat');
+  const session = localStorage.getItem('cq_client_session');
+  if (!fromId || !session || params.get('full') === '1') return;
+  const FN = window.SUPABASE_URL + '/functions/v1/';
+  const KEY = window.SUPABASE_ANON_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  async function call(body) {
+    const r = await fetch(FN + 'portal-repeat', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ session, ...body }) });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    return { status: r.status, data };
+  }
+  const hide = (el) => { if (el) el.style.display = 'none'; };
+  const rushOn = () => state.extraIds.includes('rush');
+  const totalNow = () => REPEAT.price + (rushOn() ? REPEAT.rushAmount : 0);
+  const what = () => [REPEAT.typeLabel, ...REPEAT.extras].join(' + ');
+
+  const preview = call({ action: 'preview', from: fromId });
+  // Wait for the quick returning-client form to switch on, then turn it into a repeat order.
+  let tries = 0;
+  const wait = setInterval(async () => {
+    if (!RETURNING && ++tries < 100) return;
+    clearInterval(wait);
+    if (!RETURNING) return;
+    const { status, data } = await preview;
+    if (status !== 200 || !data.repeat) {
+      const b = $('returningBanner');
+      b.insertAdjacentHTML('beforeend', `<span style="flex-basis:100%;color:var(--err);">${esc(data.error || "That commission can't be re-ordered automatically.")} You can still book with the quick form below.</span>`);
+      return;
+    }
+    enable(data.repeat);
+  }, 100);
+
+  function enable(r) {
+    REPEAT = r;
+    $('returningBanner').insertAdjacentHTML('beforeend',
+      `<span style="flex-basis:100%;">Repeat order: <strong>${esc(what())}</strong> at <strong>${money(r.price)}</strong>, the price you paid last time (ref ${esc(r.sourceRef)}). Pick a start date, add the brief and pay in full to confirm. No waiting for a quote.</span>`);
+
+    // The commission and add-ons are fixed: show them instead of the pickers.
+    const part1 = $('step1Part1');
+    const label = [...part1.querySelectorAll('.section-label')].find((el) => /commissioned/i.test(el.textContent));
+    if (label) {
+      label.textContent = 'Your repeat commission';
+      label.insertAdjacentHTML('afterend', `<p id="repeatWhat" style="font-size:15px;color:var(--parchment);margin:0 0 18px;">${esc(what())}<br><span style="font-size:13px;color:var(--parchment-muted);">Same as commission ${esc(r.sourceRef)}. Want something different? <a href="/site/" style="color:var(--gold-bright);text-decoration:underline;">Use the quick form instead</a>.</span></p>`);
+    }
+    hide($('framingOptions').closest('.field'));
+    hide($('charOptions').closest('.field'));
+    hide($('extrasLabel'));
+    hide($('extrasChecks'));
+    const pricingHint = $('extrasChecks').nextElementSibling; if (pricingHint && pricingHint.classList.contains('hint')) hide(pricingHint);
+    if (r.bookTitle) {
+      const pick = $('bookPick');
+      if (pick && [...pick.options].some((o) => o.value === r.bookTitle)) { pick.value = r.bookTitle; pick.dispatchEvent(new Event('change')); }
+    }
+
+    // Content level and intended use came with the previous commission.
+    const part2 = $('step1Part2');
+    [...part2.querySelectorAll('.section-label')].forEach((el) => { if (/content level/i.test(el.textContent)) hide(el); });
+    hide($('nsfwLevel').closest('.field')); hide($('nsfwHint'));
+    hide($('intendedUse').closest('.field')); hide($('useDetails').closest('.field'));
+    const useHint = $('useDetails').closest('.field').nextElementSibling; if (useHint && useHint.classList.contains('hint')) hide(useHint);
+    $('brief').previousElementSibling.textContent = 'Describe the new piece';
+    // Reference images are added from My Commissions once the booking is paid.
+    const files = $('refFiles').closest('.field');
+    files.querySelector('label').textContent = 'Reference images';
+    $('refFiles').style.display = 'none';
+    $('refFileList').textContent = 'You can upload reference images from My Commissions as soon as your booking is confirmed.';
+    const go = $('toStep2').querySelector('span'); if (go) go.textContent = 'Review & Pay';
+    updateEstimate();
+  }
+
+  // Live price: the repeat price, plus Rush if the chosen date needs it.
+  const originalEstimate = updateEstimate;
+  updateEstimate = function () {
+    if (!REPEAT) return originalEstimate();
+    $('estimateLabel').textContent = 'Repeat order price';
+    $('estimateAmt').textContent = money(totalNow());
+    $('estimateSub').textContent = (rushOn() ? `Includes Rush (+${money(REPEAT.rushAmount)}). ` : '') + 'Same price as last time, paid in full when you sign.';
+  };
+
+  // Files wait until after payment; pasted reference text goes into the brief.
+  const originalUpload = uploadReferenceMaterial;
+  uploadReferenceMaterial = function (id) { return REPEAT ? Promise.resolve() : originalUpload(id); };
+  const originalBrief = composeBrief;
+  composeBrief = function () {
+    const b = originalBrief();
+    if (!REPEAT) return b;
+    const refs = $('refText').value.trim();
+    return [b, refs ? 'Reference notes: ' + refs : ''].filter(Boolean).join('\n\n');
+  };
+
+  // Quote and agreement wording for a paid-in-full repeat order.
+  const originalShowStep = showStep;
+  showStep = function (id) {
+    originalShowStep(id);
+    if (!REPEAT) return;
+    if (id === 'step2') {
+      $('step2Title').textContent = 'Review Your Repeat Order';
+      $('quoteTitle').textContent = 'Repeat Commission';
+      $('qDeposit').previousElementSibling.textContent = 'Paid in full today';
+      $('qNote').textContent = 'Same commission at the price you paid last time, so there is no quote to wait for. Sign the agreement and pay to confirm your start date.';
+      $('acceptBtn').querySelector('span').textContent = 'Accept & Sign Agreement';
+      $('declineBtn').textContent = 'Cancel & Release Date';
+    }
+    if (id === 'step3') {
+      $('cType').textContent = what();
+      $('cPrice').textContent = `${money(state.total)} USD (repeat of a previous commission at the same price; paid in full at booking)`;
+      const pay = [...document.querySelectorAll('#step3 h4')].find((h) => /payment/i.test(h.textContent));
+      if (pay && pay.nextElementSibling) {
+        pay.nextElementSibling.textContent = 'The full price is paid at booking, before work begins. No further payment is due for the agreed brief. If the Client requests work outside the agreed brief, the Artist will confirm any additional cost before carrying out that work. The Client\u2019s usage licence begins once the commission has been paid for in full. You will go straight to secure card payment after you sign.';
+      }
+      $('signBtn').querySelector('span').textContent = `Sign & Pay ${money(state.total)}`;
+    }
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (!REPEAT || !e.target.closest) return;
+    if (e.target.closest('#toStep2')) {
+      $('type').value = REPEAT.typeId; // labels on the quote; the price is set on the server
+    } else if (e.target.closest('#declineBtn')) {
+      e.stopPropagation();
+      if (state.commissionId) await call({ action: 'cancel', commission_id: state.commissionId });
+      showStep('stepDeclined');
+    } else if (e.target.closest('#signBtn')) {
+      e.stopPropagation();
+      const btn = $('signBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Opening secure payment…';
+      const { status, data } = await call({ action: 'checkout', quote_id: state.quoteId, signer: $('signature').value.trim() });
+      if (status === 200 && data.url) { location.href = data.url; return; }
+      alert((data.error || 'We could not open the payment page.') + (status === 401 ? ' Please sign in again at My Commissions.' : ''));
+      btn.disabled = false;
+      btn.querySelector('span').textContent = `Sign & Pay ${money(state.total)}`;
+    }
+  }, true);
+
+  // Repeat orders book through portal-repeat instead of portal-book.
+  const hook = setInterval(() => {
+    if (!RETURNING) return;
+    clearInterval(hook);
+    const originalCreate = RETURNING.createQuote;
+    RETURNING.createQuote = async function (args) {
+      if (!REPEAT) return originalCreate(args);
+      const { status, data } = await call({
+        action: 'quote', from: REPEAT.sourceId, slot_id: args.slotId, rush: (args.extraIds || []).includes('rush'),
+        book_title: args.book || null, brief: args.brief,
+      });
+      if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions.') };
+      if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'We could not set up your repeat order. Please retry.') };
+      return { data: data.quote, error: null };
+    };
+  }, 100);
+})();
+</script>
 </body>
 </html>
