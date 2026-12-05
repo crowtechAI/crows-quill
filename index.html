@@ -703,13 +703,6 @@
     padding: 64px 0 72px;
     overflow: hidden;
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 56px;
-    align-items: center;
-  }
-  
   .hero-kicker {
     display: inline-flex;
     align-items: center;
@@ -822,35 +815,6 @@
     font-size: 12.5px;
     line-height: 1.45;
     color: var(--parchment-muted);
-  }
-
-  /* Hero Artwork Visual */
-  .hero-visual {
-    position: relative;
-    border-radius: var(--radius-md);
-    padding: 2px;
-    background: linear-gradient(145deg, var(--line-gold-bright), rgba(92, 36, 56, 0.4), transparent);
-    box-shadow: var(--shadow-lg), var(--shadow-gold);
-  }
-  .hero-visual-inner {
-    position: relative;
-    background: var(--ink-soft);
-    border-radius: calc(var(--radius-md) - 2px);
-    overflow: hidden;
-    /* Reserve the hero image's space before it loads (900x1165) so the
-       page does not shift when the portrait arrives. The img's width/height
-       attributes alone did not hold the space (desktop CLS 0.187). */
-    aspect-ratio: 900 / 1165;
-  }
-  .hero-visual svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .hero-visual .hero-portrait {
-    width: 100%;
-    height: auto;
-    display: block;
   }
 
   /* Ornamental Flourish Divider */
@@ -1745,7 +1709,6 @@
 
   /* Responsive Adjustments */
   @media (max-width: 960px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
     .hero-badges { grid-template-columns: repeat(2, 1fr); }
     .estimator-container { grid-template-columns: 1fr; padding: 32px 24px; }
     .gallery-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1770,6 +1733,86 @@
       animation-duration: 0.001s !important;
       transition-duration: 0.001s !important;
     }
+  }
+  /* ===== Redesigned hero: single column, centred, no image ===== */
+  header.hero { padding: 76px 0 84px; }
+  .hero-frame {
+    position: relative;
+    max-width: 940px;
+    margin: 0 auto;
+    text-align: center;
+    background: var(--ink-subtle);
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-md);
+    padding: 72px 56px 54px;
+  }
+  .hero-frame::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(201, 160, 95, 0.14);
+    border-radius: calc(var(--radius-md) - 3px);
+    pointer-events: none;
+  }
+  .hero-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+  }
+  .corner-tl { top: -1px; left: -1px; border-top: 2px solid var(--gold-bright); border-left: 2px solid var(--gold-bright); }
+  .corner-tr { top: -1px; right: -1px; border-top: 2px solid var(--gold-bright); border-right: 2px solid var(--gold-bright); }
+  .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--gold-bright); border-left: 2px solid var(--gold-bright); }
+  .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--gold-bright); border-right: 2px solid var(--gold-bright); }
+  .hero-quill {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--ink);
+    padding: 8px 18px;
+    color: var(--gold-bright);
+    line-height: 0;
+  }
+  .hero-quill svg { width: 40px; height: 40px; display: block; }
+  .hero h1 {
+    font-size: clamp(44px, 6vw, 74px);
+    max-width: 16em;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 span.gilded {
+    background: none;
+    -webkit-background-clip: initial;
+    -webkit-text-fill-color: currentColor;
+    color: var(--gold-luminous);
+  }
+  .hero-lead { margin-left: auto; margin-right: auto; max-width: 58ch; }
+  .hero .hero-buttons { justify-content: center; margin-bottom: 22px; }
+  .hero .btn-primary { background: var(--gold); }
+  .hero .btn-primary:hover { background: var(--gold-bright); }
+  .hero .btn-ghost {
+    background: var(--ink-soft);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hero .btn-ghost:hover { background: var(--ink-raised); }
+  .hero-avail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--parchment-dim);
+    margin: 0 auto 44px;
+  }
+  .hero-avail svg { width: 8px; height: 8px; color: var(--gold-bright); flex: none; }
+  .hero-avail[hidden] { display: none; }
+  .hero-badge-item { text-align: center; }
+  @media (max-width: 640px) {
+    header.hero { padding: 56px 0 64px; }
+    .hero-frame { padding: 56px 22px 40px; }
+    .hero-quill svg { width: 34px; height: 34px; }
   }
 </style>
 <script src="/protect.js"></script>
@@ -1864,13 +1907,20 @@
 
 <!-- Hero Section -->
 <header class="hero" id="hero">
-  <div class="wrap hero-grid">
-    <div>
+  <div class="wrap">
+    <div class="hero-frame" id="main-content">
+      <span class="hero-corner corner-tl" aria-hidden="true"></span>
+      <span class="hero-corner corner-tr" aria-hidden="true"></span>
+      <span class="hero-corner corner-bl" aria-hidden="true"></span>
+      <span class="hero-corner corner-br" aria-hidden="true"></span>
+
+      <div class="hero-quill" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M54.5 5.5c-14.5 1-28 9.5-36 22C13.5 35 10.5 44 9.5 52L7 58.5 13.5 56c8-1 17-4 24.5-9.5 12.5-8 21-21.5 22-36 .2-3.2-2.8-6.2-6-6z"/><path d="M9.5 54.5C17 40 31 24.5 49.5 12"/></svg>
+      </div>
+
       <h1>Your characters, drawn in <span class="gilded">ink and firelight</span></h1>
 
-      <p class="hero-lead">
-        I take on character illustration commissions for dark fantasy and romantasy authors. I draw character art for indie authors who want their people to feel real on the page: portraits, scenes and cover art, with clear pricing from $100, online booking, a signed agreement and full author promotional rights included.
-      </p>
+      <p class="hero-lead">I take on character illustration commissions for dark fantasy and romantasy authors. I draw character art for indie authors who want their people to feel real on the page: portraits, scenes and cover art, with clear pricing from $100, online booking, a signed agreement and full author promotional rights included.</p>
 
       <div class="hero-buttons">
         <a href="/site/" class="btn-primary">
@@ -1882,7 +1932,8 @@
           <span>Calculate Instant Quote</span>
         </a>
       </div>
-      <p id="heroAvail" hidden style="margin-top:14px;font-size:14px;color:var(--parchment-dim);"></p>
+
+      <p class="hero-avail" id="heroAvail" hidden><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5 0l1.8 3.2L10 5 6.8 6.8 5 10 3.2 6.8 0 5l3.2-1.8z"/></svg><span class="hero-avail-text"></span><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M5 0l1.8 3.2L10 5 6.8 6.8 5 10 3.2 6.8 0 5l3.2-1.8z"/></svg></p>
 
       <div class="hero-badges">
         <div class="hero-badge-item">
@@ -1901,12 +1952,6 @@
           <strong>Booked Slot</strong>
           <span>Estimated delivery date in your agreement</span>
         </div>
-      </div>
-    </div>
-
-    <div class="hero-visual" id="main-content">
-      <div class="hero-visual-inner">
-        <picture style="display:block"><source srcset="/images/hero-portrait.webp?v=wm3" type="image/webp"><img class="hero-portrait" src="/images/hero-portrait.jpg?v=wm3" alt="Portrait of a dark-haired elf with amber eyes glancing over a shadowed shoulder" width="900" height="1165" fetchpriority="high"></picture>
       </div>
     </div>
   </div>
@@ -2765,7 +2810,8 @@
         if (!next) return;
         text = 'Next availability: ' + monthName(next) + ', ' + byMonth[next].left + ' of ' + byMonth[next].cap + ' places left';
       }
-      el.textContent = text;
+      const textEl = el.querySelector('.hero-avail-text');
+      if (textEl) textEl.textContent = text; else el.textContent = text;
       el.hidden = false;
     } catch (e) { /* availability line stays hidden */ }
   })();
