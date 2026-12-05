@@ -1061,9 +1061,19 @@
     </div>
     </div>
 
+    <!-- Referral: a friend's code takes $10 off a first piece. The studio checks the code when the quote is made; a code that doesn't check out never blocks the booking. -->
+    <div class="field" id="referralField">
+      <label for="referralCode">Referred by a friend? Enter their code</label>
+      <input type="text" id="referralCode" autocomplete="off" maxlength="20" placeholder="e.g. CQ-1234">
+      <p class="hint" id="referralHint">If a friend shared their code with you, pop it in here — you'll get $10 off your first piece.</p>
+      <p class="error-msg" id="referralError" role="alert"></p>
+      <button type="button" class="btn-ghost" id="referralContinueBtn" style="display:none;margin-top:10px;">Continue without the code</button>
+    </div>
+
     <div class="estimate-box">
       <div style="font-size: 13px; color: var(--parchment-muted); margin-bottom: 6px;" id="estimateLabel">Estimated Base Quote</div>
       <div class="amt" id="estimateAmt">$0</div>
+      <div id="estimateReferral" style="display:none;font-size:13px;color:var(--gold-bright);margin-top:8px;"></div>
       <div style="font-size: 13px; color: var(--parchment-muted); margin-top: 8px;" id="estimateSub"></div>
     </div>
 
@@ -1347,6 +1357,19 @@ function parseUrlParams() {
         setExtra(e.id, true);
       }
     });
+  }
+
+  // Referral link (?ref=CODE): pre-fill the code field. There is no name lookup
+  // for a code, so the code itself is what the visitor sees.
+  const refParam = (params.get('ref') || '').trim().slice(0, 20);
+  if (refParam) {
+    const refInput = document.getElementById('referralCode');
+    if (refInput) {
+      refInput.value = refParam;
+      const refHint = document.getElementById('referralHint');
+      if (refHint) refHint.textContent = 'That code came with your link — $10 off your first piece if it checks out.';
+      updateEstimate();
+    }
   }
 }
 
@@ -1758,14 +1781,42 @@ function updateEstimate() {
   chosen.filter(e => !e.is_percentage).forEach(e => { sub += parseFloat(e.price); if (e.is_from) isEst = true; });
   let total = sub;
   chosen.filter(e => e.is_percentage).forEach(e => { total += Math.round(sub * e.percentage / 100); if (e.is_from) isEst = true; });
+  // Referral: $10 off the total before the 50/50 split, exactly as the server works it out.
+  // Provisional only — the studio checks the code when the formal quote is made.
+  const hasReferral = ((document.getElementById('referralCode') || {}).value || '').trim().length > 0;
+  if (hasReferral) total = Math.max(0, total - 10);
   const deposit = Math.round(total * 0.5);
 
   document.getElementById('estimateAmt').textContent = usd(total);
   document.getElementById('estimateLabel').textContent = isEst ? 'Estimated Quote' : 'Calculated Quote';
   document.getElementById('estimateSub').textContent = `50% deposit (${usd(deposit)}) due upon signing. Final 50% due before delivery.`;
+  const refLine = document.getElementById('estimateReferral');
+  if (refLine) {
+    refLine.style.display = hasReferral ? '' : 'none';
+    refLine.textContent = hasReferral ? '−$10 referral discount (applied if the code checks out)' : '';
+  }
 }
 
 document.getElementById('type').addEventListener('change', updateEstimate);
+
+// Referral code: refresh the estimate as the code is typed, and clear any
+// code error once the visitor starts fixing it.
+document.getElementById('referralCode').addEventListener('input', () => {
+  const refErr = document.getElementById('referralError');
+  if (refErr) { refErr.style.display = 'none'; refErr.textContent = ''; }
+  const contBtn = document.getElementById('referralContinueBtn');
+  if (contBtn) contBtn.style.display = 'none';
+  updateEstimate();
+});
+// A code that doesn't check out never blocks the booking: carry on without it.
+document.getElementById('referralContinueBtn').addEventListener('click', () => {
+  document.getElementById('referralCode').value = '';
+  const refErr = document.getElementById('referralError');
+  if (refErr) { refErr.style.display = 'none'; refErr.textContent = ''; }
+  document.getElementById('referralContinueBtn').style.display = 'none';
+  updateEstimate();
+  document.getElementById('toStep2').click();
+});
 
 document.getElementById('refFiles').addEventListener('change', () => {
   const input = document.getElementById('refFiles');
@@ -1854,9 +1905,13 @@ document.getElementById('toStep2').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Computing quote…';
 
+  // Referral code, if the visitor entered one. Empty is fine; the studio checks
+  // a non-empty code when the quote is made (invalid code, your own code, or a
+  // code on a repeat booking comes back as an error — see the catch below).
+  const referralCode = (document.getElementById('referralCode') || {}).value.trim();
   try {
     const { data: quoteData, error } = RETURNING ? await RETURNING.createQuote({
-      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds
+      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds, referralCode: referralCode || null
     }) : await sb.rpc('create_commission_and_quote', {
       p_slot_id: state.slotId,
       p_author_name: name,
@@ -1865,7 +1920,8 @@ document.getElementById('toStep2').addEventListener('click', async () => {
       p_commission_type_id: typeId,
       p_brief: brief || null,
       p_extra_ids: state.extraIds,
-      p_hp: document.getElementById('website').value
+      p_hp: document.getElementById('website').value,
+      p_referral_code: referralCode || null
     });
 
     if (error) throw error;
@@ -1896,15 +1952,29 @@ document.getElementById('toStep2').addEventListener('click', async () => {
     (q.items || []).forEach(item => {
       const row = document.createElement('div');
       row.className = 'quote-line';
-      row.innerHTML = `<span>${item.label}</span><span>${usd(item.amount)}</span>`;
+      // A discount line (e.g. the −$10 referral discount) is a negative amount:
+      // show it as −$10, not $-10.
+      const amt = item.amount < 0 ? '−' + usd(-item.amount) : usd(item.amount);
+      row.innerHTML = `<span>${item.label}</span><span>${amt}</span>`;
       lines.appendChild(row);
     });
 
     showStep('step2');
   } catch (e) {
     console.error('Quote Error:', e);
-    err.textContent = e.message || 'An error occurred while calculating your quote. Please retry.';
-    err.style.display = 'block';
+    // A problem with the referral code is shown next to the code field, with a
+    // way to carry on without it — the booking is never blocked by a bad code.
+    const msg = e.message || 'An error occurred while calculating your quote. Please retry.';
+    const refErr = document.getElementById('referralError');
+    if (referralCode && refErr && /referral|code/i.test(msg)) {
+      refErr.textContent = msg;
+      refErr.style.display = 'block';
+      document.getElementById('referralContinueBtn').style.display = '';
+      document.getElementById('referralCode').focus();
+    } else {
+      err.textContent = msg;
+      err.style.display = 'block';
+    }
   } finally {
     btn.disabled = false;
     btn.textContent = 'Get My Quote';
@@ -2101,8 +2171,8 @@ var RETURNING = null;
   function enable(profile, books) {
     RETURNING = {
       profile,
-      async createQuote({ book, typeId, brief, slotId, extraIds }) {
-        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds });
+      async createQuote({ book, typeId, brief, slotId, extraIds, referralCode }) {
+        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds, referral_code: referralCode || null });
         if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions, or use the full form (add ?full=1 to this page\'s address).') };
         if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'An error occurred while calculating your quote. Please retry.') };
         return { data: data.quote, error: null };
@@ -2300,6 +2370,8 @@ var REPEAT = null;
     hide($('extrasLabel'));
     hide($('extrasChecks'));
     const pricingHint = $('extrasChecks').nextElementSibling; if (pricingHint && pricingHint.classList.contains('hint')) hide(pricingHint);
+    // Repeats are existing clients, so a repeat order never takes a referral code.
+    hide($('referralField'));
     if (r.bookTitle) {
       const pick = $('bookPick');
       if (pick && [...pick.options].some((o) => o.value === r.bookTitle)) { pick.value = r.bookTitle; pick.dispatchEvent(new Event('change')); }

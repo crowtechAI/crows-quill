@@ -109,6 +109,23 @@
   .acct-meta { font-size: 13.5px; color: var(--parchment-muted); }
   .acct-meta strong { color: var(--parchment); font-weight: 600; }
   .client-id { display: inline-block; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em; color: var(--gold-luminous); background: var(--gold-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-full); padding: 3px 12px; margin-left: 6px; }
+
+  /* Referrals: your code, your credit, who you've brought along */
+  .referral-sec { margin-bottom: 30px; }
+  .referral-sec h3 { font-size: 24px; margin-bottom: 4px; }
+  .ref-intro { font-size: 14px; color: var(--parchment-muted); margin-bottom: 6px; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  @media (max-width: 560px) { .ref-grid { grid-template-columns: 1fr; } }
+  .ref-k { font-size: 12px; font-weight: 600; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.05em; margin: 18px 0 8px; }
+  .ref-credit { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; color: var(--gold-bright); line-height: 1.1; }
+  .ref-note { font-size: 13.5px; color: var(--parchment-muted); margin: 6px 0 0; line-height: 1.55; }
+  .ref-share { display: flex; gap: 10px; }
+  .ref-share input { flex: 1 1 0; min-width: 0; width: auto; }
+  .ref-list { display: flex; flex-direction: column; }
+  .ref-item { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .ref-item .ref-who { font-weight: 600; }
+  .ref-item .ref-status { color: var(--gold-luminous); }
+  .ref-item .ref-date { color: var(--parchment-muted); font-size: 13px; }
   .book-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 30px; background: linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border: 1px solid var(--gold); }
   .book-cta h3 { font-size: 24px; margin-bottom: 4px; }
   .book-cta p { font-size: 14px; color: var(--parchment-muted); }
@@ -512,6 +529,52 @@
       <div class="acct-meta"><span id="dashEmail"></span><span id="dashRef"></span></div>
       <button class="btn-ghost client-only" id="signoutBtn" type="button">Sign out</button>
     </div>
+
+    <!-- Referrals: your code, your credit, who you've brought along -->
+    <section class="card referral-sec" id="referralSec" aria-labelledby="referralHead" style="display:none;">
+      <h3 id="referralHead">Share the studio, get credit</h3>
+      <p class="ref-intro">Share your code — when a friend books their first piece with it, they get $10 off and you get $20 credit once their deposit is paid.</p>
+      <div id="refMain">
+        <div class="ref-grid">
+          <div>
+            <div class="ref-k">Your referral code</div>
+            <span class="client-id" id="refCodePill" style="margin-left:0;">…</span>
+            <button type="button" class="linkish client-only" id="refChangeBtn">Change it</button>
+            <p class="ref-note" id="refCodeNote"></p>
+            <form id="refChangeForm" style="display:none;margin-top:14px;" novalidate>
+              <div class="field">
+                <label for="refNewCode">Your new code</label>
+                <input id="refNewCode" maxlength="20" autocomplete="off" placeholder="e.g. your author name">
+              </div>
+              <p class="ref-note" style="margin:-8px 0 14px;">3–20 letters, numbers or hyphens — saved in lower case. Your old code stops working as soon as you save the new one.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-sm" type="submit" id="refSaveBtn">Save my code</button>
+                <button type="button" class="btn-ghost btn-sm" id="refCancelBtn">Cancel</button>
+              </div>
+              <div class="error-msg" id="refErr"></div>
+              <p class="ok-msg" id="refOk">Saved — your new code works straight away.</p>
+            </form>
+          </div>
+          <div>
+            <div class="ref-k">Your referral credit</div>
+            <div class="ref-credit" id="refCredit">$0</div>
+            <p class="ref-note" id="refCreditNote"></p>
+            <p class="ref-note">You can use credit for up to half of any one piece, so there's always at least half left to pay.</p>
+          </div>
+        </div>
+
+        <div class="ref-k">Share your code</div>
+        <div class="ref-share">
+          <input id="refShareLink" readonly value="" aria-label="Your referral link">
+          <button type="button" class="btn btn-sm client-only" id="refCopyBtn">Copy link</button>
+        </div>
+        <p class="ok-msg" id="refCopied">Copied — share it anywhere.</p>
+
+        <div class="ref-k">Who you've referred</div>
+        <div class="ref-list" id="refList"><p class="empty">Loading your referrals…</p></div>
+      </div>
+      <p class="ref-note" id="refLoadErr" style="display:none;">I couldn't load your referral details just now — please refresh to try again.</p>
+    </section>
 
     <div class="ok-box" id="repeatMsg" role="status"></div>
 
@@ -1530,6 +1593,107 @@ async function refresh(quiet) {
   renderHome();
   route();
 }
+// ---------- Referrals ----------
+// portal-account action "referral" returns the effective code (custom code if
+// set, else the Client ID), isCustom, the credit balance in dollars, and who
+// they have referred. Action "set-referral-code" sets a custom code (empty
+// clears back to the default); the server validates it and lowercases it.
+// The section stays hidden until the backend answers, so the page is
+// unchanged if referrals are not live yet.
+let referralCode = null, referralIsCustom = false;
+async function loadReferrals() {
+  const sec = $('referralSec');
+  const { status, data } = await call('portal-account', { action: 'referral' });
+  if (status !== 200 || !data || data.error) {
+    if (sec) {
+      sec.style.display = '';
+      const main = $('refMain'); if (main) main.style.display = 'none';
+      const le = $('refLoadErr'); if (le) le.style.display = '';
+    }
+    return;
+  }
+  renderReferrals(data);
+  if (sec) sec.style.display = '';
+}
+function renderReferrals(d) {
+  const code = String(d.code ?? d.referral_code ?? '').trim();
+  referralIsCustom = d.is_custom === true || d.isCustom === true;
+  referralCode = code || null;
+  const pill = $('refCodePill');
+  if (pill) pill.textContent = code || '—';
+  const kind = $('refCodeNote');
+  if (kind) kind.textContent = !code ? '' : referralIsCustom
+    ? 'This is your own custom code — it works wherever you share it.'
+    : 'This is your Client ID — it works as your code as it is. You can change it to your own name if you\u2019d like; your old code stops working straight away.';
+  const balance = Number(d.credit_balance ?? d.creditBalance ?? d.balance ?? d.credit ?? 0) || 0;
+  const cred = $('refCredit');
+  if (cred) cred.textContent = money(balance);
+  const note = $('refCreditNote');
+  if (note) note.textContent = balance > 0
+    ? 'You\u2019ve got ' + money(balance) + ' credit — that\u2019s ' + money(balance) + ' off your next piece.'
+    : 'You don\u2019t have any credit yet — when a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
+  const link = $('refShareLink');
+  if (link) link.value = code ? 'https://crows-quill.vercel.app/site/?ref=' + encodeURIComponent(code) : '';
+  const rows = Array.isArray(d.referrals) ? d.referrals : (Array.isArray(d.history) ? d.history : []);
+  const list = $('refList');
+  if (list) {
+    if (!rows.length) {
+      list.innerHTML = '<p class="empty">No one yet — share your code and it will show up here.</p>';
+    } else {
+      list.innerHTML = rows.map((r) => {
+        const who = esc(r.referee_name || r.refereeName || r.name || r.referee_email || r.refereeEmail || r.email || 'A friend');
+        const comm = r.commission_label || r.commissionLabel || r.type_label || r.piece || '';
+        // "commission" may be a label or an id; only show it when it reads as a label.
+        const commOk = comm || (typeof r.commission === 'string' && !/^[0-9a-f-]{36}$/i.test(r.commission) ? r.commission : '');
+        const piece = commOk;
+        const st = String(r.status || '').toLowerCase();
+        const statusText = st === 'credited' ? 'Credited — $20 added' : st === 'void' ? 'No longer counts' : 'Waiting for their deposit';
+        const when = fmtDate(r.deposit_paid_at || r.credited_at || r.created_at || r.createdAt || r.date);
+        return '<div class="ref-item"><span class="ref-who">' + who + (piece ? ' · ' + esc(piece) : '') + '</span><span class="ref-status">' + esc(statusText) + '</span><span class="ref-date">' + esc(when) + '</span></div>';
+      }).join('');
+    }
+  }
+  const main = $('refMain'); if (main) main.style.display = '';
+  const le = $('refLoadErr'); if (le) le.style.display = 'none';
+}
+$('refChangeBtn').addEventListener('click', () => {
+  err('refErr'); $('refOk').style.display = 'none';
+  $('refNewCode').value = referralIsCustom && referralCode ? referralCode : '';
+  $('refChangeForm').style.display = '';
+  $('refChangeBtn').style.display = 'none';
+  $('refNewCode').focus();
+});
+$('refCancelBtn').addEventListener('click', () => {
+  err('refErr'); $('refOk').style.display = 'none';
+  $('refChangeForm').style.display = 'none';
+  $('refChangeBtn').style.display = '';
+});
+$('refChangeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err('refErr'); $('refOk').style.display = 'none';
+  const code = $('refNewCode').value.trim();
+  if (!/^(?=.*[A-Za-z0-9])[A-Za-z0-9-]{3,20}$/.test(code)) return err('refErr', 'Your code needs to be 3–20 letters, numbers or hyphens, with at least one letter or number.');
+  $('refSaveBtn').disabled = true; $('refSaveBtn').textContent = 'Saving…';
+  const { status, data } = await call('portal-account', { action: 'set-referral-code', code });
+  $('refSaveBtn').disabled = false; $('refSaveBtn').textContent = 'Save my code';
+  if (status === 200 && data && !data.error) {
+    $('refOk').style.display = 'block';
+    $('refChangeForm').style.display = 'none';
+    $('refChangeBtn').style.display = '';
+    await loadReferrals();
+  } else {
+    err('refErr', (data && data.error) || 'That code didn\u2019t save. Please try again.');
+  }
+});
+$('refCopyBtn').addEventListener('click', async () => {
+  const link = $('refShareLink');
+  if (!link || !link.value) return;
+  try { await navigator.clipboard.writeText(link.value); }
+  catch (_) { link.select(); try { document.execCommand('copy'); } catch (_) {} }
+  const ok = $('refCopied');
+  if (ok) { ok.style.display = 'block'; setTimeout(() => { ok.style.display = 'none'; }, 2500); }
+});
+
 async function loadDashboard() {
   if (!STUDIO && !localStorage.getItem(SKEY)) return show('signinView');
   show('dashView');
@@ -1548,6 +1712,7 @@ async function loadDashboard() {
   $('dashHello').textContent = STUDIO ? `${p.name || p.email}` : `${seen ? 'Welcome back' : 'Welcome'}, ${p.firstName || 'there'}`;
   $('dashEmail').innerHTML = `${STUDIO ? 'Client' : 'Signed in as'} <strong>${esc(p.email)}</strong>`;
   $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
+  loadReferrals();
   if (STUDIO) $('studioText').textContent = `Studio view: this is ${p.name || p.email}'s My Commissions exactly as they see it. Nothing here can be changed, and opening it doesn't mark their messages read.`;
   const active = commissions.filter((c) => !DONE.has(c.status)).length;
   if (commissions.length < 3) filter = 'all';
