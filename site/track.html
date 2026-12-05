@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<meta name="description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
+<meta name="description" content="Track your commission with The Crow's Quill: check its status, add reference notes, and see what's outstanding.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Track My Commission — The Crow's Quill">
-<meta property="og:description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
+<meta property="og:title" content="Track My Commission · The Crow's Quill">
+<meta property="og:description" content="Track your commission with The Crow's Quill: check its status, add reference notes, and see what's outstanding.">
 <meta property="og:url" content="https://crowsquill.com/site/track/">
 <meta property="og:image" content="https://crowsquill.com/images/gallery/illustrated-scene.jpg">
 <meta property="og:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
@@ -16,8 +16,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="948">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Track My Commission — The Crow's Quill">
-<meta name="twitter:description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
+<meta name="twitter:title" content="Track My Commission · The Crow's Quill">
+<meta name="twitter:description" content="Track your commission with The Crow's Quill: check its status, add reference notes, and see what's outstanding.">
 <meta name="twitter:image" content="https://crowsquill.com/images/gallery/illustrated-scene.jpg">
 <meta name="twitter:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
 <script type="application/ld+json">
@@ -42,7 +42,7 @@
 </script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0c15">
-<title>Track My Commission — The Crow's Quill</title>
+<title>Track My Commission · The Crow's Quill</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,7 +154,7 @@
 
 <header class="nav-header">
   <div class="nav-wrap">
-    <a href="/" class="brand-logo" aria-label="The Crow's Quill — home">
+    <a href="/" class="brand-logo" aria-label="The Crow's Quill home">
       <img src="/images/crows-quill-logo.png" alt="The Crow's Quill" width="391" height="300">
     </a>
     <a href="/" class="back-home">&larr; Home</a>
@@ -165,7 +165,7 @@
   <div id="lookupView">
     <div class="kicker">Author Portal</div>
     <h1>Track My Commission</h1>
-    <p class="lead">Enter the commission reference (found on your reservation confirmation or provided by the studio) and the email address you booked with.</p>
+    <p class="lead">Enter the commission reference (it's on your reservation confirmation, or I sent it to you) and the email address you booked with.</p>
 
     <div class="field">
       <label for="cid">Commission Reference</label>
@@ -195,20 +195,20 @@
         <span style="font-size:12px;color:var(--parchment-muted);">Secure 256-bit Stripe Checkout</span>
       </div>
       <h3 id="payTitle" style="font-size:20px;color:var(--parchment);margin:0 0 6px;">Deposit Payment Due</h3>
-      <p id="payDesc" style="font-size:13.5px;color:var(--parchment-dim);margin:0 0 16px;line-height:1.5;">Your slot is reserved. The studio will email you a secure Stripe payment link once your commission has been reviewed.</p>
+      <p id="payDesc" style="font-size:13.5px;color:var(--parchment-dim);margin:0 0 16px;line-height:1.5;">Your slot is reserved. I'll email you a secure Stripe payment link once I've reviewed your commission.</p>
     </div>
 
     <div class="card">
       <span class="badge" id="statusBadge"></span>
-      <div class="kv"><span>Book / series</span><span id="sBook">—</span></div>
-      <div class="kv"><span>Start date</span><span id="sSlot">—</span></div>
-      <div class="kv"><span>Total price</span><span id="sTotal">—</span></div>
-      <div class="kv"><span>Deposit</span><span id="sDeposit">—</span></div>
-      <div class="kv"><span>Balance</span><span id="sBalance">—</span></div>
+      <div class="kv"><span>Book / series</span><span id="sBook">–</span></div>
+      <div class="kv"><span>Start date</span><span id="sSlot">–</span></div>
+      <div class="kv"><span>Total price</span><span id="sTotal">–</span></div>
+      <div class="kv"><span>Deposit</span><span id="sDeposit">–</span></div>
+      <div class="kv"><span>Balance</span><span id="sBalance">–</span></div>
     </div>
 
     <div id="updatesBlock" style="display:none;">
-      <div class="section-title">Progress from the studio</div>
+      <div class="section-title">Progress from me</div>
       <div id="updatesList"></div>
     </div>
 
@@ -217,14 +217,14 @@
 
     <div class="section-title">Add a Note or Reference</div>
     <div class="field">
-      <textarea id="newNote" placeholder="Add anything the artist should know — extra reference detail, a change of mind, a question."></textarea>
+      <textarea id="newNote" placeholder="Add anything I should know. Extra reference detail, a change of mind, a question."></textarea>
     </div>
     <div class="field">
       <label for="newFiles">Attach a file (optional)</label>
       <input type="file" id="newFiles" multiple accept="image/*,.pdf,.doc,.docx,.txt">
     </div>
-    <button class="btn" id="addNoteBtn">Send to Studio</button>
-    <p class="ok-msg" id="noteOk">Sent — the artist will see this on their next check-in.</p>
+    <button class="btn" id="addNoteBtn">Send to me</button>
+    <p class="ok-msg" id="noteOk">Sent. I'll see this on my next check-in.</p>
 
     <div style="margin-top:32px;">
       <button class="btn-ghost" id="lookupAnother">Look up a different commission</button>
@@ -233,7 +233,7 @@
 </main>
 
 <footer style="border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center;color:var(--parchment-muted);font-size:14px;">
-  <div><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--gold-bright);">Instagram &mdash; @the_crows_quill</a></div>
+  <div><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--gold-bright);">Instagram · @the_crows_quill</a></div>
   <div style="margin-top:10px;"><a href="/" style="color:var(--parchment-muted);">Home</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track a commission</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="mailto:crowsquill@crowcore.uk" style="color:var(--parchment-muted);">Contact</a></div>
   <div style="margin-top:10px;font-size:12.5px;">&copy; 2026 The Crow's Quill Studio</div>
 </footer>
@@ -242,7 +242,7 @@
 const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let current = null;
 
-function money(n) { return n === null || n === undefined ? '—' : `$${n}`; }
+function money(n) { return n === null || n === undefined ? '–' : `$${n}`; }
 
 // Auto-fill and lookup if passed via URL (e.g. /site/track/?cid=...&email=...)
 (function initFromUrl() {
@@ -292,10 +292,10 @@ document.getElementById('lookupBtn').addEventListener('click', async () => {
 
 function renderStatus(row) {
   document.getElementById('statusBadge').textContent = (row.status || '').replace('_', ' ');
-  document.getElementById('sBook').textContent = row.book_title || '—';
+  document.getElementById('sBook').textContent = row.book_title || '–';
   document.getElementById('sSlot').textContent = row.slot_date
     ? new Date(row.slot_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-    : '—';
+    : '–';
   document.getElementById('sTotal').textContent = money(row.total_price);
   document.getElementById('sDeposit').innerHTML = `<span class="${row.deposit_paid ? 'paid-yes' : 'paid-no'}">${row.deposit_paid ? 'Paid' : 'Awaiting payment'}</span> &middot; ${money(row.deposit_amount)}`;
   document.getElementById('sBalance').innerHTML = `<span class="${row.balance_paid ? 'paid-yes' : 'paid-no'}">${row.balance_paid ? 'Paid' : 'Not yet due'}</span>`;
@@ -318,14 +318,14 @@ function renderStatus(row) {
     payTag.textContent = 'Deposit Due';
     payTag.style.color = 'var(--gold-bright)';
     payTitle.textContent = `Deposit Payment Due: ${money(row.deposit_amount)}`;
-    payDesc.textContent = 'Your start date is reserved. The studio will email you a secure Stripe payment link once your commission has been reviewed.';
+    payDesc.textContent = 'Your start date is reserved. I\'ll email you a secure Stripe payment link once I\'ve reviewed your commission.';
   } else if (!row.balance_paid && (row.total_price > row.deposit_amount)) {
     const bal = row.total_price - row.deposit_amount;
     payCard.style.display = 'block';
     payTag.textContent = 'Balance Due';
     payTag.style.color = 'var(--parchment)';
     payTitle.textContent = `Remaining Balance: ${money(bal)}`;
-    payDesc.textContent = 'Your deposit is paid! The studio will email you a secure link to settle the remaining balance before final delivery.';
+    payDesc.textContent = 'Your deposit is paid! I\'ll email you a secure link to settle the remaining balance before final delivery.';
   } else {
     payCard.style.display = 'none';
   }
@@ -333,7 +333,7 @@ function renderStatus(row) {
   const notesWrap = document.getElementById('notesList');
   const notes = row.notes || [];
   notesWrap.innerHTML = notes.length ? notes.map(n => `
-    <div class="note">${escapeHtml(n.note)}<div class="meta">${new Date(n.created_at).toLocaleString('en-GB')} — ${n.created_by === 'artist' ? 'From the studio' : 'You'}</div></div>
+    <div class="note">${escapeHtml(n.note)}<div class="meta">${new Date(n.created_at).toLocaleString('en-GB')} · ${n.created_by === 'artist' ? 'From me' : 'You'}</div></div>
   `).join('') : '<p style="color:var(--parchment-muted);font-size:13.5px;">Nothing yet.</p>';
 }
 

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Leave a testimonial for The Crow's Quill and share your experience of your character illustration commission.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Leave a Testimonial — The Crow's Quill">
+<meta property="og:title" content="Leave a Testimonial · The Crow's Quill">
 <meta property="og:description" content="Leave a testimonial for The Crow's Quill and share your experience of your character illustration commission.">
 <meta property="og:url" content="https://crowsquill.com/site/testimonial/">
 <meta property="og:image" content="https://crowsquill.com/images/gallery/portrait-3.jpg">
@@ -16,13 +16,13 @@
 <meta property="og:image:width" content="1400">
 <meta property="og:image:height" content="1948">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Leave a Testimonial — The Crow's Quill">
+<meta name="twitter:title" content="Leave a Testimonial · The Crow's Quill">
 <meta name="twitter:description" content="Leave a testimonial for The Crow's Quill and share your experience of your character illustration commission.">
 <meta name="twitter:image" content="https://crowsquill.com/images/gallery/portrait-3.jpg">
 <meta name="twitter:image:alt" content="Painted close-up portrait of a figure in a deep green hood, one pale eye catching the light from the shadows">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0c15">
-<title>Leave a Testimonial — The Crow's Quill</title>
+<title>Leave a Testimonial · The Crow's Quill</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,22 +129,22 @@
   <div id="invalidView" style="display:none;" class="center">
     <div class="kicker">Testimonial</div>
     <h2>This link isn't valid</h2>
-    <p class="lead">It may have been copied incorrectly. Please use the link from your email, or <a href="mailto:crowsquill@crowcore.uk">get in touch with the studio</a> and we'll send you a fresh one.</p>
-    <a href="/">Back to the studio &rarr;</a>
+    <p class="lead">It may have been copied incorrectly. Please use the link from your email, or <a href="mailto:crowsquill@crowcore.uk">get in touch with me</a> and I'll send you a fresh one.</p>
+    <a href="/">Back home &rarr;</a>
   </div>
 
   <div id="doneView" style="display:none;" class="center">
     <svg class="done-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
     <div class="kicker">Thank you</div>
     <h2 id="doneTitle">Your words mean the world</h2>
-    <p class="lead" id="doneText">Your testimonial has been received and will appear on the studio's homepage shortly.</p>
-    <a href="/">Visit the studio &rarr;</a>
+    <p class="lead" id="doneText">Your testimonial has been received and will appear on my homepage shortly.</p>
+    <a href="/">Visit the homepage &rarr;</a>
   </div>
 
   <div id="formView" style="display:none;">
     <div class="kicker">Testimonial</div>
     <h1 id="formTitle">How was your commission?</h1>
-    <p class="lead" id="formLead">A rating and a few words would mean a great deal, and help other authors find the studio.</p>
+    <p class="lead" id="formLead">A rating and a few words would mean a great deal, and help other authors find me.</p>
 
     <div class="card">
       <div class="field" role="radiogroup" aria-labelledby="ratingLabel">
@@ -176,7 +176,7 @@
 </main>
 
 <footer style="border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center;color:var(--parchment-muted);font-size:14px;">
-  <div><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--gold-bright);">Instagram &mdash; @the_crows_quill</a></div>
+  <div><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--gold-bright);">Instagram · @the_crows_quill</a></div>
   <div style="margin-top:10px;"><a href="/" style="color:var(--parchment-muted);">Home</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track a commission</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="mailto:crowsquill@crowcore.uk" style="color:var(--parchment-muted);">Contact</a></div>
   <div style="margin-top:10px;font-size:12.5px;">&copy; 2026 The Crow's Quill Studio</div>
 </footer>
@@ -207,14 +207,14 @@ $('body').addEventListener('input', () => { $('charCount').textContent = $('body
 
   if (row.already_submitted) {
     $('doneTitle').textContent = 'Already received';
-    $('doneText').textContent = "We've already received your testimonial. Thank you so much!";
+    $('doneText').textContent = "I've already received your testimonial. Thank you so much!";
     show('doneView');
     return;
   }
 
   const first = (row.client_name || '').split(' ')[0];
   if (first) $('formTitle').textContent = `How was your commission, ${first}?`;
-  if (row.book_title) $('formLead').textContent = `A rating and a few words about the art for ${row.book_title} would mean a great deal, and help other authors find the studio.`;
+  if (row.book_title) $('formLead').textContent = `A rating and a few words about the art for ${row.book_title} would mean a great deal, and help other authors find me.`;
   if (row.client_name) $('dname').value = row.client_name;
   show('formView');
 })();

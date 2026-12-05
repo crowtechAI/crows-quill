@@ -1,5 +1,5 @@
 // Shared Supabase connection details for both the public site and the admin dashboard.
-// The anon/publishable key is safe to expose in client-side code — it has no
+// The anon/publishable key is safe to expose in client-side code. It has no
 // power beyond what the database's row-level security policies allow.
 
 window.SUPABASE_URL = "https://lmirdgsprusjygneyhqa.supabase.co";

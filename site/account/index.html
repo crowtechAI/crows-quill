@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0c15">
 <meta name="robots" content="noindex">
-<title>My Commissions — The Crow's Quill</title>
+<title>My Commissions · The Crow's Quill</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -466,7 +466,7 @@
 
 <header class="nav-header">
   <div class="nav-wrap">
-    <a href="/" class="brand-logo" aria-label="The Crow's Quill — home">
+    <a href="/" class="brand-logo" aria-label="The Crow's Quill home">
       <img src="/images/crows-quill-logo.png" alt="The Crow's Quill" width="391" height="300">
     </a>
     <a href="/" class="back-home" id="navRight">&larr; Home</a>
@@ -493,12 +493,12 @@
   <section id="requestView" style="display:none;">
     <div class="kicker">Client Account</div>
     <h2>Set or reset your password</h2>
-    <p class="lead">Enter the email you booked with. We'll email you a secure link to choose a password. Your account already includes every commission booked under that email.</p>
+    <p class="lead">Enter the email you booked with. I'll email you a secure link to choose a password. Your account already includes every commission booked under that email.</p>
     <form class="card" id="requestForm" novalidate>
       <div class="field"><label for="rqEmail">Email</label><input id="rqEmail" type="email" autocomplete="email" required></div>
       <button class="btn" type="submit" id="rqBtn" style="width:100%;">Email me a link</button>
       <div class="error-msg" id="rqErr"></div>
-      <div class="ok-box" id="rqOk">If that email has commissions with us, a link is on its way. It works once and expires in 60 minutes. Check your spam folder if it hasn't arrived in a few minutes.</div>
+      <div class="ok-box" id="rqOk">If that email has commissions with me, a link is on its way. It works once and expires in 60 minutes. Check your spam folder if it hasn't arrived in a few minutes.</div>
       <p class="tabs-note"><button type="button" class="linkish" data-go="signin">&larr; Back to sign in</button></p>
     </form>
   </section>
@@ -532,8 +532,8 @@
 
     <!-- Referrals: your code, your credit, who you've brought along -->
     <section class="card referral-sec" id="referralSec" aria-labelledby="referralHead" style="display:none;">
-      <h3 id="referralHead">Share the studio, get credit</h3>
-      <p class="ref-intro">Share your code — when a friend books their first piece with it, they get $10 off and you get $20 credit once their deposit is paid.</p>
+      <h3 id="referralHead">Share my art, get credit</h3>
+      <p class="ref-intro">Share your code. When a friend books their first piece with it, they get $10 off and you get $20 credit once their deposit is paid.</p>
       <div id="refMain">
         <div class="ref-grid">
           <div>
@@ -547,15 +547,15 @@
                 <label for="refNewCode">Your new code</label>
                 <input id="refNewCode" maxlength="20" autocomplete="off" placeholder="e.g. your author name">
               </div>
-              <p class="ref-note" style="margin:-8px 0 14px;">3–20 letters, numbers or hyphens — saved in lower case. Your old code stops working as soon as you save the new one.</p>
+              <p class="ref-note" style="margin:-8px 0 14px;">3–20 letters, numbers or hyphens, saved in lower case. Your old code stops working as soon as you save the new one.</p>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <button class="btn btn-sm" type="submit" id="refSaveBtn">Save my code</button>
                 <button type="button" class="btn-ghost btn-sm" id="refCancelBtn">Cancel</button>
               </div>
               <div class="error-msg" id="refErr"></div>
-              <p class="ok-msg" id="refOk">Saved — your new code works straight away.</p>
+              <p class="ok-msg" id="refOk">Saved. Your new code works straight away.</p>
             </form>
-            <p class="ok-msg" id="refResetOk" style="margin-top:14px;">Back to your Client ID — it works as your code now.</p>
+            <p class="ok-msg" id="refResetOk" style="margin-top:14px;">Back to your Client ID. It works as your code now.</p>
             <div class="error-msg" id="refResetErr"></div>
           </div>
           <div>
@@ -571,12 +571,12 @@
           <input id="refShareLink" readonly value="" aria-label="Your referral link">
           <button type="button" class="btn btn-sm client-only" id="refCopyBtn">Copy link</button>
         </div>
-        <p class="ok-msg" id="refCopied">Copied — share it anywhere.</p>
+        <p class="ok-msg" id="refCopied">Copied. Share it anywhere.</p>
 
         <div class="ref-k">Who you've referred</div>
         <div class="ref-list" id="refList"><p class="empty">Loading your referrals…</p></div>
       </div>
-      <p class="ref-note" id="refLoadErr" style="display:none;">I couldn't load your referral details just now — please refresh to try again.</p>
+      <p class="ref-note" id="refLoadErr" style="display:none;">I couldn't load your referral details just now. Please refresh to try again.</p>
     </section>
 
     <div class="ok-box" id="repeatMsg" role="status"></div>
@@ -630,20 +630,20 @@
       <div role="tabpanel" id="pane-gallery" aria-labelledby="tab-gallery" hidden>
         <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
         <h3 class="pane-title">Finished pieces</h3>
-        <p class="rp-intro">Every finished file the studio has delivered to you, ready to download. Your licence for a piece starts once it is paid in full.</p>
+        <p class="rp-intro">Every finished file I've delivered to you, ready to download. Your licence for a piece starts once it is paid in full.</p>
         <div class="gallery" id="galleryGrid"></div>
       </div>
 
       <div role="tabpanel" id="pane-chars" aria-labelledby="tab-chars" hidden>
         <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
         <h3 class="pane-title">Your characters</h3>
-        <p class="rp-intro">Your recurring characters, with their reference images and every piece they appear in. Keep them up to date and the studio has everything to hand for your next commission.</p>
+        <p class="rp-intro">Your recurring characters, with their reference images and every piece they appear in. Keep them up to date and I'll have everything to hand for your next commission.</p>
         <div class="chars" id="charList"><p class="empty">Loading your characters…</p></div>
         <div class="ccard client-only" style="margin-top:14px;">
           <div class="ccard-head"><h4>Add a character</h4></div>
           <form class="cform" id="newCharForm" novalidate>
             <div class="field"><label for="ncName">Name</label><input id="ncName" maxlength="80" autocomplete="off"></div>
-            <div class="field"><label for="ncDesc">What the studio should know <span class="muted">(optional)</span></label><textarea id="ncDesc" maxlength="2000" placeholder="e.g. Silver hair in a low braid, scar through the left eyebrow, always wears the green cloak."></textarea></div>
+            <div class="field"><label for="ncDesc">What I should know <span class="muted">(optional)</span></label><textarea id="ncDesc" maxlength="2000" placeholder="e.g. Silver hair in a low braid, scar through the left eyebrow, always wears the green cloak."></textarea></div>
             <button class="btn btn-sm" type="submit">Add character</button>
             <div class="error-msg" id="ncErr"></div>
           </form>
@@ -718,15 +718,15 @@ function sessionEnded() {
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function money(n) { const v = Number(n || 0); return '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
-function fmtDate(d) { return d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
+function fmtDate(d) { return d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; }
 function fmtWhen(d) { return d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
 const refOf = (c) => String(c.id).slice(0, 8).toUpperCase();
 const titleOf = (c) => c.framing || c.typeLabel || 'Commission';
-// What the piece is beyond its title: "1 character" for a "Half body — 1 character" commission.
+// What the piece is beyond its title: "1 character" for a "Half body, 1 character" commission.
 function detailOf(c) {
   const t = String(c.typeLabel || ''), f = titleOf(c);
   if (t === f) return '';
-  return t.startsWith(f) ? t.slice(f.length).replace(/^[\s,—–-]+/, '') : t;
+  return t.startsWith(f) ? t.slice(f.length).replace(/^[\s,\u2014–-]+/, '') : t;
 }
 // One commission on the account: show that piece and its next step, without tabs, filters or repeat offers.
 const SOLO = () => commissions.length === 1;
@@ -911,7 +911,7 @@ $('repeatMore').addEventListener('click', () => { repeatAll = !repeatAll; render
 function trackerHtml(c) {
   if (c.status === 'declined' || c.status === 'cancelled') return '';
   if (!c.stage) {
-    const t = c.status === 'quoted' ? 'Your quote is ready. Review and sign the agreement to book your start date.' : 'The studio is preparing your quote.';
+    const t = c.status === 'quoted' ? 'Your quote is ready. Review and sign the agreement to book your start date.' : 'I\'m preparing your quote.';
     return `<p class="track-note">${esc(t)}</p>`;
   }
   const at = STEPS.findIndex(([k]) => k === c.stage);
@@ -919,7 +919,7 @@ function trackerHtml(c) {
     `<div class="${i <= at ? 'on' : ''}${i === at ? ' now' : ''}">${label}</div>`).join('')}</div>`;
 }
 function payState(c) {
-  if (c.status === 'declined' || c.status === 'cancelled') return '—';
+  if (c.status === 'declined' || c.status === 'cancelled') return '–';
   if (c.balancePaid) return '<span class="paid-yes">Paid in full</span>';
   if (c.depositPaid) return `Deposit paid · ${money(c.balance)} to go`;
   if (c.priceUnconfirmed) return 'Estimate, not yet due';
@@ -947,14 +947,14 @@ function turnItemHtml({ c, t }, inDetail, solo) {
     acts = inDetail ? `<button type="button" class="btn btn-sm" data-pick="${esc(c.id)}"${DIS}>Upload references</button>` : open('upload', 'Upload references');
   } else if (t.kind === 'sketch_review') {
     title = 'Your sketch is ready to review';
-    extra = 'Approve it, or tell the studio what to change.';
+    extra = 'Approve it, or tell me what to change.';
     acts = inDetail ? '' : open('respond', 'Review the sketch');
   } else if (t.kind === 'reply_needed') {
     const n = c.unreadMessages;
-    title = n ? `The studio sent you ${n === 1 ? 'a message' : n + ' messages'}` : 'The studio is waiting for your reply';
+    title = n ? `I sent you ${n === 1 ? 'a message' : n + ' messages'}` : 'I\'m waiting for your reply';
     acts = inDetail ? `<button type="button" class="btn-ghost btn-sm" data-scroll="messages">Go to messages</button>` : open('messages', n ? 'Read and reply' : 'Reply');
   } else if (t.kind === 'custom') {
-    title = 'The studio needs something from you';
+    title = 'I need something from you';
     acts = `<button type="button" class="btn btn-sm" data-done="${esc(c.id)}"${DIS}>Mark as done</button>${open('messages', 'Reply', true)}`;
   }
   const sub = [piece, extra].filter(Boolean).join(' · ');
@@ -972,7 +972,7 @@ function wireTurn(root) {
     const { data } = await call('portal-account', { action: 'pay_link', commission_id: c.id });
     if (data.url) { location.href = data.url; return; }
     b.disabled = false; b.textContent = label;
-    msg.textContent = `Use the secure payment link the studio emailed you${c.paymentLinkSentAt ? ' on ' + fmtDate(c.paymentLinkSentAt) : ''}. If you can't find it, send the studio a message and they'll send a fresh one.`;
+    msg.textContent = `Use the secure payment link I emailed you${c.paymentLinkSentAt ? ' on ' + fmtDate(c.paymentLinkSentAt) : ''}. If you can't find it, send me a message and I'll send a fresh one.`;
   }));
   root.querySelectorAll('[data-done]').forEach((b) => b.addEventListener('click', async () => {
     const msg = b.closest('.titem').querySelector('.tmsg');
@@ -999,9 +999,9 @@ function renderTurn() {
 // What the studio last said, as words rather than just a date.
 function lastStudioHtml(c) {
   const l = c.lastStudio;
-  if (!l) return `<div class="last-studio"><span class="ls-k">Latest from the studio</span><span class="ls-none">Nothing yet. Updates and messages will show here.</span></div>`;
+  if (!l) return `<div class="last-studio"><span class="ls-k">Latest from me</span><span class="ls-none">Nothing yet. Updates and messages will show here.</span></div>`;
   const text = l.text && l.text.length > 120 ? l.text.slice(0, 118).trimEnd() + '…' : l.text;
-  return `<div class="last-studio"><span class="ls-k">Latest from the studio · ${l.kind === 'update' ? 'progress update' : 'message'}, ${fmtDate(l.at)}</span>${text ? `<span class="ls-text">“${esc(text)}”</span>` : ''}</div>`;
+  return `<div class="last-studio"><span class="ls-k">Latest from me · ${l.kind === 'update' ? 'progress update' : 'message'}, ${fmtDate(l.at)}</span>${text ? `<span class="ls-text">“${esc(text)}”</span>` : ''}</div>`;
 }
 function downloadBtn(c, big) {
   const f = c.finals || [];
@@ -1023,11 +1023,11 @@ function pairHtml(c) {
   return r ? `<div class="pair">${openBtn(c)}${r}</div>` : openBtn(c);
 }
 function quietNext(c) {
-  if (c.status === 'enquiry') return 'The studio is preparing your quote and will email you when it is ready.';
-  if (c.status === 'accepted') return `The studio starts on ${fmtDate(c.startDate)}. You'll get an email when your sketch is ready to look at.`;
+  if (c.status === 'enquiry') return 'I\'m preparing your quote and will email you when it\'s ready.';
+  if (c.status === 'accepted') return `I start on ${fmtDate(c.startDate)}. You'll get an email when your sketch is ready to look at.`;
   // The client has answered the latest sketch (approved or asked for changes): don't tell them it is still being drawn.
-  if (c.status === 'in_progress' && c.stage === 'sketch' && c.lastClientAt && (!c.lastStudio || c.lastClientAt > c.lastStudio.at)) return "Thanks, the studio has your reply on the sketch and will post the next update here.";
-  if (c.status === 'in_progress') return ({ sketch: "The studio is working on your sketch. You'll get an email when it's ready to look at.", colour: 'Colour is under way. The studio will post progress here.', final: 'Final touches are under way.' })[c.stage] || 'The studio is working on your piece.';
+  if (c.status === 'in_progress' && c.stage === 'sketch' && c.lastClientAt && (!c.lastStudio || c.lastClientAt > c.lastStudio.at)) return "Thanks, I've got your reply on the sketch and will post the next update here.";
+  if (c.status === 'in_progress') return ({ sketch: "I'm working on your sketch. You'll get an email when it's ready to look at.", colour: 'Colour is under way. I\'ll post progress here.', final: 'Final touches are under way.' })[c.stage] || 'I\'m working on your piece.';
   return '';
 }
 
@@ -1041,7 +1041,7 @@ function soloHtml(c) {
   const icon = c.category === 'illustrated_scene' ? ICON.scene : (c.characters > 1 ? ICON.users : ICON.user);
   const media = pics.length
     ? `<button type="button" class="solo-img" data-lb="${lbIndex(pics)}" aria-label="View ${delivered && fin.length ? 'your finished artwork' : 'the latest image'} full size"><img src="${esc(pics[0].url)}" alt="" draggable="false">${pics.length > 1 ? `<span class="thumb-count">${pics.length}</span>` : ''}<span class="solo-zoom">Tap to enlarge</span></button>`
-    : `<div class="solo-ph" aria-hidden="true">${icon}<span>${['enquiry', 'quoted', 'accepted'].includes(c.status) || c.stage === 'sketch' ? 'Your sketch will appear here' : 'Images will appear here as the studio shares them'}</span></div>`;
+    : `<div class="solo-ph" aria-hidden="true">${icon}<span>${['enquiry', 'quoted', 'accepted'].includes(c.status) || c.stage === 'sketch' ? 'Your sketch will appear here' : 'Images will appear here as I share them'}</span></div>`;
   const items = turnItems([c]);
   let next = '';
   if (c.status === 'quoted' && c.portalUrl) {
@@ -1141,7 +1141,7 @@ function galleryCard(f) {
 }
 function renderGallery() {
   const all = allFinals();
-  $('galleryGrid').innerHTML = all.length ? all.map(galleryCard).join('') : '<p class="empty">Your finished pieces will appear here once the studio delivers them.</p>';
+  $('galleryGrid').innerHTML = all.length ? all.map(galleryCard).join('') : '<p class="empty">Your finished pieces will appear here once I deliver them.</p>';
   wire($('galleryGrid'));
 }
 
@@ -1163,7 +1163,7 @@ function charCard(ch) {
     ${ch.description ? `<p class="cdesc">${esc(ch.description)}</p>` : ''}
     <div class="refs">${ch.refs.map((r, i) => `<div class="ref"><button type="button" class="rimg" data-lb="${lb}" data-lbi="${i}" aria-label="View reference ${esc(r.name)}"><img src="${esc(r.url)}" alt="" loading="lazy"></button>${r.fromRef ? '<span class="rtag">From a brief</span>' : ''}${r.canDelete && !STUDIO ? `<button type="button" class="rdel" data-delref="${esc(r.id)}" aria-label="Remove reference ${esc(r.name)}">×</button>` : ''}</div>`).join('')
       || '<p class="muted">No reference images yet.</p>'}</div>
-    ${ch.pieces.length ? `<div class="pieces">${ch.pieces.map((p) => `<button type="button" class="piece" data-open="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : '<span class="pdot"></span>'}${esc(p.typeLabel.split(' — ')[0])} · ${fmtDate(p.createdAt)}</button>`).join('')}</div>` : ''}
+    ${ch.pieces.length ? `<div class="pieces">${ch.pieces.map((p) => `<button type="button" class="piece" data-open="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : '<span class="pdot"></span>'}${esc(p.typeLabel.split(/\s*\u2014\s*/)[0])} · ${fmtDate(p.createdAt)}</button>`).join('')}</div>` : ''}
     <div class="crow client-only">
       <label class="btn-ghost btn-sm file-btn">Add reference images<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-addref></label>
       <button type="button" class="btn-ghost btn-sm" data-edit>Edit</button>
@@ -1238,7 +1238,7 @@ function licenceHtml(c) {
     <div class="lic-body">
     <p><strong>Author Promotional Licence</strong> (included): use the finished artwork to promote your book, characters or series, including social media, websites, newsletters, paid advertising, retailer, launch and preorder graphics, events, and promotional items you give away free.</p>
     ${merch ? '<p><strong>Commercial Merchandise Licence</strong>: you may also reproduce the finished artwork on products you sell.</p>' : ''}
-    <p>Copyright stays with the artist, and the artwork itself can't be sold, transferred or licensed to someone else.</p>
+    <p>Copyright stays with me, and the artwork itself can't be sold, transferred or licensed to someone else.</p>
     </div>
   </details>`;
 }
@@ -1361,7 +1361,7 @@ async function renderDetail(c) {
         ${sketchPics.length > 1 ? `<div class="sketch-more">${sketchPics.slice(1).map((m, i) => `<button type="button" class="thumb" data-lb="${sketchLb}" data-lbi="${i + 1}" aria-label="View sketch image ${i + 2}"><img src="${esc(m.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : ''}
         <div class="rs-body">
         ${sketchNote ? `<p class="sketch-note">“${esc(sketchNote)}”</p>` : ''}
-        <p class="muted">${sketchPics.length ? '' : 'See the latest update in the conversation below. '}Approve it and the studio moves on to colour, or say what you'd like changed.</p>
+        <p class="muted">${sketchPics.length ? '' : 'See the latest update in the conversation below. '}Approve it and I'll move on to colour, or say what you'd like changed.</p>
         <textarea id="rsText" maxlength="4000" placeholder="Anything to add? Required if you'd like changes."${DIS}></textarea>
         <div class="crow"><button type="button" class="btn btn-sm" id="rsApprove"${DIS}>Approve the sketch</button><button type="button" class="btn-ghost btn-sm" id="rsChanges"${DIS}>Ask for changes</button></div>
         <div class="error-msg" id="rsErr"></div>
@@ -1369,12 +1369,12 @@ async function renderDetail(c) {
       </div>` : ''}</section>` : ''}
 
     <section class="dsec" id="messages" aria-labelledby="msgHead">
-      <div class="convo-head"><h3 id="msgHead">Conversation with the studio</h3><span class="muted" id="convoCount"></span></div>
+      <div class="convo-head"><h3 id="msgHead">Conversation with me</h3><span class="muted" id="convoCount"></span></div>
       <div class="convo">
       <div class="thread" id="thread" aria-live="polite"><p class="muted empty">Loading…</p></div>
       <div class="composer${STUDIO ? ' preview' : ''}" id="composer" hidden>
-        <label for="msgText" style="position:absolute;left:-9999px;">Message to the studio</label>
-        <textarea id="msgText" maxlength="5000" rows="1" placeholder="${STUDIO ? 'The client writes to you here. Reply from this commission in admin.' : 'Write a message to the studio…'}"${STUDIO ? ' disabled' : ''}></textarea>
+        <label for="msgText" style="position:absolute;left:-9999px;">Message to me</label>
+        <textarea id="msgText" maxlength="5000" rows="1" placeholder="${STUDIO ? 'The client writes to you here. Reply from this commission in admin.' : 'Write a message to me…'}"${STUDIO ? ' disabled' : ''}></textarea>
         <div class="pending" id="pending"></div>
         <div class="composer-row">
           <label class="btn-ghost btn-sm file-btn attach" id="refLabel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span>Attach</span><input type="file" id="refInput" multiple accept="image/*,.pdf,application/pdf"${STUDIO ? ' disabled' : ''}></label>
@@ -1623,25 +1623,25 @@ function renderReferrals(d) {
   referralIsCustom = d.is_custom === true || d.isCustom === true;
   referralCode = code || null;
   const pill = $('refCodePill');
-  if (pill) pill.textContent = code || '—';
+  if (pill) pill.textContent = code || '–';
   const kind = $('refCodeNote');
   if (kind) kind.textContent = !code ? '' : referralIsCustom
-    ? 'This is your own custom code — it works wherever you share it.'
-    : 'This is your Client ID — it works as your code as it is. You can change it to your own name if you\u2019d like; your old code stops working straight away.';
+    ? 'This is your own custom code. It works wherever you share it.'
+    : 'This is your Client ID. It works as your code as it is. You can change it to your own name if you\u2019d like; your old code stops working straight away.';
   const balance = Number(d.credit_balance ?? d.creditBalance ?? d.balance ?? d.credit ?? 0) || 0;
   const cred = $('refCredit');
   if (cred) cred.textContent = money(balance);
   const note = $('refCreditNote');
   if (note) note.textContent = balance > 0
-    ? 'You\u2019ve got ' + money(balance) + ' credit — that\u2019s ' + money(balance) + ' off your next piece.'
-    : 'You don\u2019t have any credit yet — when a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
+    ? 'You\u2019ve got ' + money(balance) + ' credit. That\u2019s ' + money(balance) + ' off your next piece.'
+    : 'You don\u2019t have any credit yet. When a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
   const link = $('refShareLink');
   if (link) link.value = code ? 'https://crowsquill.com/site/?ref=' + encodeURIComponent(code) : '';
   const rows = Array.isArray(d.referrals) ? d.referrals : (Array.isArray(d.history) ? d.history : []);
   const list = $('refList');
   if (list) {
     if (!rows.length) {
-      list.innerHTML = '<p class="empty">No one yet — share your code and it will show up here.</p>';
+      list.innerHTML = '<p class="empty">No one yet. Share your code and it will show up here.</p>';
     } else {
       list.innerHTML = rows.map((r) => {
         const who = esc(r.referee_name || r.refereeName || r.name || r.referee_email || r.refereeEmail || r.email || 'A friend');
@@ -1650,7 +1650,7 @@ function renderReferrals(d) {
         const commOk = comm || (typeof r.commission === 'string' && !/^[0-9a-f-]{36}$/i.test(r.commission) ? r.commission : '');
         const piece = commOk;
         const st = String(r.status || '').toLowerCase();
-        const statusText = st === 'credited' ? 'Credited — $20 added' : st === 'void' ? 'No longer counts' : 'Waiting for their deposit';
+        const statusText = st === 'credited' ? 'Credited, $20 added' : st === 'void' ? 'No longer counts' : 'Waiting for their deposit';
         const when = fmtDate(r.deposit_paid_at || r.credited_at || r.created_at || r.createdAt || r.date);
         return '<div class="ref-item"><span class="ref-who">' + who + (piece ? ' · ' + esc(piece) : '') + '</span><span class="ref-status">' + esc(statusText) + '</span><span class="ref-date">' + esc(when) + '</span></div>';
       }).join('');
@@ -1723,7 +1723,7 @@ async function loadDashboard() {
     $('studioText').textContent = 'Studio view: sign in to the studio dashboard first.';
     return;
   }
-  if (status !== 200) { $('commList').innerHTML = `<p class="empty">${esc(data.error && STUDIO ? data.error : 'We couldn\'t load your commissions just now. Please refresh to try again.')}</p>`; return; }
+  if (status !== 200) { $('commList').innerHTML = `<p class="empty">${esc(data.error && STUDIO ? data.error : 'I couldn\'t load your commissions just now. Please refresh to try again.')}</p>`; return; }
   const p = profile;
   // "Welcome" the first time someone opens their account in this browser, "Welcome back" after that.
   const seenKey = 'cq_seen_' + String(p.email || '').toLowerCase();
@@ -1767,7 +1767,7 @@ async function handleRepeatReturn() {
 (function init() {
   if (STUDIO) {
     document.body.classList.add('studio');
-    document.title = 'Studio view — My Commissions';
+    document.title = 'Studio view · My Commissions';
     loadDashboard().then(route);
     return;
   }
