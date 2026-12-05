@@ -12,6 +12,59 @@
 <meta property="og:url" content="https://crows-quill.vercel.app/">
 <meta property="og:image" content="https://crows-quill.vercel.app/images/gallery/illustrated-scene.jpg">
 <meta property="og:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How fast is turnaround time for a portrait?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For a solo portrait, thumbnail sketches go out in the first week, with final delivery usually following about 5 weeks after your start date. The number of characters, background complexity, and review speed influence total delivery, and your estimated delivery date is documented in your commission agreement. An expedited Rush Commission is available during booking for tight launch dates." }
+    },
+    {
+      "@type": "Question",
+      "name": "What if my book characters have specific lore requirements?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The online booking brief includes dedicated sections for your characters' canon: lore details such as age, skin tone, hair texture, eye colour, height, scars, tattoos, and wardrobe; visual references via direct file uploads and moodboard links (Pinterest, ArtStation); and all lore notes are cross-checked during the initial sketch round before painting begins." }
+    },
+    {
+      "@type": "Question",
+      "name": "How does payment work?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A 50% booking deposit secures your reserved week on the production schedule, and the 50% final balance is due upon final approval before downloading high-res 300 DPI deliverables. Flexible milestone payment plans can be arranged for larger multi-character projects. If cancelled, the artist retains payment for work completed and any remainder is refunded." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you accept NSFW or sensitive themes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes — romantasy, spicy scenes, and dark fantasy are welcomed regular commissions. NSFW pricing starts at +$35 for 1 character and +$55 for 2 characters. Choose between Suggestive, Nudity, or Explicit directly on your booking brief. All depicted characters must legally and visually be adults (18+)." }
+    },
+    {
+      "@type": "Question",
+      "name": "How do revisions work?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Each commission includes 2 complete rounds of consolidated changes at the sketch stage (pose, anatomy, expressions, styling), plus minor corrections at the final stage (lighting, atmospheric effects, and colour balance). Completely new poses or concepts requested after sketch sign-off may incur an additional fee." }
+    },
+    {
+      "@type": "Question",
+      "name": "Who owns the artwork, and what files do I receive?",
+      "acceptedAnswer": { "@type": "Answer", "text": "You retain 100% of all rights in your original characters, series, and books. The artist retains artwork copyright and agrees never to exploit your characters. You receive full-resolution 300 DPI master files (PNG/JPEG) formatted for crisp print and web display." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I edit the artwork or use it with AI tools?",
+      "acceptedAnswer": { "@type": "Answer", "text": "You are free to crop, resize, and add title/marketing text overlays for promotional use. Repainting, redrawing, or recolouring the artwork requires written artist permission. Artwork may never be used to train generative AI models or uploaded to AI image generators." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can you keep my art private until my cover reveal?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Simply note your cover reveal or book launch date on the booking form. The studio will strictly hold back public portfolio posting until you've unveiled the artwork to your audience." }
+    },
+    {
+      "@type": "Question",
+      "name": "What if I need it by a fixed date?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Delivery dates are estimates and depend on feedback speed. If you have a specific launch or preorder deadline, enter it in the calendar. A standard commission finishes about five weeks after its start date, and the calendar only offers start dates that finish at least 5 days before your deadline. If no standard date can make it, the form adds the Rush Commission (+40%) for you: rush finishes about two weeks after the start date, and one rush place is available each month." }
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#0e0c15">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
@@ -1590,6 +1643,7 @@
           <span>Calculate Instant Quote</span>
         </a>
       </div>
+      <p id="heroAvail" hidden style="margin-top:14px;font-size:14px;color:var(--parchment-dim);"></p>
 
       <div class="hero-badges">
         <div class="hero-badge-item">
@@ -2356,6 +2410,41 @@
       document.getElementById('navReviews').hidden = false;
       document.getElementById('navReviewsMobile').hidden = false;
     } catch (e) { console.warn('Testimonials unavailable', e); }
+  })();
+</script>
+
+<!-- Live availability line under the hero Book button -->
+<script>
+  (async function loadHeroAvailability() {
+    try {
+      if (!window.supabase || !window.SUPABASE_URL) return;
+      const el = document.getElementById('heroAvail');
+      if (!el) return;
+      const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const { data, error } = await sb.rpc('get_slot_availability', { p_from: todayIso });
+      if (error || !data || !data.length) return;
+      const byMonth = {};
+      data.filter(r => r.bookable).forEach(r => {
+        const m = r.slot_date.slice(0, 7);
+        if (!byMonth[m]) byMonth[m] = { cap: r.monthly_capacity, left: Math.max(r.monthly_capacity - r.committed, 0) };
+      });
+      const months = Object.keys(byMonth).sort();
+      const now = new Date();
+      const thisMonth = now.getUTCFullYear() + '-' + String(now.getUTCMonth() + 1).padStart(2, '0');
+      const monthName = (ym) => new Date(ym + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+      let text;
+      const cur = byMonth[thisMonth];
+      if (cur && cur.left > 0) {
+        text = monthName(thisMonth) + ': ' + cur.left + ' of ' + cur.cap + ' places left';
+      } else {
+        const next = months.find(x => byMonth[x].left > 0);
+        if (!next) return;
+        text = 'Next availability: ' + monthName(next) + ' — ' + byMonth[next].left + ' of ' + byMonth[next].cap + ' places left';
+      }
+      el.textContent = text;
+      el.hidden = false;
+    } catch (e) { /* availability line stays hidden */ }
   })();
 </script>
 
