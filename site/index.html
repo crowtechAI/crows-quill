@@ -527,6 +527,45 @@
     font-weight: 600;
   }
 
+  /* Referral credit: a signed-in client with credit on their account can spend
+     it at booking. Only shown when there is credit to spend. */
+  .credit-box {
+    background: var(--ink-soft);
+    border: 1px solid var(--line-gold);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin: 28px 0 16px;
+  }
+  .credit-box label {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    margin: 0;
+    font-size: 15px;
+    color: var(--parchment);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .credit-box input[type=checkbox] {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    padding: 0;
+    margin-top: 2px;
+    accent-color: var(--gold-bright);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .credit-box .credit-note {
+    display: block;
+    font-size: 13px;
+    color: var(--parchment-muted);
+    font-weight: 400;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
   /* Action Buttons */
   .btn {
     background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
@@ -1070,10 +1109,23 @@
       <button type="button" class="btn-ghost" id="referralContinueBtn" style="display:none;margin-top:10px;">Continue without the code</button>
     </div>
 
+    <!-- Referral credit: only shown to a signed-in client with credit on their
+         account (the box is filled in by the returning-client script below). -->
+    <div class="credit-box" id="creditBox" style="display:none;">
+      <label for="useCredit">
+        <input type="checkbox" id="useCredit">
+        <span>
+          <span id="creditLabel">Use my referral credit</span>
+          <span class="credit-note">You can use credit for up to half of any one piece, so there&rsquo;s always at least half left to pay.</span>
+        </span>
+      </label>
+    </div>
+
     <div class="estimate-box">
       <div style="font-size: 13px; color: var(--parchment-muted); margin-bottom: 6px;" id="estimateLabel">Estimated Base Quote</div>
       <div class="amt" id="estimateAmt">$0</div>
       <div id="estimateReferral" style="display:none;font-size:13px;color:var(--gold-bright);margin-top:8px;"></div>
+      <div id="estimateCredit" style="display:none;font-size:13px;color:var(--gold-bright);margin-top:8px;"></div>
       <div style="font-size: 13px; color: var(--parchment-muted); margin-top: 8px;" id="estimateSub"></div>
     </div>
 
@@ -1272,7 +1324,9 @@ let state = {
   isEstimate: false, 
   typeLabel: '',
   framingGroup: null,
-  charCount: 1
+  charCount: 1,
+  creditBalance: 0, // referral credit in dollars, from portal-account (0 = none / not signed in)
+  useCredit: false // the client ticked "Use my referral credit" at booking
 };
 
 // Turn the flat commission_types rows (portrait1, portrait2, half1, ...) into
@@ -1785,6 +1839,18 @@ function updateEstimate() {
   // Provisional only — the studio checks the code when the formal quote is made.
   const hasReferral = ((document.getElementById('referralCode') || {}).value || '').trim().length > 0;
   if (hasReferral) total = Math.max(0, total - 10);
+  // Referral credit: a signed-in client can spend the credit on their account,
+  // capped at half of the piece before percentage extras (Rush is never
+  // discounted), exactly as the server works it out. Provisional only — the
+  // studio applies it when the formal quote is made.
+  let creditUsed = 0;
+  if (state.useCredit && state.creditBalance > 0) {
+    const capCents = Math.round(sub * 50);
+    const balanceCents = Math.round(state.creditBalance * 100);
+    const totalCents = Math.round(total * 100);
+    creditUsed = Math.max(0, Math.min(balanceCents, capCents, totalCents)) / 100;
+    total -= creditUsed;
+  }
   const deposit = Math.round(total * 0.5);
 
   document.getElementById('estimateAmt').textContent = usd(total);
@@ -1794,6 +1860,11 @@ function updateEstimate() {
   if (refLine) {
     refLine.style.display = hasReferral ? '' : 'none';
     refLine.textContent = hasReferral ? '−$10 referral discount (applied if the code checks out)' : '';
+  }
+  const creditLine = document.getElementById('estimateCredit');
+  if (creditLine) {
+    creditLine.style.display = creditUsed > 0 ? '' : 'none';
+    creditLine.textContent = creditUsed > 0 ? '−' + usd(creditUsed) + ' referral credit (applied when you book)' : '';
   }
 }
 
@@ -1911,7 +1982,7 @@ document.getElementById('toStep2').addEventListener('click', async () => {
   const referralCode = (document.getElementById('referralCode') || {}).value.trim();
   try {
     const { data: quoteData, error } = RETURNING ? await RETURNING.createQuote({
-      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds, referralCode: referralCode || null
+      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds, referralCode: referralCode || null, redeemCredit: state.useCredit === true
     }) : await sb.rpc('create_commission_and_quote', {
       p_slot_id: state.slotId,
       p_author_name: name,
@@ -1921,7 +1992,8 @@ document.getElementById('toStep2').addEventListener('click', async () => {
       p_brief: brief || null,
       p_extra_ids: state.extraIds,
       p_hp: document.getElementById('website').value,
-      p_referral_code: referralCode || null
+      p_referral_code: referralCode || null,
+      p_redeem_credit: state.useCredit === true
     });
 
     if (error) throw error;
@@ -2156,6 +2228,32 @@ var RETURNING = null;
     return { status: r.status, data };
   }
   if (!session) { $('returningHint').style.display = 'block'; return; }
+  // Referral credit: a signed-in client with credit on their account can spend
+  // it at booking (up to half of any one piece). The box only appears when
+  // there is credit to spend; with no balance, or no sign-in, there is nothing
+  // to show. portal-account action "referral" returns the balance in dollars.
+  loadCreditBalance();
+  async function loadCreditBalance() {
+    try {
+      const { status, data } = await call('portal-account', { session, action: 'referral' });
+      if (status !== 200 || !data || data.error) return;
+      const ref = data.referral || data;
+      const balance = Number(ref.creditBalance ?? ref.credit_balance ?? ref.balance ?? ref.credit ?? 0) || 0;
+      if (balance <= 0) return;
+      state.creditBalance = balance;
+      const box = $('creditBox');
+      const label = $('creditLabel');
+      const chk = $('useCredit');
+      if (!box || !label || !chk) return;
+      label.textContent = 'Use my ' + usd(balance) + ' referral credit';
+      box.style.display = '';
+      chk.addEventListener('change', () => {
+        state.useCredit = chk.checked;
+        updateEstimate();
+      });
+      updateEstimate();
+    } catch (_) {}
+  }
   if (full) {
     $('returningBanner').innerHTML = '<span>You\'re using the full booking form.</span><a href="/site/">Use my quick returning-client form</a>';
     $('returningBanner').style.display = 'flex';
@@ -2171,8 +2269,8 @@ var RETURNING = null;
   function enable(profile, books) {
     RETURNING = {
       profile,
-      async createQuote({ book, typeId, brief, slotId, extraIds, referralCode }) {
-        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds, referral_code: referralCode || null });
+      async createQuote({ book, typeId, brief, slotId, extraIds, referralCode, redeemCredit }) {
+        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds, referral_code: referralCode || null, redeem_credit: redeemCredit === true });
         if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions, or use the full form (add ?full=1 to this page\'s address).') };
         if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'An error occurred while calculating your quote. Please retry.') };
         return { data: data.quote, error: null };
@@ -2286,9 +2384,19 @@ var REPEAT = null;
   }
   const hide = (el) => { if (el) el.style.display = 'none'; };
   const rushOn = () => state.extraIds.includes('rush');
-  const totalNow = () => REPEAT.price + (rushOn() ? REPEAT.rushAmount : 0);
-  // Deposit due at booking: 50% of the agreed price, plus the full Rush fee when Rush applies.
-  const depNow = () => Math.round(REPEAT.price * 0.5) + (rushOn() ? REPEAT.rushAmount : 0);
+  // Referral credit spends against the agreed price first, capped at half of
+  // it (Rush is never discounted) — the same maths the server uses. The
+  // deposit is half of what is left, plus the full Rush fee.
+  const creditUsed = () => {
+    if (!state.useCredit || !state.creditBalance) return 0;
+    const capCents = Math.round(REPEAT.price * 50);
+    const balanceCents = Math.round(state.creditBalance * 100);
+    return Math.max(0, Math.min(balanceCents, capCents)) / 100;
+  };
+  const priceAfterCredit = () => REPEAT.price - creditUsed();
+  const totalNow = () => priceAfterCredit() + (rushOn() ? REPEAT.rushAmount : 0);
+  // Deposit due at booking: 50% of the agreed price (less any credit spent), plus the full Rush fee when Rush applies.
+  const depNow = () => Math.round(priceAfterCredit() * 0.5) + (rushOn() ? REPEAT.rushAmount : 0);
   const what = () => [REPEAT.typeLabel, ...REPEAT.extras].join(' + ');
 
   const preview = call({ action: 'preview', from: fromId });
@@ -2400,6 +2508,12 @@ var REPEAT = null;
     $('estimateLabel').textContent = 'Repeat order price';
     $('estimateAmt').textContent = money(totalNow());
     $('estimateSub').textContent = (rushOn() ? `Includes Rush (+${money(REPEAT.rushAmount)}). ` : '') + 'The price agreed last time. 50% deposit (' + money(depNow()) + ') due when you sign; the remaining 50% is due before final delivery.';
+    const used = creditUsed();
+    const creditLine = $('estimateCredit');
+    if (creditLine) {
+      creditLine.style.display = used > 0 ? '' : 'none';
+      creditLine.textContent = used > 0 ? '−' + money(used) + ' referral credit (applied when you book)' : '';
+    }
   };
 
   // Files wait until after payment; pasted reference text goes into the brief.
@@ -2483,7 +2597,7 @@ var REPEAT = null;
       if (!REPEAT) return originalCreate(args);
       const { status, data } = await call({
         action: 'quote', from: REPEAT.sourceId, slot_id: args.slotId, rush: (args.extraIds || []).includes('rush'),
-        book_title: args.book || null, brief: args.brief,
+        book_title: args.book || null, brief: args.brief, redeem_credit: state.useCredit === true,
       });
       if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions.') };
       if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'We could not set up your repeat order. Please retry.') };

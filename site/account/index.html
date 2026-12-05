@@ -540,6 +540,7 @@
             <div class="ref-k">Your referral code</div>
             <span class="client-id" id="refCodePill" style="margin-left:0;">…</span>
             <button type="button" class="linkish client-only" id="refChangeBtn">Change it</button>
+            <button type="button" class="linkish client-only" id="refResetBtn">Reset to my client ID</button>
             <p class="ref-note" id="refCodeNote"></p>
             <form id="refChangeForm" style="display:none;margin-top:14px;" novalidate>
               <div class="field">
@@ -554,6 +555,8 @@
               <div class="error-msg" id="refErr"></div>
               <p class="ok-msg" id="refOk">Saved — your new code works straight away.</p>
             </form>
+            <p class="ok-msg" id="refResetOk" style="margin-top:14px;">Back to your Client ID — it works as your code now.</p>
+            <div class="error-msg" id="refResetErr"></div>
           </div>
           <div>
             <div class="ref-k">Your referral credit</div>
@@ -1657,7 +1660,7 @@ function renderReferrals(d) {
   const le = $('refLoadErr'); if (le) le.style.display = 'none';
 }
 $('refChangeBtn').addEventListener('click', () => {
-  err('refErr'); $('refOk').style.display = 'none';
+  err('refErr'); $('refOk').style.display = 'none'; $('refResetOk').style.display = 'none';
   $('refNewCode').value = referralIsCustom && referralCode ? referralCode : '';
   $('refChangeForm').style.display = '';
   $('refChangeBtn').style.display = 'none';
@@ -1692,6 +1695,22 @@ $('refCopyBtn').addEventListener('click', async () => {
   catch (_) { link.select(); try { document.execCommand('copy'); } catch (_) {} }
   const ok = $('refCopied');
   if (ok) { ok.style.display = 'block'; setTimeout(() => { ok.style.display = 'none'; }, 2500); }
+});
+// Back to the default: an empty code clears the custom code, so the Client ID
+// is the code again. The section is reloaded, so the pill and the note show
+// the default code and that it is not a custom one.
+$('refResetBtn').addEventListener('click', async () => {
+  const btn = $('refResetBtn');
+  err('refResetErr'); $('refResetOk').style.display = 'none';
+  btn.disabled = true;
+  const { status, data } = await call('portal-account', { action: 'set-referral-code', code: '' });
+  btn.disabled = false;
+  if (status === 200 && data && !data.error) {
+    $('refResetOk').style.display = 'block';
+    await loadReferrals();
+  } else {
+    err('refResetErr', (data && data.error) || 'That didn\u2019t save. Please try again.');
+  }
 });
 
 async function loadDashboard() {
