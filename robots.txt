@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /site/account/
 
-Sitemap: https://crows-quill.vercel.app/sitemap.xml
+Sitemap: https://crowsquill.com/sitemap.xml

@@ -2,6 +2,30 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "crows-quill.vercel.app"
+        }
+      ],
+      "destination": "https://crowsquill.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.crowsquill.com"
+        }
+      ],
+      "destination": "https://crowsquill.com/$1",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

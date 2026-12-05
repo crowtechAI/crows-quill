@@ -1636,7 +1636,7 @@ function renderReferrals(d) {
     ? 'You\u2019ve got ' + money(balance) + ' credit — that\u2019s ' + money(balance) + ' off your next piece.'
     : 'You don\u2019t have any credit yet — when a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
   const link = $('refShareLink');
-  if (link) link.value = code ? 'https://crows-quill.vercel.app/site/?ref=' + encodeURIComponent(code) : '';
+  if (link) link.value = code ? 'https://crowsquill.com/site/?ref=' + encodeURIComponent(code) : '';
   const rows = Array.isArray(d.referrals) ? d.referrals : (Array.isArray(d.history) ? d.history : []);
   const list = $('refList');
   if (list) {
