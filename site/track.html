@@ -3,14 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <meta name="description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
-<link rel="canonical" href="https://crowsquill.com/site/track/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Track My Commission — The Crow's Quill">
 <meta property="og:description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
 <meta property="og:url" content="https://crowsquill.com/site/track/">
 <meta property="og:image" content="https://crowsquill.com/images/gallery/illustrated-scene.jpg">
 <meta property="og:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
+<meta property="og:site_name" content="The Crow's Quill">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="948">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Track My Commission — The Crow's Quill">
+<meta name="twitter:description" content="Track your commission with The Crow's Quill — check status, add reference notes, and see what's outstanding.">
+<meta name="twitter:image" content="https://crowsquill.com/images/gallery/illustrated-scene.jpg">
+<meta name="twitter:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://crowsquill.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Track My Commission",
+      "item": "https://crowsquill.com/site/track/"
+    }
+  ]
+}
+</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0c15">
 <title>Track My Commission — The Crow's Quill</title>
@@ -51,6 +80,7 @@
 
   .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 120px; }
   .kicker { font-family: 'Cinzel', serif; color: var(--gold-bright); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  h1 { font-size: clamp(28px, 4vw, 36px); margin-bottom: 10px; }
   h2 { font-size: clamp(28px, 4vw, 36px); margin-bottom: 10px; }
   .lead { color: var(--parchment-muted); margin-bottom: 32px; }
 
@@ -134,7 +164,7 @@
 <main class="wrap">
   <div id="lookupView">
     <div class="kicker">Author Portal</div>
-    <h2>Track Your Commission</h2>
+    <h1>Track My Commission</h1>
     <p class="lead">Enter the commission reference (found on your reservation confirmation or provided by the studio) and the email address you booked with.</p>
 
     <div class="field">
@@ -202,13 +232,19 @@
   </div>
 </main>
 
+<footer style="border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center;color:var(--parchment-muted);font-size:14px;">
+  <div><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--gold-bright);">Instagram &mdash; @the_crows_quill</a></div>
+  <div style="margin-top:10px;"><a href="/" style="color:var(--parchment-muted);">Home</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track a commission</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="mailto:crowsquill@crowcore.uk" style="color:var(--parchment-muted);">Contact</a></div>
+  <div style="margin-top:10px;font-size:12.5px;">&copy; 2026 The Crow's Quill Studio</div>
+</footer>
+
 <script>
 const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let current = null;
 
 function money(n) { return n === null || n === undefined ? '—' : `$${n}`; }
 
-// Auto-fill and lookup if passed via URL (e.g. /site/track.html?cid=...&email=...)
+// Auto-fill and lookup if passed via URL (e.g. /site/track/?cid=...&email=...)
 (function initFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const cid = params.get('cid');
