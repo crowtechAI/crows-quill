@@ -15,6 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
+<script src="/site/lightbox.js" defer></script>
 
 <style>
   :root {
@@ -340,6 +341,29 @@
     color: var(--parchment-muted);
     margin-top: 4px;
   }
+
+  /* Start-date calendar (one month at a time) */
+  .slot-grid.cal-mode { display: block; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .cal-title { text-align: center; }
+  .cal-month { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; font-style: italic; color: var(--parchment); line-height: 1.2; }
+  .cal-left { font-size: 13px; color: var(--parchment-muted); margin-top: 2px; }
+  .cal-nav { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--ink-soft); color: var(--gold-bright); font-size: 22px; line-height: 1; cursor: pointer; transition: all var(--dur) var(--ease); }
+  .cal-nav:hover:not([disabled]) { border-color: var(--gold-dim); background: var(--ink-raised); }
+  .cal-nav[disabled] { opacity: 0.3; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--parchment-muted); padding-bottom: 4px; }
+  .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-md); font-size: 15px; font-family: inherit; }
+  .cal-blank { visibility: hidden; }
+  .cal-off { color: var(--parchment-muted); opacity: 0.35; }
+  .cal-taken { text-decoration: line-through; }
+  .cal-open { border: 1px solid var(--line); background: var(--ink-soft); color: var(--parchment); cursor: pointer; transition: all var(--dur) var(--ease); }
+  .cal-open:hover { border-color: var(--gold-dim); background: var(--ink-raised); }
+  .cal-open.selected { border-color: var(--gold-bright); background: rgba(201, 160, 95, 0.18); color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright) inset; font-weight: 600; }
+  .cal-tag { position: absolute; top: 2px; right: 4px; font-size: 10px; }
+  @media (min-width: 600px) { .cal-day { aspect-ratio: auto; height: 54px; } }
+  .cal-picked { margin-top: 14px; font-size: 14px; color: var(--parchment-muted); }
+  .cal-picked strong { color: var(--gold-bright); font-weight: 600; }
 
   /* Form Elements */
   label {
@@ -737,6 +761,33 @@
   @media (max-width: 768px) {
     input, select, textarea, input.sign-field { font-size: 16px !important; }
   }
+  .returning-banner { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; background:linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border:1px solid var(--line-gold); border-radius:8px; padding:14px 18px; margin:0 0 26px; font-size:14px; color:var(--parchment-dim); }
+  .returning-banner strong { color:var(--parchment); font-weight:600; }
+  .returning-banner .rb-id { font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.08em; color:var(--gold-luminous); background:rgba(201,160,95,0.12); border:1px solid var(--line-gold); border-radius:9999px; padding:2px 10px; margin-left:4px; }
+  .returning-banner a { color:var(--gold-bright); text-decoration:underline; font-size:13px; }
+  .returning-hint { font-size:13.5px; color:var(--parchment-muted); margin:0 0 22px; }
+  .returning-hint a { color:var(--gold-bright); text-decoration:underline; }
+  /* Repeat order: the piece being repeated, shown as a card so similar pieces can't be mixed up */
+  .rp-what { display:grid; grid-template-columns:88px 1fr; gap:14px 16px; align-items:start; background:var(--ink-soft); border:1px solid var(--line-gold); border-radius:12px; padding:14px; margin:0 0 18px; }
+  .rp-what .rp-media { width:88px; height:88px; }
+  .rp-what .thumb { position:relative; display:block; width:100%; height:100%; padding:0; border:1px solid var(--line-gold); border-radius:8px; overflow:hidden; background:var(--ink-raised); cursor:pointer; transition:border-color 250ms ease; }
+  .rp-what .thumb:hover { border-color:var(--gold-bright); }
+  .rp-what .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .rp-what .thumb-count { position:absolute; right:5px; bottom:5px; font-size:11px; font-weight:600; color:var(--parchment); background:rgba(14,12,21,0.82); border-radius:9999px; padding:1px 7px; }
+  .rp-what .thumb-ph { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border:1px dashed var(--line-gold); border-radius:8px; background:linear-gradient(160deg, var(--ink-raised), var(--ink-subtle)); color:var(--gold-bright); }
+  .rp-what .thumb-ph svg { width:32px; height:32px; }
+  .rp-what .rp-title { font-family:'Cormorant Garamond', Georgia, serif; font-size:22px; color:var(--parchment); line-height:1.15; }
+  .rp-what .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+  .rp-what .chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; line-height:1.3; color:var(--parchment-dim); background:var(--ink-raised); border:1px solid var(--line); border-radius:9999px; padding:3px 10px; }
+  .rp-what .chip svg { width:13px; height:13px; flex:none; }
+  .rp-what .chip.key { color:var(--gold-luminous); background:var(--gold-soft); border-color:var(--line-gold); font-weight:600; }
+  .rp-what .rp-subject { font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-size:16px; color:var(--parchment-dim); line-height:1.35; margin:5px 0 0; }
+  .rp-what .rp-meta { font-size:12.5px; color:var(--parchment-muted); margin-top:6px; }
+  .rp-what .rp-meta .ref { font-family:'Cinzel', serif; letter-spacing:0.06em; color:var(--parchment-dim); }
+  .rp-what .rp-alt { grid-column:1 / -1; font-size:13px; color:var(--parchment-muted); border-top:1px solid var(--line); padding-top:10px; }
+  .rp-what .rp-alt a { color:var(--gold-bright); text-decoration:underline; }
+  @media (max-width:600px) { .rp-what { grid-template-columns:68px 1fr; } .rp-what .rp-media { width:68px; height:68px; } .rp-what .thumb-ph svg { width:26px; height:26px; } }
+  @media (prefers-reduced-motion:reduce) { .rp-what .thumb { transition:none; } }
 </style>
 <script src="/protect.js"></script>
 </head>
@@ -752,9 +803,10 @@
     <div style="display:flex;align-items:center;gap:18px;">
       <a href="/" class="back-home">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        <span>Back to Overview</span>
+        <span>Home</span>
       </a>
-      <a href="/site/track.html" class="back-home">Track Commission</a>
+      <a href="/site/account/" class="back-home" id="navAccountLink">Sign in</a>
+      <a href="/site/track.html" class="back-home">Track</a>
     </div>
   </div>
 </header>
@@ -769,11 +821,15 @@
     <div class="seg" id="seg4"></div>
   </div>
 
+  <!-- Returning clients: who's booking, and the way back to the full form -->
+  <div id="returningBanner" class="returning-banner" style="display:none;"></div>
+  <p id="returningHint" class="returning-hint" style="display:none;">Booked with us before? <a href="/site/account/">Sign in</a> for a much quicker form.</p>
+
   <!-- Step 0: Slot Selection -->
   <section class="step active" id="step0" aria-labelledby="step0Title">
     <div class="kicker">Milestone 1 of 4</div>
     <h2 id="step0Title">Choose Your Start Date</h2>
-    <p class="lead">Work for each month starts together on the first Monday. Pick the month you'd like to start in. Delivery is about five weeks after the start date. It's an estimate, and yours is set out in your agreement.</p>
+    <p class="lead">Pick the day you'd like work to start. Any highlighted date is open. Delivery is about five weeks after the start date. It's an estimate, and yours is set out in your agreement.</p>
     
     <div class="field">
       <label for="needBy">Need it by a certain date? (optional)</label>
@@ -1183,8 +1239,10 @@ const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 let commissionTypes = [];
 let extras = [];
 let slots = [];
-let leadTimeWeeks = 6; // overwritten from studio_settings.lead_time_weeks
 let isRushRequested = false;
+// Deadline the form switched Rush on for by itself, and a deadline where the client then took it off again.
+let rushAutoFor = null;
+let rushDeclinedFor = null;
 let state = { 
   slotId: null, 
   slotLabel: '', 
@@ -1288,25 +1346,14 @@ function parseUrlParams() {
 async function loadData() {
   try {
     const todayIso = new Date().toISOString().slice(0, 10);
-    const [{ data: ct }, { data: ex }, { data: sl, error: slErr }, { data: cfg }] = await Promise.all([
+    const [{ data: ct }, { data: ex }, { data: sl, error: slErr }] = await Promise.all([
       sb.from('commission_types').select('*').order('sort_order'),
       sb.from('extras').select('*').order('sort_order'),
-      sb.rpc('get_slot_availability', { p_from: todayIso }),
-      sb.from('studio_settings').select('lead_time_weeks, monthly_capacity').maybeSingle()
+      sb.rpc('get_slot_availability', { p_from: todayIso })
     ]);
     if (slErr) throw slErr;
     commissionTypes = ct || [];
     extras = ex || [];
-    if (cfg) {
-      if (cfg.lead_time_weeks != null && cfg.lead_time_weeks !== 6) {
-        leadTimeWeeks = cfg.lead_time_weeks;
-      } else {
-        // Dynamic Safety Margin Check:
-        // Scaling up to 6 commissions/mo changes the safe booking window from 6 to 8 weeks
-        // (2 months prior to deadline) so author sketch feedback delays never bottleneck delivery.
-        leadTimeWeeks = (cfg.monthly_capacity >= 6) ? 8 : (cfg.lead_time_weeks || 6);
-      }
-    }
     // Monthly cap lives in the backend (studio_settings.monthly_capacity). A date is
     // only offered while its whole month still has room; the fields are mapped so the
     // picker's "remaining" maths (capacity - booked_count) now means "places left this month".
@@ -1328,164 +1375,167 @@ async function loadData() {
   }
 }
 
+// Start-date calendar. Every open day the backend marks bookable is a start date
+// (get_slot_availability: status open, month under monthly_capacity, at least
+// studio_settings.min_notice_days away). One client per date: a taken date is greyed out.
+// The calendar shows one month at a time; the arrows move between months that have
+// dates. A deadline greys out the dates that would finish too late.
+let calMonth = null;      // 'YYYY-MM' shown in the calendar
+let calMonths = [];       // months that have at least one bookable date
+let calInfo = new Map();  // 'YYYY-MM-DD' -> { s, fits, est, rushTaken }
+
+function clearSlotSelection() {
+  state.slotId = null; state.slotLabel = ''; state.slotDate = null;
+  document.getElementById('toStep1').disabled = true;
+}
+
+function slotDateLabel(iso) {
+  return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+function drawCalendar() {
+  const grid = document.getElementById('slotGrid');
+  const idx = calMonths.indexOf(calMonth);
+  const [y, m] = calMonth.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7; // Monday first
+  const monthName = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const inMonth = slots.find(x => x.slot_date.slice(0, 7) === calMonth);
+  const left = inMonth ? Math.max(inMonth.capacity - inMonth.booked_count, 0) : 0;
+  const fitsHere = [...calInfo.values()].some(r => r.fits && r.s.slot_date.slice(0, 7) === calMonth);
+  const sub = left + ' place' + (left === 1 ? '' : 's') + ' left this month' + (fitsHere ? '' : ' · no dates here fit');
+
+  let html = `<div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month"${idx <= 0 ? ' disabled' : ''}>&lsaquo;</button>
+      <div class="cal-title"><div class="cal-month">${monthName}</div><div class="cal-left">${sub}</div></div>
+      <button type="button" class="cal-nav" id="calNext" aria-label="Next month"${idx >= calMonths.length - 1 ? ' disabled' : ''}>&rsaquo;</button>
+    </div><div class="cal-grid">`;
+  ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(d => { html += `<div class="cal-dow">${d}</div>`; });
+  for (let i = 0; i < lead; i++) html += '<div class="cal-day cal-blank"></div>';
+  for (let d = 1; d <= daysIn; d++) {
+    const iso = calMonth + '-' + String(d).padStart(2, '0');
+    const r = calInfo.get(iso);
+    if (r && r.fits) {
+      const sel = state.slotDate === iso;
+      const tag = (isRushRequested && document.getElementById('needBy').value) ? '<span class="cal-tag">⚡</span>' : '';
+      html += `<button type="button" class="cal-day cal-open${sel ? ' selected' : ''}" data-iso="${iso}" aria-pressed="${sel}" aria-label="Start ${slotDateLabel(iso)}">${d}${tag}</button>`;
+    } else {
+      const why = !r ? 'not available' : (r.s.taken ? 'already booked' : (r.rushTaken ? 'rush place taken this month' : 'too late for your date'));
+      html += `<div class="cal-day cal-off${r && r.s.taken ? ' cal-taken' : ''}" aria-label="${slotDateLabel(iso)}, ${why}" title="${why.charAt(0).toUpperCase() + why.slice(1)}">${d}</div>`;
+    }
+  }
+  html += '</div>';
+  if (state.slotDate) html += `<p class="cal-picked">Start date: <strong>${slotDateLabel(state.slotDate)}</strong></p>`;
+  grid.innerHTML = html;
+
+  const go = step => { calMonth = calMonths[idx + step]; drawCalendar(); };
+  document.getElementById('calPrev').addEventListener('click', () => go(-1));
+  document.getElementById('calNext').addEventListener('click', () => go(1));
+  grid.querySelectorAll('.cal-open').forEach(btn => btn.addEventListener('click', () => {
+    const r = calInfo.get(btn.dataset.iso);
+    state.slotId = r.s.id;
+    state.slotLabel = slotDateLabel(r.s.slot_date);
+    state.slotDate = r.s.slot_date;
+    document.getElementById('toStep1').disabled = false;
+    drawCalendar();
+  }));
+}
+
 function renderSlots() {
   const grid = document.getElementById('slotGrid');
   grid.innerHTML = '';
-  if (!slots.length) { 
-    grid.innerHTML = '<p class="loading-msg">No calendar slots currently open. Check back shortly or contact the studio.</p>'; 
-    return; 
+  grid.classList.add('cal-mode');
+  if (!slots.length) {
+    grid.innerHTML = '<p class="loading-msg">No start dates are open at the moment. Check back shortly or contact the studio.</p>';
+    return;
   }
-  
+
   const needBy = document.getElementById('needBy').value;
   const note = document.getElementById('needByNote');
   const rushBox = document.getElementById('rushOptionContainer');
   let anyFits = false;
 
-  // Minimum notice before a client's deadline (studio_settings.lead_time_weeks).
-  const earliestDeadline = new Date(); earliestDeadline.setUTCHours(0, 0, 0, 0);
-  earliestDeadline.setUTCDate(earliestDeadline.getUTCDate() + leadTimeWeeks * 7);
-  const tooSoon = !!needBy && new Date(needBy + 'T00:00:00Z') < earliestDeadline;
+  // No fixed notice period: whether a deadline can be met is worked out from the open dates.
+  // Standard turnaround: about 5 weeks (35 days) from the start date.
+  // Rush turnaround: about 2 weeks (14 days), one rush piece per month.
+  const STANDARD_DAYS = 35, RUSH_DAYS = 14;
+  // Keep a few days spare so slow feedback doesn't push delivery past the deadline.
+  const DEADLINE_BUFFER_DAYS = 5;
+  const needByDate = needBy ? new Date(needBy + 'T00:00:00Z') : null;
+  if (needByDate) needByDate.setUTCDate(needByDate.getUTCDate() - DEADLINE_BUFFER_DAYS);
+  const finish = (s, days) => { const d = new Date(s.slot_date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d; };
+  const inTime = (s, days) => !needByDate || finish(s, days) <= needByDate;
 
-  // With no deadline entered, only offer the current month's open dates (rolling to the
-  // next month with room if this one is full). Once a deadline is entered, offer every
-  // start date, in any month, that the scheduling rules say will finish in time.
-  let listed = slots;
-  let monthNote = '';
-  if (!needBy) {
-    const fmtMonth = key => new Date(key + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const placesLeft = x => { const n = x.capacity - x.booked_count; return n + ' place' + (n === 1 ? '' : 's') + ' left this month.'; };
-    const todayKey = new Date().toISOString().slice(0, 7);
-    let key = todayKey;
-    let inMonth = slots.filter(x => x.slot_date.slice(0, 7) === key);
-    if (!inMonth.length) {
-      key = slots[0].slot_date.slice(0, 7);
-      inMonth = slots.filter(x => x.slot_date.slice(0, 7) === key);
-      monthNote = 'No start dates are left in ' + fmtMonth(todayKey) + ', so these are the next available dates (' + fmtMonth(key) + '). ' + placesLeft(inMonth[0]) + ' ';
+  // If no standard start date can make the deadline, the piece needs Rush: switch it on
+  // (once per deadline, so a client who unticks it keeps it off), provided a rush place fits.
+  const standardFits = slots.some(s => !s.taken && inTime(s, STANDARD_DAYS));
+  const rushTimeFits = slots.some(s => !s.taken && inTime(s, RUSH_DAYS));
+  const rushFits = slots.some(s => !s.taken && s.rushRemaining > 0 && inTime(s, RUSH_DAYS));
+  if (needBy && !standardFits && rushFits && !isRushRequested && rushDeclinedFor !== needBy) {
+    rushAutoFor = needBy;
+    setExtra('rush', true);
+  } else if (rushAutoFor && isRushRequested) {
+    if (needBy && !standardFits && rushFits) {
+      rushAutoFor = needBy; // the deadline moved but still needs Rush
     } else {
-      monthNote = 'Showing available start dates for ' + fmtMonth(key) + '. ' + placesLeft(inMonth[0]) + ' ';
+      // The deadline moved or was cleared: a standard date fits again, or not even Rush can make it.
+      rushAutoFor = null;
+      setExtra('rush', false);
     }
-    monthNote += 'Need it by a certain date? Enter it above to see the start dates that fit.';
-    listed = inMonth;
   }
-  if (state.slotId && !listed.some(x => x.id === state.slotId)) {
-    state.slotId = null; state.slotLabel = ''; state.slotDate = null;
-    document.getElementById('toStep1').disabled = true;
-  }
+  const rushIsAuto = isRushRequested && rushAutoFor === needBy && !!needBy;
+  const estDays = isRushRequested ? RUSH_DAYS : STANDARD_DAYS;
 
+  calInfo = new Map();
   const shown = [];
-  listed.forEach(s => {
-    const el = document.createElement('div');
-    el.className = 'slot';
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    const remaining = s.capacity - s.booked_count;
-    const d = new Date(s.slot_date);
-    const dateLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    
-    // Normal turnaround: ~5 weeks (35 days) from slot start.
-    // Rush turnaround: about 2 weeks (14 days) from the start date, one rush piece per month.
-    const estDays = isRushRequested ? 14 : 35;
-    const est = new Date(s.slot_date); est.setUTCDate(est.getUTCDate() + estDays);
-    
-    // Keep a few days spare so slow feedback doesn't push delivery past the deadline.
-    const DEADLINE_BUFFER_DAYS = 5;
-    const needByDate = needBy ? new Date(needBy + 'T00:00:00Z') : null;
-    if (needByDate) needByDate.setUTCDate(needByDate.getUTCDate() - DEADLINE_BUFFER_DAYS);
-    let fits = false;
+  slots.forEach(s => {
+    const est = finish(s, estDays);
     const rushTaken = isRushRequested && s.rushRemaining <= 0;
-    if (s.taken) {
-      fits = false;
-    } else if (rushTaken) {
-      fits = false;
-    } else if (!needBy) {
-      fits = true;
-    } else if (isRushRequested) {
-      fits = est <= needByDate;
-    } else {
-      fits = !tooSoon && est <= needByDate;
-    }
-
+    const fits = !s.taken && !rushTaken && inTime(s, estDays);
+    calInfo.set(s.slot_date, { s, fits, est, rushTaken });
     if (fits) { anyFits = true; shown.push(s); }
-
-    // Places left are stated once in the note under the date box, not on every date.
-    const statusNote = s.taken
-      ? 'Booked'
-      : (rushTaken
-        ? 'Rush place taken this month'
-        : (fits && needBy && isRushRequested
-          ? `Expedited finish by ${est.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-          : (fits ? '' : 'Too close to your date')));
-
-    el.setAttribute('aria-label', `${dateLabel}` + (s.taken ? ', already booked' : `, ${remaining} slot${remaining === 1 ? '' : 's'} available` + (fits ? '' : ', too late for your date')));
-    el.innerHTML = `<div class="d">${dateLabel}${isRushRequested && fits ? ' <span class="rush-badge-slot">⚡ Rush</span>' : ''}</div>${statusNote ? `<div class="m">${statusNote}</div>` : ''}`;
-    
-    if (!fits) {
-      el.classList.add('unavailable');
-      el.setAttribute('aria-disabled', 'true');
-      el.removeAttribute('tabindex');
-      if (state.slotId === s.id) { state.slotId = null; state.slotLabel = ''; state.slotDate = null; document.getElementById('toStep1').disabled = true; }
-      if (!needBy) grid.appendChild(el);
-      return;
-    }
-    
-    const select = () => {
-      document.querySelectorAll('.slot').forEach(x => { 
-        x.classList.remove('selected'); 
-        x.setAttribute('aria-pressed', 'false'); 
-      });
-      el.classList.add('selected');
-      el.setAttribute('aria-pressed', 'true');
-      state.slotId = s.id;
-      state.slotLabel = dateLabel;
-      state.slotDate = s.slot_date;
-      document.getElementById('toStep1').disabled = false;
-    };
-    
-    el.addEventListener('click', select);
-    el.addEventListener('keydown', (e) => { 
-      if (e.key === 'Enter' || e.key === ' ') { 
-        e.preventDefault(); 
-        select(); 
-      } 
-    });
-    if (state.slotId === s.id) { el.classList.add('selected'); el.setAttribute('aria-pressed', 'true'); }
-    grid.appendChild(el);
   });
 
-  if (needBy && !grid.children.length) {
-    grid.innerHTML = '<p class="loading-msg">No start date leaves enough time before your deadline. Try a later date, or contact the studio.</p>';
-  }
+  if (state.slotDate && !(calInfo.get(state.slotDate) || {}).fits) clearSlotSelection();
 
-  // Render guidance note and interactive Rush Commission option
+  calMonths = [...new Set(slots.map(x => x.slot_date.slice(0, 7)))];
+  calMonth = (state.slotDate && state.slotDate.slice(0, 7))
+    || (shown.length ? shown[0].slot_date.slice(0, 7) : calMonths[0]);
+  drawCalendar();
+
+  // Guidance note and the Rush Commission option
   if (!needBy) {
-    note.textContent = monthNote;
+    note.textContent = !shown.length ? 'Every open date has been booked. Check back shortly or contact the studio.' : shown.length + ' start dates are open between ' + slotDateLabel(shown[0].slot_date) + ' and ' + slotDateLabel(shown[shown.length - 1].slot_date) + '. Use the arrows to see other months. Need it by a certain date? Enter it above to see the dates that fit.';
     if (rushBox) rushBox.innerHTML = '';
   } else if (isRushRequested) {
     const formattedDate = new Date(needBy + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const anyRushLeft = slots.some(x => x.rushRemaining > 0);
-    note.innerHTML = '<span style="color:var(--gold-bright);font-weight:600;">⚡ Rush Commission active (+30% priority turnaround).</span> ' + (!anyRushLeft
+    note.innerHTML = '<span style="color:var(--gold-bright);font-weight:600;">⚡ Rush Commission active (+40% priority turnaround).</span> '
+      + (rushIsAuto ? 'A standard commission takes about five weeks, and no standard start date finishes at least 5 days before ' + formattedDate + ', so Rush has been added for you. ' : '')
+      + (!anyRushLeft
       ? 'The rush place is taken for every open month. Untick Rush to see standard dates, or contact the studio.'
-      : (anyFits ? 'Showing start dates where a rush finish (about two weeks) lands before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
+      : (anyFits ? 'Highlighted dates are start dates where a rush finish (about two weeks) lands at least 5 days before ' + formattedDate + '.' : 'No start date leaves enough time even with Rush. Try a later deadline.'));
     if (rushBox) {
       rushBox.innerHTML = `
         <div class="rush-panel active">
           <div class="rush-panel-head">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="rush-tag" style="background:rgba(201,160,95,0.3);color:var(--parchment);">⚡ Rush Active</span>
-              <span class="rush-title">Priority Schedule (+30% surcharge)</span>
+              <span class="rush-title">Priority Schedule (+40% surcharge)</span>
             </div>
             <label class="rush-toggle-label" for="rushCheckbox" style="background:rgba(201,160,95,0.15);border-color:var(--gold-bright);">
               <input type="checkbox" id="rushCheckbox" checked>
-              <span>Rush Applied (+30%)</span>
+              <span>Rush Applied (+40%)</span>
             </label>
           </div>
           <p class="rush-desc">
             Your piece will be fast-tracked to deliver by <strong>${formattedDate}</strong>.
-            ${!anyFits ? '<br><span style="color:var(--err);font-weight:600;display:block;margin-top:6px;">No calendar weeks begin early enough to finish by that date. Please contact the studio directly below for emergency turnaround.</span>' : ''}
+            ${!anyFits ? '<br><span style="color:var(--err);font-weight:600;display:block;margin-top:6px;">No start date is early enough to finish by that date. Please contact the studio directly below for emergency turnaround.</span>' : ''}
           </p>
           ${!anyFits ? `
             <div style="margin-top:6px;">
-              <a href="mailto:studio@crowsquill.art?subject=Emergency%20Rush%20Commission%20Enquiry%20-%20Needed%20by%20${needBy}&body=Hi%20there,%0A%0AI%20need%20a%20rush%20illustration%20by%20${needBy}.%20Can%20you%20accommodate%20an%20emergency%20turnaround?%0A%0ABook:%20%0ACharacters:%20" class="btn-ghost" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:12.5px;">
+              <a href="mailto:crowsquill@crowcore.uk?subject=Emergency%20Rush%20Commission%20Enquiry%20-%20Needed%20by%20${needBy}&body=Hi%20there,%0A%0AI%20need%20a%20rush%20illustration%20by%20${needBy}.%20Can%20you%20accommodate%20an%20emergency%20turnaround?%0A%0ABook:%20%0ACharacters:%20" class="btn-ghost" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:12.5px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 Email Studio for Emergency Rush
               </a>
@@ -1493,16 +1543,38 @@ function renderSlots() {
           ` : ''}
         </div>
       `;
-      document.getElementById('rushCheckbox').addEventListener('change', (e) => {
-        isRushRequested = e.target.checked;
-        setExtra('rush', isRushRequested);
-        renderSlots();
-      });
+      document.getElementById('rushCheckbox').addEventListener('change', onRushToggle);
     }
-  } else if (tooSoon || !anyFits) {
-    note.textContent = tooSoon
-      ? `We ask for at least ${leadTimeWeeks} weeks between booking and your deadline so feedback delays never put your launch at risk. If you need it sooner, you can request an expedited Rush Commission below.`
-      : `No start date leaves enough time before your deadline. A later deadline will open more dates, or you can request an expedited Rush Commission below.`;
+  } else if (!anyFits && !rushFits) {
+    // Not even Rush can make this deadline.
+    const formattedDate = slotDateLabel(needBy);
+    note.textContent = rushTimeFits
+      ? `No standard start date finishes at least 5 days before ${formattedDate}, and the rush place is already taken in every month that could. Choose a later deadline, or email the studio below.`
+      : `No start date leaves enough time before ${formattedDate}, even with Rush (about two weeks, plus 5 days spare). Choose a later deadline, or email the studio below.`;
+    if (rushBox) {
+      rushBox.innerHTML = `
+        <div class="rush-panel">
+          <div class="rush-panel-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="rush-tag">⚡ Too soon for Rush</span>
+              <span class="rush-title">Talk to the studio</span>
+            </div>
+          </div>
+          <p class="rush-desc">
+            Rush finishes about two weeks after the start date and only one rush piece is taken each month. Neither a standard nor a rush commission can be ready in time for this date.
+          </p>
+          <div style="margin-top:6px;">
+            <a href="mailto:crowsquill@crowcore.uk?subject=Emergency%20Rush%20Commission%20Enquiry%20-%20Needed%20by%20${needBy}&body=Hi%20there,%0A%0AI%20need%20a%20rush%20illustration%20by%20${needBy}.%20Can%20you%20accommodate%20an%20emergency%20turnaround?%0A%0ABook:%20%0ACharacters:%20" class="btn-ghost" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:12.5px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Email Studio for Emergency Rush
+            </a>
+          </div>
+        </div>
+      `;
+    }
+  } else if (!anyFits) {
+    // Rush would fit, but the client has unticked it.
+    note.textContent = `A standard commission takes about five weeks, and no standard start date finishes at least 5 days before ${slotDateLabel(needBy)}. Tick Rush below to see the start dates that work, or choose a later deadline.`;
     if (rushBox) {
       rushBox.innerHTML = `
         <div class="rush-panel">
@@ -1513,35 +1585,28 @@ function renderSlots() {
             </div>
             <label class="rush-toggle-label" for="rushCheckbox">
               <input type="checkbox" id="rushCheckbox">
-              <span>Apply Rush Commission (+30%)</span>
+              <span>Apply Rush Commission (+40%)</span>
             </label>
           </div>
           <p class="rush-desc">
-            Rush finishes about two weeks after your start date instead of five. Only one rush piece is taken each month, so it can run out. A +30% priority surcharge applies.
+            Rush finishes about two weeks after your start date instead of five. Only one rush piece is taken each month, so it can run out. A +40% priority surcharge applies.
           </p>
         </div>
       `;
-      document.getElementById('rushCheckbox').addEventListener('change', (e) => {
-        isRushRequested = e.target.checked;
-        setExtra('rush', isRushRequested);
-        renderSlots();
-      });
+      document.getElementById('rushCheckbox').addEventListener('change', onRushToggle);
     }
   } else {
-    note.textContent = 'Showing start dates where the estimated finish (about five weeks later) lands at least 5 days before your date, so a slow round of feedback does not put it at risk.';
+    note.textContent = 'Highlighted dates are start dates where the estimated finish (about five weeks later) lands at least 5 days before your date, so a slow round of feedback does not put it at risk. The latest is ' + slotDateLabel(shown[shown.length - 1].slot_date) + '.';
     if (rushBox) rushBox.innerHTML = '';
   }
-
-  // State places left once, per month, after the availability check (deadline view)
-  if (needBy && shown.length) {
-    const perMonth = new Map();
-    shown.forEach(x => perMonth.set(x.slot_date.slice(0, 7), x.capacity - x.booked_count));
-    const name = k => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
-    const entries = [...perMonth];
-    note.insertAdjacentText('beforeend', entries.length === 1
-      ? ' ' + name(entries[0][0]) + ' has ' + entries[0][1] + ' place' + (entries[0][1] === 1 ? '' : 's') + ' left.'
-      : ' Places left: ' + entries.map(([k, n]) => name(k) + ' ' + n).join(' · ') + '.');
-  }
+}
+// The client ticked or unticked Rush themselves.
+function onRushToggle(e) {
+  const needBy = document.getElementById('needBy').value;
+  rushAutoFor = null;
+  rushDeclinedFor = e.target.checked ? null : (needBy || null);
+  setExtra('rush', e.target.checked);
+  renderSlots();
 }
 document.getElementById('needBy').addEventListener('change', () => { if (slots.length) renderSlots(); });
 
@@ -1687,9 +1752,9 @@ function updateEstimate() {
   chosen.filter(e => e.is_percentage).forEach(e => { total += Math.round(sub * e.percentage / 100); if (e.is_from) isEst = true; });
   const deposit = Math.round(total * 0.5);
 
-  document.getElementById('estimateAmt').textContent = `$${total}`;
+  document.getElementById('estimateAmt').textContent = usd(total);
   document.getElementById('estimateLabel').textContent = isEst ? 'Estimated Quote' : 'Calculated Quote';
-  document.getElementById('estimateSub').textContent = `50% deposit ($${deposit}) due upon signing. Final 50% due before delivery.`;
+  document.getElementById('estimateSub').textContent = `50% deposit (${usd(deposit)}) due upon signing. Final 50% due before delivery.`;
 }
 
 document.getElementById('type').addEventListener('change', updateEstimate);
@@ -1782,7 +1847,9 @@ document.getElementById('toStep2').addEventListener('click', async () => {
   btn.textContent = 'Computing quote…';
 
   try {
-    const { data: quoteData, error } = await sb.rpc('create_commission_and_quote', {
+    const { data: quoteData, error } = RETURNING ? await RETURNING.createQuote({
+      book, typeId, brief, slotId: state.slotId, extraIds: state.extraIds
+    }) : await sb.rpc('create_commission_and_quote', {
       p_slot_id: state.slotId,
       p_author_name: name,
       p_author_email: email,
@@ -1810,8 +1877,8 @@ document.getElementById('toStep2').addEventListener('click', async () => {
     state.typeLabel = ct ? ct.label : 'Commission';
 
     document.getElementById('quoteTitle').textContent = `${state.typeLabel} Quote`;
-    document.getElementById('qTotal').textContent = `$${q.total}`;
-    document.getElementById('qDeposit').textContent = `$${q.deposit}`;
+    document.getElementById('qTotal').textContent = usd(q.total);
+    document.getElementById('qDeposit').textContent = usd(q.deposit);
     document.getElementById('qNote').textContent = q.is_estimate
       ? 'This is a preliminary scope estimate. Your final rate will be verified against your brief prior to deposit.'
       : 'This is a fixed-price commission quote valid for 48 hours.';
@@ -1821,7 +1888,7 @@ document.getElementById('toStep2').addEventListener('click', async () => {
     (q.items || []).forEach(item => {
       const row = document.createElement('div');
       row.className = 'quote-line';
-      row.innerHTML = `<span>${item.label}</span><span>$${item.amount}</span>`;
+      row.innerHTML = `<span>${item.label}</span><span>${usd(item.amount)}</span>`;
       lines.appendChild(row);
     });
 
@@ -1840,7 +1907,7 @@ document.getElementById('toStep2').addEventListener('click', async () => {
 document.getElementById('acceptBtn').addEventListener('click', () => {
   const hasMerch = state.extraIds.includes('merch');
   document.getElementById('cType').textContent = state.typeLabel;
-  document.getElementById('cPrice').textContent = `$${state.total} USD (50% booking payment of $${state.deposit})`;
+  document.getElementById('cPrice').textContent = `${usd(state.total)} USD (50% booking payment of ${usd(state.deposit)})`;
   document.getElementById('cLicence').textContent = 'Author Promotional Licence' + (hasMerch ? ' + Commercial Merchandise Licence' : '');
   let est = 'to be confirmed by the Artist';
   if (state.slotDate) {
@@ -1866,6 +1933,8 @@ document.getElementById('backTo2').addEventListener('click', () => showStep('ste
 // Step 3 Signature Validation
 const sigInput = document.getElementById('signature');
 const agreeChk = document.getElementById('agreeChk');
+// Dollar amounts: whole dollars as $160, cents only when there are some ($412.50).
+function usd(n) { const v = Number(n || 0); return '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
 const signBtn = document.getElementById('signBtn');
 
 function validateSign() {
@@ -1889,8 +1958,8 @@ signBtn.addEventListener('click', async () => {
 
     document.getElementById('sSlot').textContent = `${state.slotLabel}`;
     document.getElementById('sType').textContent = state.typeLabel;
-    document.getElementById('sTotal').textContent = `$${state.total}`;
-    document.getElementById('sDeposit').textContent = `$${state.deposit}`;
+    document.getElementById('sTotal').textContent = usd(state.total);
+    document.getElementById('sDeposit').textContent = usd(state.deposit);
     document.getElementById('sRef').textContent = state.commissionId || '—';
 
     const clientEmail = (document.getElementById('email') || {}).value || '';
@@ -1987,5 +2056,361 @@ document.getElementById('intendedUse').addEventListener('change', (ev) => {
 loadData();
 </script>
 
+<script>
+// ---------- Returning clients: quick booking form ----------
+// When a client is signed in to their account (see /site/account/), this page skips everything
+// already on file (name, email, author details), shows the brief as one screen with a single
+// description box, and books through the portal-book function so the commission is tied to
+// their account email. Start date, live price, formal quote and signed agreement are unchanged.
+// Add ?full=1 to the URL to use the full form instead.
+var RETURNING = null;
+(function () {
+  const SKEY = 'cq_client_session';
+  const session = localStorage.getItem(SKEY);
+  const full = new URLSearchParams(location.search).get('full') === '1';
+  const FN = window.SUPABASE_URL + '/functions/v1/';
+  const KEY = window.SUPABASE_ANON_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function call(fn, body) {
+    const r = await fetch(FN + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body) });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    return { status: r.status, data };
+  }
+  if (!session) { $('returningHint').style.display = 'block'; return; }
+  if (full) {
+    $('returningBanner').innerHTML = '<span>You\'re using the full booking form.</span><a href="/site/">Use my quick returning-client form</a>';
+    $('returningBanner').style.display = 'flex';
+    return;
+  }
+  call('portal-account', { session, action: 'profile' }).then(({ status, data }) => {
+    if (status === 401) { localStorage.removeItem(SKEY); $('returningHint').style.display = 'block'; return; }
+    if (status !== 200 || !data.profile) return; // fall back to the full form
+    enable(data.profile, data.books || []);
+  }).catch(() => {});
+
+  function hide(el) { if (el) el.style.display = 'none'; }
+  function enable(profile, books) {
+    RETURNING = {
+      profile,
+      async createQuote({ book, typeId, brief, slotId, extraIds }) {
+        const { status, data } = await call('portal-book', { session, book_title: book || null, commission_type_id: typeId, brief, slot_id: slotId, extra_ids: extraIds });
+        if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions, or use the full form (add ?full=1 to this page\'s address).') };
+        if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'An error occurred while calculating your quote. Please retry.') };
+        return { data: data.quote, error: null };
+      },
+    };
+
+    $('returningBanner').innerHTML = `<span>Booking as <strong>${esc(profile.name || profile.email)}</strong>${profile.clientRef ? ` <span class="rb-id">${esc(profile.clientRef)}</span>` : ''} &middot; quick form for returning clients</span>` +
+      `<span><a href="/site/account/">My commissions</a> &nbsp;&middot;&nbsp; <a href="/site/?full=1">Use the full form</a></span>`;
+    $('returningBanner').style.display = 'flex';
+
+    // Details on file: filled in from the account and hidden.
+    $('name').value = profile.name || profile.email;
+    $('email').value = profile.email;
+    hide($('name').closest('.field'));
+    hide($('email').parentElement);
+    ['authorBiz', 'series', 'published'].forEach((id) => hide($(id).closest('.row')));
+
+    // Book: pick one from previous commissions, or add a new one.
+    const bookInput = $('book');
+    $('book').previousElementSibling.textContent = 'Which book is this for?';
+    if (books.length) {
+      const sel = document.createElement('select');
+      sel.id = 'bookPick';
+      sel.innerHTML = books.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('') + '<option value="__new">A new book or series…</option>';
+      bookInput.parentElement.insertBefore(sel, bookInput);
+      bookInput.style.marginTop = '10px';
+      const sync = () => {
+        const isNew = sel.value === '__new';
+        bookInput.style.display = isNew ? '' : 'none';
+        bookInput.value = isNew ? '' : sel.value;
+        if (isNew) bookInput.focus();
+      };
+      sel.addEventListener('change', sync);
+      sync();
+    }
+
+    // Art brief: one description box instead of six.
+    ['charDetails', 'poseNotes', 'sceneNotes', 'moodNotes'].forEach((id) => hide($(id).closest('.field')));
+    hide($('mustInclude').closest('.row'));
+    const part2Label = document.querySelector('#step1Part2 .section-label');
+    if (part2Label) part2Label.textContent = 'Describe the piece';
+    $('brief').previousElementSibling.textContent = 'What would you like this time? *';
+    $('brief').placeholder = 'Characters (or "same as last time"), pose and expression, scene, mood and colours, plus anything it must or mustn\'t include. Link a moodboard if you have one.';
+    $('brief').style.minHeight = '170px';
+
+    // The rest of the flow comes back to the account.
+    const home = document.querySelector('#step4 a.btn-ghost[href="/"]');
+    if (home) { home.href = '/site/account/'; home.textContent = 'Back to My Commissions'; }
+    const navAcct = $('navAccountLink'); if (navAcct) navAcct.textContent = 'My Commissions';
+  }
+
+  // One screen instead of two parts.
+  const originalShowPart = showStep1Part;
+  showStep1Part = function (n) {
+    if (!RETURNING) return originalShowPart(n);
+    $('step1Part1').style.display = '';
+    $('step1Part2').style.display = '';
+    $('step1Row1').style.display = 'none';
+    $('step1Row2').style.display = '';
+    $('step1Title').textContent = 'Your new piece';
+    $('step1PartLabel').textContent = 'Quick form';
+    $('step1Error').style.display = 'none';
+    const t = $('step1Title'); if (t.scrollIntoView) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  // "Back" on the single screen returns to the start date, and a description is required
+  // because the detailed questions are gone. Document-level capture runs before the page's own handlers.
+  document.addEventListener('click', (e) => {
+    if (!RETURNING || !e.target.closest) return;
+    if (e.target.closest('#backToPart1')) {
+      e.stopPropagation();
+      showStep('step0');
+    } else if (e.target.closest('#toStep2') && !$('brief').value.trim()) {
+      e.stopPropagation();
+      const err = $('step1Error');
+      err.textContent = 'Please describe the piece you\'d like.';
+      err.style.display = 'block';
+      $('brief').focus();
+    }
+  }, true);
+  // In the studio's copy of the brief, the single box reads as the description.
+  const originalComposeBrief = composeBrief;
+  composeBrief = function () {
+    const b = originalComposeBrief();
+    return RETURNING && b ? b.replace('Other brief notes: ', 'Description: ') : b;
+  };
+})();
+</script>
+<script>
+// ---------- Returning clients: repeat orders ----------
+// /site/?repeat=<commission id> (from "Order this again" in My Commissions). Same quick form
+// and start-date calendar, but the commission and price are fixed to the previous piece:
+// the client writes the brief, picks a date, signs and pays the 50% deposit (plus any Rush fee
+// in full) on Stripe straight away.
+// No quote review; the booking is confirmed when Stripe reports the payment. Prices come from
+// the portal-repeat function, which works them out from the stored commission.
+var REPEAT = null;
+(function () {
+  const params = new URLSearchParams(location.search);
+  const fromId = params.get('repeat');
+  const session = localStorage.getItem('cq_client_session');
+  if (!fromId || !session || params.get('full') === '1') return;
+  const FN = window.SUPABASE_URL + '/functions/v1/';
+  const KEY = window.SUPABASE_ANON_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => { const v = Number(n || 0); return '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  async function call(body) {
+    const r = await fetch(FN + 'portal-repeat', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ session, ...body }) });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    return { status: r.status, data };
+  }
+  const hide = (el) => { if (el) el.style.display = 'none'; };
+  const rushOn = () => state.extraIds.includes('rush');
+  const totalNow = () => REPEAT.price + (rushOn() ? REPEAT.rushAmount : 0);
+  // Deposit due at booking: 50% of the agreed price, plus the full Rush fee when Rush applies.
+  const depNow = () => Math.round(REPEAT.price * 0.5) + (rushOn() ? REPEAT.rushAmount : 0);
+  const what = () => [REPEAT.typeLabel, ...REPEAT.extras].join(' + ');
+
+  const preview = call({ action: 'preview', from: fromId });
+  // The same card details My Commissions shows (thumbnail, characters, who it shows, date), display only.
+  const detail = fetch(FN + 'portal-account', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY }, body: JSON.stringify({ session, action: 'list' }) })
+    .then((r) => r.ok ? r.json() : {}).then(async (d) => {
+      // The reorder is priced from the newest commission of this type, which may not be the one in the link.
+      const src = (((await preview).data || {}).repeat || {}).sourceId || fromId;
+      return (d.commissions || []).find((c) => c.id === src) || null;
+    }).catch(() => null);
+  const ICON = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/><path d="M16 4.13a4 4 0 0 1 0 7.75"/><path d="M22 21v-1a7 7 0 0 0-4-6.3"/></svg>',
+    scene: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
+  };
+  const fmtDate = (d) => d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const SHORT_EXTRA = { 'Commercial merchandise licence': 'Merch licence' };
+  function whatCard(r, d) {
+    const label = r.typeLabel || '';
+    const framing = label.split(' — ')[0] || label;
+    const n = Number((label.match(/(\d+)\s+character/i) || [])[1] || 0);
+    const scene = /scene/i.test(label);
+    const imgs = (d && d.images) || [];
+    const media = imgs.length
+      ? `<button type="button" class="thumb" id="repeatThumb" aria-label="View images of commission ${esc(r.sourceRef)}"><img src="${esc(imgs[0].url)}" alt="" draggable="false">${imgs.length > 1 ? `<span class="thumb-count">${imgs.length}</span>` : ''}</button>`
+      : `<div class="thumb-ph" aria-hidden="true">${scene ? ICON.scene : (n > 1 ? ICON.users : ICON.user)}</div>`;
+    const chips = [n ? `<span class="chip key">${n > 1 ? ICON.users : ICON.user}${n} character${n === 1 ? '' : 's'}</span>` : '']
+      .concat((r.extras || []).filter((e) => !/^rush/i.test(e)).map((e) => `<span class="chip">+ ${esc(SHORT_EXTRA[e] || e)}</span>`)).filter(Boolean).join('');
+    const meta = [r.bookTitle ? esc(r.bookTitle) : '', d && d.createdAt ? 'Booked ' + fmtDate(d.createdAt) : '', `<span class="ref">Ref ${esc(r.sourceRef)}</span>`].filter(Boolean).join(' · ');
+    return `<div class="rp-media">${media}</div>
+      <div style="min-width:0;">
+        <div class="rp-title">${esc(framing)}</div>
+        ${chips ? `<div class="chips">${chips}</div>` : ''}
+        ${d && d.subject ? `<p class="rp-subject">${esc(d.subject)}</p>` : ''}
+        <div class="rp-meta">${meta}</div>
+      </div>
+      <div class="rp-alt">Same commission and extras as before. Want something different? <a href="/site/">Use the quick form instead</a>.</div>`;
+  }
+  function showWhat(r, d) {
+    const box = $('repeatWhat');
+    if (!box) return;
+    box.innerHTML = whatCard(r, d);
+    const t = $('repeatThumb');
+    if (t && d) t.addEventListener('click', () => {
+      if (typeof openLightbox === 'function') openLightbox(d.images.map((m) => ({ url: m.url, name: r.typeLabel, caption: `${r.typeLabel} · Ref ${r.sourceRef}${m.at ? ' · ' + fmtDate(m.at) : ''}` })), 0, t);
+    });
+  }
+  // Wait for the quick returning-client form to switch on, then turn it into a repeat order.
+  let tries = 0;
+  const wait = setInterval(async () => {
+    if (!RETURNING && ++tries < 100) return;
+    clearInterval(wait);
+    if (!RETURNING) return;
+    const { status, data } = await preview;
+    if (status !== 200 || !data.repeat) {
+      const b = $('returningBanner');
+      b.insertAdjacentHTML('beforeend', `<span style="flex-basis:100%;color:var(--err);">${esc(data.error || "That commission can't be re-ordered automatically.")} You can still book with the quick form below.</span>`);
+      return;
+    }
+    enable(data.repeat);
+  }, 100);
+
+  function enable(r) {
+    REPEAT = r;
+    $('returningBanner').insertAdjacentHTML('beforeend',
+      `<span style="flex-basis:100%;">Repeat order: <strong>${esc(what())}</strong> at <strong>${money(r.price)}</strong>, the price agreed last time (ref ${esc(r.sourceRef)}). Pick a start date, add the brief and pay your 50% deposit to confirm. No waiting for a quote.</span>`);
+
+    // The commission and add-ons are fixed: show them instead of the pickers.
+    const part1 = $('step1Part1');
+    const label = [...part1.querySelectorAll('.section-label')].find((el) => /commissioned/i.test(el.textContent));
+    if (label) {
+      label.textContent = 'Your repeat commission';
+      label.insertAdjacentHTML('afterend', '<div id="repeatWhat" class="rp-what"></div>');
+      showWhat(r, null);
+      detail.then((d) => { if (d) showWhat(r, d); });
+    }
+    hide($('framingOptions').closest('.field'));
+    hide($('charOptions').closest('.field'));
+    hide($('extrasLabel'));
+    hide($('extrasChecks'));
+    const pricingHint = $('extrasChecks').nextElementSibling; if (pricingHint && pricingHint.classList.contains('hint')) hide(pricingHint);
+    if (r.bookTitle) {
+      const pick = $('bookPick');
+      if (pick && [...pick.options].some((o) => o.value === r.bookTitle)) { pick.value = r.bookTitle; pick.dispatchEvent(new Event('change')); }
+    }
+
+    // Content level and intended use came with the previous commission.
+    const part2 = $('step1Part2');
+    [...part2.querySelectorAll('.section-label')].forEach((el) => { if (/content level/i.test(el.textContent)) hide(el); });
+    hide($('nsfwLevel').closest('.field')); hide($('nsfwHint'));
+    hide($('intendedUse').closest('.field')); hide($('useDetails').closest('.field'));
+    const useHint = $('useDetails').closest('.field').nextElementSibling; if (useHint && useHint.classList.contains('hint')) hide(useHint);
+    $('brief').previousElementSibling.textContent = 'Describe the new piece';
+    // Reference images for the new piece: add them here, or later from My Commissions.
+    const files = $('refFiles').closest('.field');
+    files.querySelector('label').textContent = 'Reference images for the new piece (optional)';
+    $('refFiles').setAttribute('accept', 'image/*,.pdf');
+    $('refFileList').textContent = 'You can also add or change these later from My Commissions.';
+    const go = $('toStep2').querySelector('span'); if (go) go.textContent = 'Review & Pay Deposit';
+    updateEstimate();
+  }
+
+  // Live price: the repeat price, plus Rush if the chosen date needs it.
+  const originalEstimate = updateEstimate;
+  updateEstimate = function () {
+    if (!REPEAT) return originalEstimate();
+    $('estimateLabel').textContent = 'Repeat order price';
+    $('estimateAmt').textContent = money(totalNow());
+    $('estimateSub').textContent = (rushOn() ? `Includes Rush (+${money(REPEAT.rushAmount)}). ` : '') + 'The price agreed last time. 50% deposit (' + money(depNow()) + ') due when you sign; the remaining 50% is due before final delivery.';
+  };
+
+  // Files wait until after payment; pasted reference text goes into the brief.
+  const originalUpload = uploadReferenceMaterial;
+  // Repeat orders: upload the chosen images to the new booking (once per booking). Reference notes are
+  // already part of the brief, so no separate note is added.
+  const uploadedFor = new Set();
+  uploadReferenceMaterial = async function (id) {
+    if (!REPEAT) return originalUpload(id);
+    if (!id || uploadedFor.has(id)) return;
+    uploadedFor.add(id);
+    const files = Array.from($('refFiles').files || []).slice(0, 10);
+    for (const file of files) {
+      if (file.size > 25 * 1024 * 1024) continue;
+      const path = `${id}/${Date.now()}-${file.name.replace(/[^A-Za-z0-9._-]+/g, '_')}`;
+      const { error: upErr } = await sb.storage.from('commission-files').upload(path, file);
+      if (upErr) { console.error('Reference upload failed:', upErr); continue; }
+      await sb.rpc('add_client_file', { p_commission_id: id, p_file_path: path, p_file_type: 'reference' });
+    }
+  };
+  const originalBrief = composeBrief;
+  composeBrief = function () {
+    const b = originalBrief();
+    if (!REPEAT) return b;
+    const refs = $('refText').value.trim();
+    return [b, refs ? 'Reference notes: ' + refs : ''].filter(Boolean).join('\n\n');
+  };
+
+  // Quote and agreement wording for a deposit repeat order (50% at booking, 50% before delivery).
+  const originalShowStep = showStep;
+  showStep = function (id) {
+    originalShowStep(id);
+    if (!REPEAT) return;
+    if (id === 'step2') {
+      $('step2Title').textContent = 'Review Your Repeat Order';
+      $('quoteTitle').textContent = 'Repeat Commission';
+      // Deposit label left as the page default: 50% Deposit to Lock Slot.
+      $('qNote').textContent = 'Same commission at the price agreed last time, so there is no quote to wait for. Sign the agreement and pay your 50% deposit to confirm your start date.';
+      $('acceptBtn').querySelector('span').textContent = 'Accept & Sign Agreement';
+      $('declineBtn').textContent = 'Cancel & Release Date';
+    }
+    if (id === 'step3') {
+      $('cType').textContent = what();
+      $('cPrice').textContent = `${money(state.total)} USD (repeat of a previous commission at the same price; deposit of ${money(state.deposit)} at booking)`;
+      const pay = [...document.querySelectorAll('#step3 h4')].find((h) => /payment/i.test(h.textContent));
+      if (pay && pay.nextElementSibling) {
+        pay.nextElementSibling.textContent = 'A deposit of ' + money(state.deposit) + ' is due at booking' + (rushOn() ? ' (including the Rush fee in full)' : '') + '. The remaining ' + money(state.total - state.deposit) + ' is due before the final high-resolution artwork is delivered. If the Client requests work outside the agreed brief, the Artist will confirm any additional cost before carrying out that work. The Client\u2019s usage licence begins once the commission has been paid for in full. You will go straight to secure card payment after you sign.';
+      }
+      $('signBtn').querySelector('span').textContent = `Sign & Pay ${money(state.deposit)}`;
+    }
+  };
+
+  document.addEventListener('click', async (e) => {
+    if (!REPEAT || !e.target.closest) return;
+    if (e.target.closest('#toStep2')) {
+      $('type').value = REPEAT.typeId; // labels on the quote; the price is set on the server
+    } else if (e.target.closest('#declineBtn')) {
+      e.stopPropagation();
+      if (state.commissionId) await call({ action: 'cancel', commission_id: state.commissionId });
+      showStep('stepDeclined');
+    } else if (e.target.closest('#signBtn')) {
+      e.stopPropagation();
+      const btn = $('signBtn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Opening secure payment…';
+      const { status, data } = await call({ action: 'checkout', quote_id: state.quoteId, signer: $('signature').value.trim() });
+      if (status === 200 && data.url) { location.href = data.url; return; }
+      alert((data.error || 'We could not open the payment page.') + (status === 401 ? ' Please sign in again at My Commissions.' : ''));
+      btn.disabled = false;
+      btn.querySelector('span').textContent = `Sign & Pay ${money(state.deposit)}`;
+    }
+  }, true);
+
+  // Repeat orders book through portal-repeat instead of portal-book.
+  const hook = setInterval(() => {
+    if (!RETURNING) return;
+    clearInterval(hook);
+    const originalCreate = RETURNING.createQuote;
+    RETURNING.createQuote = async function (args) {
+      if (!REPEAT) return originalCreate(args);
+      const { status, data } = await call({
+        action: 'quote', from: REPEAT.sourceId, slot_id: args.slotId, rush: (args.extraIds || []).includes('rush'),
+        book_title: args.book || null, brief: args.brief,
+      });
+      if (status === 401) return { data: null, error: new Error('Your sign-in has expired. Please sign in again at My Commissions.') };
+      if (status !== 200 || !data.quote) return { data: null, error: new Error(data.error || 'We could not set up your repeat order. Please retry.') };
+      return { data: data.quote, error: null };
+    };
+  }, 100);
+})();
+</script>
 </body>
 </html>

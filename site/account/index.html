@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Your client account at The Crow's Quill: every commission in one place, and quick booking for returning clients.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0c15">
+<meta name="robots" content="noindex">
+<title>My Commissions — The Crow's Quill</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<script src="/site/lightbox.js" defer></script>
+
+<style>
+  :root {
+    --ink: #0e0c15; --ink-subtle: #14111f; --ink-soft: #1a1628; --ink-raised: #221d33; --ink-surface: #2b2540;
+    --gold-dim: #8a6b3c; --gold: #b08a4e; --gold-bright: #c9a05f; --gold-luminous: #dfba77; --gold-soft: rgba(201,160,95,0.12);
+    --parchment: #f4efe6; --parchment-dim: #d5cbba; --parchment-muted: #8d859b; --text-body: #cdc4d9;
+    --line: rgba(205,196,217,0.12); --line-gold: rgba(201,160,95,0.22);
+    --ok: #6e8f6b; --ok-glow: rgba(110,143,107,0.2); --err: #d98fa0; --err-bg: rgba(217,143,160,0.08);
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 14px; --radius-full: 9999px;
+    --ease: cubic-bezier(0.4,0,0.2,1); --dur: 250ms;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1100px 600px at 50% -10%, var(--ink-soft) 0%, var(--ink) 65%) fixed;
+    color: var(--text-body); font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  h1, h2, h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; color: var(--parchment); line-height: 1.15; }
+  a { color: var(--gold-bright); text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+  .nav-header { background: rgba(14,12,21,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 50; }
+  .nav-wrap { max-width: 720px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .brand-logo { display: flex; align-items: center; }
+  .brand-logo img { height: 42px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(201, 160, 95, 0.18)); }
+  .back-home { font-size: 13.5px; color: var(--parchment-muted); }
+  .back-home:hover { color: var(--parchment); }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 48px 24px 120px; }
+  .kicker { font-family: 'Cinzel', serif; color: var(--gold-bright); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: clamp(28px, 4vw, 36px); margin-bottom: 10px; }
+  .lead { color: var(--parchment-muted); margin-bottom: 32px; }
+
+  label { font-size: 13px; font-weight: 600; color: var(--parchment-dim); margin-bottom: 8px; display: block; }
+  .field { margin-bottom: 20px; }
+  input, textarea, select {
+    width: 100%; background: var(--ink-raised); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 13px 16px; font-family: 'Inter', sans-serif; font-size: 15px; color: var(--parchment); min-height: 48px;
+    transition: all var(--dur) var(--ease);
+  }
+  textarea { min-height: 100px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold-bright); box-shadow: 0 0 0 1px var(--gold-bright); }
+
+  .btn {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%); color: var(--ink); font-weight: 600;
+    padding: 14px 28px; border-radius: var(--radius-sm); border: none; font-size: 15px; cursor: pointer;
+    min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(176,138,78,0.3); transition: all var(--dur) var(--ease);
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(201,160,95,0.45); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    background: transparent; color: var(--parchment); border: 1px solid var(--line-gold); padding: 12px 20px;
+    border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; min-height: 44px;
+  }
+
+  .error-msg { color: var(--err); font-size: 14px; margin-top: 12px; padding: 12px 16px; border: 1px solid rgba(217,143,160,0.4); border-radius: var(--radius-sm); background: var(--err-bg); display: none; }
+
+  .card { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 30px 28px; box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+  .badge { display: inline-block; padding: 5px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; text-transform: capitalize; background: var(--gold-soft); color: var(--gold-luminous); border: 1px solid var(--line-gold); margin-bottom: 18px; }
+  .kv { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .kv:last-child { border-bottom: none; }
+  .kv span:first-child { color: var(--parchment-muted); }
+  .paid-yes { color: var(--ok); font-weight: 600; }
+  .paid-no { color: var(--gold-bright); font-weight: 600; }
+
+  .note { background: var(--ink); padding: 12px 14px; border-radius: var(--radius-sm); margin-top: 10px; font-size: 13.5px; }
+  .note .meta { color: var(--parchment-muted); font-size: 11.5px; margin-top: 6px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.05em; margin: 28px 0 12px; }
+  .ok-msg { color: var(--ok); font-size: 13.5px; margin-top: 10px; display: none; }
+
+  /* iPhone: stop tap-to-zoom (fields under 16px) and date inputs widening the page */
+  html { overflow-x: hidden; max-width: 100%; }
+  body { max-width: 100%; overflow-x: hidden; }
+  input[type="date"], input[type="datetime-local"] {
+    -webkit-appearance: none; appearance: none;
+    min-width: 0; max-width: 100%; display: block; min-height: 46px;
+  }
+  @media (max-width: 768px) {
+    input, select, textarea, input.sign-field { font-size: 16px !important; }
+  }
+</style>
+<script src="/protect.js"></script>
+<style>
+  .wrap { max-width: 760px; }
+  .nav-wrap { max-width: 760px; }
+  .tabs-note { font-size: 13.5px; color: var(--parchment-muted); margin-top: 18px; }
+  .tabs-note a { text-decoration: underline; }
+  .linkish { background: none; border: 0; color: var(--gold-bright); font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; padding: 0; }
+  .ok-box { color: var(--parchment); font-size: 14.5px; padding: 14px 16px; border: 1px solid rgba(110,143,107,0.5); border-radius: var(--radius-sm); background: var(--ok-glow); display: none; margin-top: 14px; }
+  .acct-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .acct-meta { font-size: 13.5px; color: var(--parchment-muted); }
+  .acct-meta strong { color: var(--parchment); font-weight: 600; }
+  .client-id { display: inline-block; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em; color: var(--gold-luminous); background: var(--gold-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-full); padding: 3px 12px; margin-left: 6px; }
+  .book-cta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 30px; background: linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border: 1px solid var(--gold); }
+  .book-cta h3 { font-size: 24px; margin-bottom: 4px; }
+  .book-cta p { font-size: 14px; color: var(--parchment-muted); }
+  .comm { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 22px 24px; margin-bottom: 16px; }
+  .comm-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .comm-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; color: var(--parchment); line-height: 1.2; }
+  .comm-sub { font-size: 13px; color: var(--parchment-muted); }
+  .comm .badge { margin-bottom: 0; }
+  .badge.st-delivered { background: var(--ok-glow); color: #a9c6a5; border-color: rgba(110,143,107,0.5); }
+  .badge.st-declined, .badge.st-cancelled { background: var(--err-bg); color: var(--err); border-color: rgba(217,143,160,0.4); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 16px; }
+  .steps div { height: 4px; border-radius: 4px; background: var(--ink-surface); }
+  .steps div.on { background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
+  .steps-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 11px; color: var(--parchment-muted); margin-top: -10px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; font-size: 14px; margin-bottom: 14px; }
+  .comm-grid span { display: block; font-size: 11.5px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pay-note { font-size: 13.5px; color: var(--parchment-dim); background: var(--ink); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; }
+  .comm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .comm-actions a.btn-ghost { display: inline-flex; align-items: center; text-decoration: none; }
+  .empty { color: var(--parchment-muted); font-size: 14.5px; }
+  .btn-repeat { padding: 10px 18px; min-height: 44px; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .repeat-note { font-size: 13px; color: var(--parchment-muted); margin-top: 10px; }
+  #repeatMsg { margin: 0 0 22px; }
+
+  /* Order the same again: one card per piece, with what tells similar pieces apart */
+  .rp-sec { margin: -8px 0 34px; }
+  .rp-sec h3 { font-size: 24px; margin-bottom: 4px; }
+  .rp-intro { font-size: 14px; color: var(--parchment-muted); margin-bottom: 16px; }
+  .rp-list { display: flex; flex-direction: column; gap: 12px; }
+  .rp-card { display: grid; grid-template-columns: 96px 1fr auto; grid-template-areas: "media head foot" "media desc foot"; gap: 0 18px; align-items: center; background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 14px 18px 14px 14px; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .rp-card:hover { border-color: var(--gold); box-shadow: 0 10px 26px rgba(0,0,0,0.35); }
+  .rp-media { grid-area: media; width: 96px; height: 96px; align-self: start; }
+  .rp-head { grid-area: head; align-self: end; min-width: 0; }
+  .rp-desc { grid-area: desc; align-self: start; min-width: 0; }
+  .thumb { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--line-gold); border-radius: var(--radius-md); overflow: hidden; background: var(--ink-raised); cursor: pointer; transition: border-color var(--dur) var(--ease); }
+  .thumb:hover { border-color: var(--gold-bright); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .thumb-count { position: absolute; right: 5px; bottom: 5px; font-size: 11px; font-weight: 600; color: var(--parchment); background: rgba(14,12,21,0.82); border-radius: var(--radius-full); padding: 1px 7px; }
+  .thumb-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; border: 1px dashed var(--line-gold); border-radius: var(--radius-md); background: linear-gradient(160deg, var(--ink-raised), var(--ink-subtle)); color: var(--gold-bright); }
+  .thumb-ph svg { width: 34px; height: 34px; }
+  .thumb-ph span { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--parchment-muted); }
+  .rp-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 500; color: var(--parchment); line-height: 1.15; }
+  .rp-subject { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 16px; color: var(--parchment-dim); line-height: 1.35; margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .rp-meta { font-size: 12.5px; color: var(--parchment-muted); margin-top: 6px; }
+  .rp-meta .ref { font-family: 'Cinzel', serif; letter-spacing: 0.06em; color: var(--parchment-dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1.3; color: var(--parchment-dim); background: var(--ink-raised); border: 1px solid var(--line); border-radius: var(--radius-full); padding: 3px 10px; }
+  .chip svg { width: 13px; height: 13px; flex: none; }
+  .chip.key { color: var(--gold-luminous); background: var(--gold-soft); border-color: var(--line-gold); font-weight: 600; }
+  .rp-foot { grid-area: foot; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; text-align: right; }
+  .rp-price { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: var(--parchment); line-height: 1; }
+  .rp-price small { display: block; font-family: 'Inter', sans-serif; font-size: 11.5px; color: var(--parchment-muted); margin-top: 4px; }
+  .rp-more { margin-top: 12px; }
+  @media (max-width: 600px) {
+    .rp-card { grid-template-columns: 64px 1fr; grid-template-areas: "media head" "desc desc" "foot foot"; padding: 14px; gap: 0 14px; }
+    .rp-media { width: 64px; height: 64px; align-self: center; }
+    .rp-head { align-self: center; }
+    .rp-desc { margin-top: 4px; }
+    .thumb-ph svg { width: 26px; height: 26px; } .thumb-ph span { display: none; }
+    .rp-foot { margin-top: 12px; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+    .rp-price { font-size: 24px; }
+  }
+
+  /* The same details on each commission in the list */
+  .comm-what { display: flex; gap: 14px; align-items: flex-start; margin: -2px 0 14px; }
+  .comm-what .comm-thumb { width: 64px; height: 64px; flex: none; }
+  .comm-what .chips { margin-top: 0; }
+  .comm-what .rp-subject { font-size: 15px; margin-top: 6px; }
+  .comm-what .chips + .rp-subject { margin-top: 6px; }
+  .comm-what > div > .rp-subject:first-child { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .rp-card, .thumb { transition: none; } }
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filter button { background: transparent; border: 1px solid var(--line); color: var(--parchment-muted); border-radius: var(--radius-full); padding: 6px 14px; font-size: 13px; cursor: pointer; min-height: 34px; }
+  .filter button.on { border-color: var(--gold-bright); color: var(--parchment); background: var(--gold-soft); }
+  @media (max-width: 560px) { .comm { padding: 18px 16px; } .card { padding: 24px 18px; } }
+
+  /* Studio view (admin looking at the page as the client sees it) */
+  .studio-bar { display: none; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 22px; padding: 12px 16px; border: 1px dashed var(--gold); border-radius: var(--radius-md); background: var(--gold-soft); font-size: 13.5px; color: var(--parchment); }
+  body.studio .studio-bar { display: flex; }
+  body.studio .client-only { display: none !important; }
+
+  /* Your turn */
+  .turn { margin-bottom: 30px; border: 1px solid var(--gold); border-radius: var(--radius-lg); background: linear-gradient(180deg, rgba(34,26,44,0.95), rgba(20,16,28,0.95)); padding: 20px 22px; }
+  .turn h3 { font-size: 24px; margin-bottom: 2px; }
+  .turn .turn-intro { font-size: 13.5px; color: var(--parchment-muted); margin-bottom: 12px; }
+  .turn.clear { border-color: var(--line-gold); background: var(--ink-soft); }
+  .turn.clear h3 { font-size: 20px; }
+  .titem { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+  .titem:first-of-type { border-top: none; }
+  .titem-text { min-width: 0; flex: 1 1 260px; }
+  .titem-title { color: var(--parchment); font-weight: 600; font-size: 14.5px; }
+  .titem-sub { color: var(--parchment-muted); font-size: 13px; margin-top: 2px; }
+  .titem-note { color: var(--parchment-dim); font-size: 13.5px; margin-top: 6px; padding: 8px 12px; background: var(--ink); border-left: 2px solid var(--gold); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; white-space: pre-wrap; }
+  .titem-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sm { padding: 9px 16px; min-height: 40px; font-size: 13.5px; }
+  .btn-ghost.btn-sm { padding: 8px 14px; min-height: 40px; font-size: 13.5px; }
+  .tmsg { font-size: 13px; color: var(--parchment-dim); margin-top: 6px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--parchment-muted); font: 500 14px 'Inter', sans-serif; padding: 12px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--parchment); border-bottom-color: var(--gold-bright); }
+  .tabs .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: var(--radius-full); background: var(--ink-surface); font-size: 11.5px; color: var(--parchment-dim); text-align: center; }
+  .tabs .count.hot { background: var(--gold); color: var(--ink); font-weight: 700; }
+
+  /* Tracker: Booked -> Sketch -> Colour -> Final -> Delivered */
+  .track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 16px; }
+  .track div { font-size: 11px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .track div::before { content: ''; display: block; height: 4px; border-radius: 4px; background: var(--ink-surface); margin-bottom: 7px; }
+  .track div.on::before { background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
+  .track div.now { color: var(--gold-luminous); font-weight: 600; }
+  .track-note { font-size: 13.5px; color: var(--parchment-dim); margin: 0 0 14px; }
+  .unread { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--gold-bright); border-radius: var(--radius-full); padding: 2px 10px; }
+  .comm-actions .btn-ghost, .comm-actions .btn { text-decoration: none; }
+
+  /* Commission page */
+  .back { margin-bottom: 18px; }
+  .dsec { margin-top: 30px; }
+  .dsec > h3 { font-size: 22px; margin-bottom: 12px; }
+  .dhead { display: flex; gap: 10px 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
+  .dhead h2 { margin-bottom: 4px; }
+  /* Conversation: a compact box with the latest few messages, earlier ones on request, and the composer inside it */
+  .convo { border: 1px solid var(--line-gold); border-radius: var(--radius-lg); background: var(--ink-subtle); overflow: hidden; }
+  .convo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .convo-head h3 { margin: 0; }
+  .convo-head .muted { font-size: 12.5px; }
+  .thread { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding: 12px 12px 10px; overscroll-behavior: contain; }
+  .thread .earlier { align-self: center; background: none; border: 1px solid var(--line-gold); color: var(--gold-bright); border-radius: 999px; padding: 5px 14px; font-size: 12.5px; cursor: pointer; min-height: 0; }
+  .thread .empty { margin: 6px 2px; }
+  .bubble { max-width: 86%; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+  .bubble .more { background: none; border: 0; padding: 0; min-height: 0; color: var(--gold-bright); font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+  .composer { border-top: 1px solid var(--line-gold); padding: 10px 12px 12px; background: var(--ink-soft); }
+  .composer textarea { min-height: 44px; height: 44px; max-height: 160px; resize: none; padding: 10px 12px; font-size: 14.5px; line-height: 1.4; overflow-y: auto; }
+  .composer-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .composer .attach { display: inline-flex; align-items: center; gap: 6px; }
+  .composer .attach svg { width: 16px; height: 16px; flex: none; }
+  .composer .hint { font-size: 12px; color: var(--parchment-muted); margin-top: 6px; }
+  .pending { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pending:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 10px; border: 1px solid var(--line-gold); border-radius: 999px; font-size: 12.5px; color: var(--parchment); background: var(--ink-raised); }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+  .chip button { background: none; border: 0; color: var(--parchment-muted); font-size: 16px; line-height: 1; padding: 0 4px; min-height: 0; cursor: pointer; }
+  .composer.preview textarea, .composer.preview button, .composer.preview .attach { opacity: 0.6; cursor: not-allowed; }
+  .bubble.studio { align-self: flex-start; background: var(--ink-raised); border: 1px solid var(--line-gold); border-bottom-left-radius: 4px; }
+  .bubble.client { align-self: flex-end; background: rgba(176,138,78,0.16); border: 1px solid rgba(201,160,95,0.35); border-bottom-right-radius: 4px; }
+  .bubble .who { font-size: 11.5px; color: var(--parchment-muted); margin-bottom: 4px; white-space: normal; }
+  .bubble .who strong { color: var(--gold-luminous); font-weight: 600; }
+  .bubble.new { box-shadow: 0 0 0 1px var(--gold-bright); }
+  .bubble .imgs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .bubble .imgs button { width: 72px; height: 72px; padding: 0; border: 1px solid var(--line-gold); border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; background: var(--ink); }
+  .bubble .imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bubble a { text-decoration: underline; }
+  .tevent { align-self: center; font-size: 11px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .file-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
+  .muted { color: var(--parchment-muted); font-size: 13px; }
+  .respond { margin-top: 14px; padding: 16px; border: 1px solid var(--gold); border-radius: var(--radius-md); background: var(--ink-soft); }
+  .respond h4 { font-family: 'Inter', sans-serif; font-size: 14.5px; color: var(--parchment); margin-bottom: 4px; }
+  .respond textarea { margin-top: 10px; min-height: 70px; }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .gcard { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
+  .gcard .gimg { aspect-ratio: 1 / 1; padding: 0; border: 0; background: var(--ink-raised); cursor: pointer; display: block; width: 100%; }
+  .gcard .gimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gcard .gfile { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; color: var(--gold-bright); font-size: 13px; background: var(--ink-raised); padding: 12px; text-align: center; word-break: break-all; }
+  .gcard .gbody { padding: 12px 14px 14px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .gcard .gtitle { color: var(--parchment); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 18px; line-height: 1.2; }
+  .gcard .gacts { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; font-size: 13px; }
+  .gcard .gacts a { text-decoration: underline; }
+
+  /* Characters */
+  .chars { display: flex; flex-direction: column; gap: 14px; }
+  .ccard { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 18px 20px; }
+  .ccard-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .ccard h4 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; font-weight: 500; color: var(--parchment); }
+  .ccard .cdesc { font-size: 14px; color: var(--parchment-dim); margin-top: 6px; white-space: pre-wrap; }
+  .refs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .ref { position: relative; width: 84px; height: 84px; }
+  .ref > button.rimg { width: 100%; height: 100%; padding: 0; border: 1px solid var(--line-gold); border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; background: var(--ink); }
+  .ref img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ref .rdel { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-gold); background: var(--ink); color: var(--parchment); font-size: 14px; line-height: 1; cursor: pointer; }
+  .ref .rtag { position: absolute; left: 4px; bottom: 4px; font-size: 9.5px; background: rgba(14,12,21,0.85); color: var(--parchment-dim); border-radius: var(--radius-full); padding: 0 6px; }
+  .pieces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .piece { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--parchment-dim); background: var(--ink-raised); border: 1px solid var(--line); border-radius: var(--radius-full); padding: 3px 12px 3px 3px; cursor: pointer; }
+  .piece img, .piece .pdot { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--ink-surface); display: block; }
+  .cform { margin-top: 12px; }
+  .cform .field { margin-bottom: 12px; }
+  .crow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* Invoices */
+  .inv { background: var(--ink-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 14px; }
+  .inv-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px; }
+  .inv-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; color: var(--parchment); }
+  .inv .kv { font-size: 14px; padding: 7px 0; }
+  .inv .kv.total { font-weight: 600; color: var(--parchment); }
+  .lic { font-size: 13.5px; color: var(--parchment-dim); margin-top: 10px; padding: 10px 14px; background: var(--ink); border-radius: var(--radius-sm); }
+  .lic strong { color: var(--parchment); }
+  .receipts a { text-decoration: underline; }
+
+  /* Desktop: My Commissions uses the full width of the screen; text stays at a readable line length */
+  @media (min-width: 1100px) {
+    body.wide .wrap, body.wide .nav-wrap { max-width: 1440px; }
+    body.wide .wrap { padding-left: 48px; padding-right: 48px; }
+    body.wide .rp-intro, body.wide .turn-intro, body.wide .titem-note, body.wide .track-note,
+    body.wide .ccard .cdesc, body.wide .book-cta p, body.wide .studio-bar span, body.wide .respond p,
+    body.wide .comm-what .rp-subject, body.wide .ok-box, body.wide .dhead .comm-sub { max-width: 72ch; }
+    body.wide .titem-text { flex: 1 1 520px; }
+    body.wide .turn #turnList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+    body.wide .turn #turnList .titem:nth-child(2) { border-top: none; }
+    body.wide #commList, body.wide .rp-list, body.wide #charList, body.wide #invList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    body.wide #commList > :not(.comm), body.wide #charList > :not(.ccard), body.wide #invList > :not(.inv) { grid-column: 1 / -1; }
+    body.wide #commList .comm, body.wide #invList .inv { margin-bottom: 0; }
+    body.wide .gallery { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    body.wide .dcols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 48px; align-items: start; }
+    body.wide .dside > .dsec:first-child { margin-top: 30px; }
+    body.wide .dside .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.wide .bubble { max-width: min(80%, 68ch); }
+    body.wide .thread { max-height: 460px; }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) { body.wide .turn #turnList { grid-template-columns: 1fr; } body.wide .turn #turnList .titem:nth-child(2) { border-top: 1px solid var(--line); } }
+  /* One commission: the piece and its next step */
+  .btn-lg { padding: 15px 30px; min-height: 52px; font-size: 16px; text-decoration: none; }
+  a.btn, a.btn-ghost { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .comm.solo { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 20px; }
+  .comm.solo .solo-media { order: 2; }
+  .comm.solo .solo-body { order: 1; min-width: 0; }
+  .solo-img, .sketch-img { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line-gold); border-radius: var(--radius-md); overflow: hidden; background: var(--ink); cursor: zoom-in; }
+  .solo-img img, .sketch-img img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; margin: 0 auto; }
+  .solo-img .thumb-count { position: absolute; right: 8px; top: 8px; font-size: 12px; font-weight: 600; color: var(--parchment); background: rgba(14,12,21,0.82); border-radius: var(--radius-full); padding: 2px 9px; }
+  .solo-zoom { position: absolute; left: 8px; bottom: 8px; font-size: 11.5px; color: var(--parchment); background: rgba(14,12,21,0.78); border-radius: var(--radius-full); padding: 2px 10px; }
+  .solo-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 160px; border: 1px dashed var(--line-gold); border-radius: var(--radius-md); color: var(--gold-bright); text-align: center; padding: 16px; }
+  .solo-ph svg { width: 40px; height: 40px; opacity: 0.8; }
+  .solo-ph span { font-size: 12.5px; color: var(--parchment-muted); }
+  .solo-next { margin: 4px 0 14px; padding: 14px 16px; border: 1px solid var(--gold); border-radius: var(--radius-md); background: linear-gradient(180deg, rgba(34,26,44,0.95), rgba(20,16,28,0.95)); }
+  .solo-next.done { border-color: var(--ok); }
+  .solo-next .titem { padding: 8px 0; }
+  .solo-k { font-family: 'Cinzel', serif; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-luminous); margin-bottom: 2px; }
+  .solo-next.done .solo-k { margin-bottom: 10px; }
+  .solo-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .solo-quiet { font-size: 14px; color: var(--parchment-dim); margin: 2px 0 14px; padding-left: 12px; border-left: 2px solid var(--line-gold); }
+  .last-studio { font-size: 14px; margin: 0 0 14px; }
+  .last-studio .ls-k { display: block; font-size: 11.5px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .last-studio .ls-text { display: block; color: var(--parchment-dim); font-style: italic; }
+  .last-studio .ls-none { display: block; color: var(--parchment-muted); }
+  .more-links { margin: 18px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
+  .more-links .dot { color: var(--parchment-muted); margin: 0 6px; }
+  .more-links a { text-decoration: underline; font-size: 14px; }
+  .pane-back { margin-bottom: 14px; }
+  .pane-title { font-size: 24px; margin-bottom: 6px; }
+  .contact-line { max-width: 640px; margin: 56px auto 0; padding: 22px 24px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--parchment-muted); text-align: center; }
+  .contact-line a { text-decoration: underline; }
+  details.lic { padding: 0; }
+  details.lic > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: baseline; padding: 10px 14px; }
+  details.lic > summary::-webkit-details-marker { display: none; }
+  details.lic .lic-more { color: var(--gold-bright); text-decoration: underline; font-size: 13px; white-space: nowrap; }
+  details.lic[open] .lic-more { display: none; }
+  details.lic .lic-body { padding: 0 14px 12px; }
+  details.lic .lic-body p + p { margin-top: 6px; }
+  .respond .sketch-img { margin: 10px 0 8px; }
+  .respond .sketch-img img { max-height: 620px; }
+  /* Wide screens: sketch on the left, the note and Approve / Ask for changes beside it, so both are in view together */
+  @media (min-width: 900px) {
+    .respond.has-pic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 28px; padding: 20px; }
+    .respond.has-pic h4 { grid-column: 2; grid-row: 1; margin-top: 6px; }
+    .respond.has-pic .rs-media { grid-column: 1; grid-row: 1 / span 2; }
+    .respond.has-pic .rs-media .sketch-img { margin: 0; }
+    .respond.has-pic .sketch-img img { max-height: 560px; }
+    .respond.has-pic .rs-body { grid-column: 2; grid-row: 2; }
+  }
+  .sketch-more { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sketch-more .thumb { width: 72px; height: 72px; }
+  .sketch-note { font-size: 14px; color: var(--parchment-dim); font-style: italic; margin: 4px 0 6px; white-space: pre-wrap; }
+  .dsec-link { margin-top: 22px; }
+  @media (max-width: 600px) {
+    #dashView > .kicker { margin-bottom: 4px; }
+    .wrap { padding-top: 26px; }
+    #dashHello { font-size: 28px; margin-bottom: 6px; }
+    .comm.solo { padding: 16px; gap: 14px; }
+    .solo-img img { max-height: 380px; }
+    .solo-next .titem-actions .btn { width: 100%; }
+    .solo-acts .btn, .solo-acts .btn-ghost { width: 100%; }
+  }
+  @media (min-width: 900px) {
+    .comm.solo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; padding: 28px; align-items: start; }
+    .comm.solo .solo-media { order: 1; position: sticky; top: 96px; }
+    .comm.solo .solo-body { order: 2; }
+    .solo-img img { max-height: 620px; }
+    .solo-ph { min-height: 420px; }
+  }
+  @media (min-width: 1100px) {
+
+    body.wide .contact-line { max-width: 1440px; }
+  }
+
+  /* Account buttons: Finished pieces, Your characters, Payments and receipts, Book a new piece */
+  .acct-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+  .acct-actions:empty { display: none; }
+  .acct-actions .btn-ghost, .acct-actions .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 10px 18px; font-size: 14px; }
+  .acct-actions .btn-ghost:hover, .pair > .btn-ghost:hover, .book-new .btn-ghost:hover { border-color: var(--gold-bright); background: var(--gold-soft); }
+  @media (max-width: 600px) {
+    .acct-actions { display: grid; grid-template-columns: 1fr 1fr; }
+    .acct-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .acct-actions .btn-ghost, .acct-actions .btn { padding: 10px 8px; font-size: 13.5px; }
+  }
+
+  /* Open commission + Book the same again: a matching pair on every completed piece */
+  .pair { display: inline-flex; gap: 10px; align-items: stretch; }
+  .pair > .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0 6px; text-align: center; text-decoration: none; line-height: 1.25; }
+  .rp-again .pp::before { content: '\00b7'; margin-right: 6px; color: var(--parchment-muted); }
+  .rp-again .pp { white-space: nowrap; }
+  @media (max-width: 600px) {
+    .comm-actions .pair, .solo-acts .pair { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .pair > .btn-ghost { padding: 9px 8px; font-size: 13px; min-width: 0; }
+    .rp-again { flex-direction: column; }
+    .rp-again .pp::before { content: none; }
+    .rp-again .pp { font-size: 12.5px; color: var(--gold-luminous); }
+    .comm-actions > .btn { width: 100%; }
+  }
+
+  /* Book a new piece: the same again at the agreed price, or something new */
+  .book-sec { margin-top: 30px; background: linear-gradient(180deg, rgba(30,22,38,0.92) 0%, rgba(18,14,24,0.95) 100%); border: 1px solid var(--gold); }
+  .book-sec > h3 { font-size: 26px; margin-bottom: 14px; }
+  .book-k { font-family: 'Cinzel', serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-luminous); margin-bottom: 4px; }
+  .book-sec .rp-intro { margin-bottom: 14px; }
+  .book-sec .rp-card { background: var(--ink-raised); }
+  .book-new { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; justify-content: space-between; }
+  .book-new p { font-size: 14px; color: var(--parchment-muted); }
+  .book-new > div { flex: 1 1 320px; min-width: 0; }
+  .book-sec.has-repeat .book-new { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-gold); }
+  .book-new .btn, .book-new .btn-ghost { white-space: nowrap; }
+  @media (max-width: 600px) { .book-new .btn, .book-new .btn-ghost { width: 100%; } .book-sec > h3 { font-size: 23px; } }
+  @media (min-width: 1100px) { body.wide .book-new p { max-width: 72ch; } }
+</style>
+</head>
+<body>
+
+<header class="nav-header">
+  <div class="nav-wrap">
+    <a href="/" class="brand-logo" aria-label="The Crow's Quill — home">
+      <img src="/images/crows-quill-logo.png" alt="The Crow's Quill" width="391" height="300">
+    </a>
+    <a href="/" class="back-home" id="navRight">&larr; Home</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Sign in -->
+  <section id="signinView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Sign in to your account</h2>
+    <p class="lead">Sign in to see all your commissions in one place and book new pieces with a much shorter form.</p>
+    <form class="card" id="signinForm" novalidate>
+      <div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="siPassword">Password</label><input id="siPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit" id="siBtn" style="width:100%;">Sign in</button>
+      <div class="error-msg" id="siErr"></div>
+      <p class="tabs-note">First time here, or forgotten your password? <button type="button" class="linkish" data-go="request">Set or reset my password</button></p>
+    </form>
+    <p class="tabs-note">Just want to check one commission? <a href="/site/track.html">Track it with your commission reference</a>.</p>
+  </section>
+
+  <!-- Request a set / reset link -->
+  <section id="requestView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Set or reset your password</h2>
+    <p class="lead">Enter the email you booked with. We'll email you a secure link to choose a password. Your account already includes every commission booked under that email.</p>
+    <form class="card" id="requestForm" novalidate>
+      <div class="field"><label for="rqEmail">Email</label><input id="rqEmail" type="email" autocomplete="email" required></div>
+      <button class="btn" type="submit" id="rqBtn" style="width:100%;">Email me a link</button>
+      <div class="error-msg" id="rqErr"></div>
+      <div class="ok-box" id="rqOk">If that email has commissions with us, a link is on its way. It works once and expires in 60 minutes. Check your spam folder if it hasn't arrived in a few minutes.</div>
+      <p class="tabs-note"><button type="button" class="linkish" data-go="signin">&larr; Back to sign in</button></p>
+    </form>
+  </section>
+
+  <!-- Choose a password (from the emailed link) -->
+  <section id="setView" style="display:none;">
+    <div class="kicker">Client Account</div>
+    <h2>Choose your password</h2>
+    <p class="lead">At least 8 characters. You'll use it with your email to sign in from now on.</p>
+    <form class="card" id="setForm" novalidate>
+      <div class="field"><label for="spPass">New password</label><input id="spPass" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="spPass2">Confirm password</label><input id="spPass2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn" type="submit" id="spBtn" style="width:100%;">Save and sign in</button>
+      <div class="error-msg" id="spErr"></div>
+      <p class="tabs-note" id="spAgain" style="display:none;"><button type="button" class="linkish" data-go="request">Request a new link</button></p>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashView" style="display:none;">
+    <div class="studio-bar" id="studioBar" role="note">
+      <span id="studioText">Studio view: this is the client's My Commissions exactly as they see it. Nothing here can be changed.</span>
+      <a class="btn-ghost btn-sm" href="/admin/" id="studioBack">Back to the dashboard</a>
+    </div>
+    <div class="kicker">My Commissions</div>
+    <h2 id="dashHello">Welcome back</h2>
+    <div class="acct-bar">
+      <div class="acct-meta"><span id="dashEmail"></span><span id="dashRef"></span></div>
+      <button class="btn-ghost client-only" id="signoutBtn" type="button">Sign out</button>
+    </div>
+
+    <div class="ok-box" id="repeatMsg" role="status"></div>
+
+    <!-- List of everything -->
+    <div id="homeView">
+      <!-- One commission: the piece and its next step, nothing else competing -->
+      <div id="soloView" style="display:none;"></div>
+
+
+      <div class="tabs" role="tablist" aria-label="My Commissions">
+        <button type="button" role="tab" id="tab-comms" aria-controls="pane-comms" aria-selected="true" data-tab="comms">Commissions<span class="count" id="cnt-comms"></span></button>
+        <button type="button" role="tab" id="tab-gallery" aria-controls="pane-gallery" aria-selected="false" data-tab="gallery">Finished pieces<span class="count" id="cnt-gallery"></span></button>
+        <button type="button" role="tab" id="tab-chars" aria-controls="pane-chars" aria-selected="false" data-tab="chars">Characters<span class="count" id="cnt-chars"></span></button>
+        <button type="button" role="tab" id="tab-inv" aria-controls="pane-inv" aria-selected="false" data-tab="inv">Payments</button>
+      </div>
+
+      <div role="tabpanel" id="pane-comms" aria-labelledby="tab-comms">
+        <section class="turn" id="turnBox" aria-labelledby="turnHead" style="display:none;">
+        <h3 id="turnHead">Waiting on you</h3>
+        <p class="turn-intro" id="turnIntro"></p>
+        <div id="turnList"></div>
+      </section>
+        <div class="filter" id="filterBar" style="display:none;">
+          <button type="button" data-f="active" class="on">Current</button>
+          <button type="button" data-f="done">Completed</button>
+          <button type="button" data-f="all">All</button>
+        </div>
+        <div id="commList"><p class="empty">Loading your commissions…</p></div>
+        <div class="acct-actions" id="moreLinks" style="display:none;"></div>
+      </div>
+
+      <!-- Book a new piece: shown under the commissions (and under a single commission once it has a completed piece) -->
+      <section class="card book-sec" id="bookSec" aria-labelledby="bookHead" style="display:none;">
+        <h3 id="bookHead">Book a new piece</h3>
+        <div id="repeatCta" style="display:none;">
+          <div class="book-k" id="repeatHead">Book the same again</div>
+          <p class="rp-intro">The same type of piece as one you've had finished, at the price agreed last time, with no waiting for a quote. You only change the book, the details and your references, then pay to book your start date.</p>
+          <div class="rp-list" id="repeatList"></div>
+          <button type="button" class="linkish rp-more" id="repeatMore" style="display:none;"></button>
+        </div>
+        <div class="book-new">
+          <div>
+            <div class="book-k" id="bookNewK" style="display:none;">Something different</div>
+            <p>Your details are already on file, so the form is much shorter. You'll still see the full price before you commit.</p>
+          </div>
+          <a class="btn" id="bookNewBtn" href="/site/">Book a new piece</a>
+        </div>
+      </section>
+
+      <div role="tabpanel" id="pane-gallery" aria-labelledby="tab-gallery" hidden>
+        <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
+        <h3 class="pane-title">Finished pieces</h3>
+        <p class="rp-intro">Every finished file the studio has delivered to you, ready to download. Your licence for a piece starts once it is paid in full.</p>
+        <div class="gallery" id="galleryGrid"></div>
+      </div>
+
+      <div role="tabpanel" id="pane-chars" aria-labelledby="tab-chars" hidden>
+        <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
+        <h3 class="pane-title">Your characters</h3>
+        <p class="rp-intro">Your recurring characters, with their reference images and every piece they appear in. Keep them up to date and the studio has everything to hand for your next commission.</p>
+        <div class="chars" id="charList"><p class="empty">Loading your characters…</p></div>
+        <div class="ccard client-only" style="margin-top:14px;">
+          <div class="ccard-head"><h4>Add a character</h4></div>
+          <form class="cform" id="newCharForm" novalidate>
+            <div class="field"><label for="ncName">Name</label><input id="ncName" maxlength="80" autocomplete="off"></div>
+            <div class="field"><label for="ncDesc">What the studio should know <span class="muted">(optional)</span></label><textarea id="ncDesc" maxlength="2000" placeholder="e.g. Silver hair in a low braid, scar through the left eyebrow, always wears the green cloak."></textarea></div>
+            <button class="btn btn-sm" type="submit">Add character</button>
+            <div class="error-msg" id="ncErr"></div>
+          </form>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="pane-inv" aria-labelledby="tab-inv" hidden>
+        <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
+        <h3 class="pane-title">Payments</h3>
+        <p class="rp-intro">What each commission costs, what you've paid, your receipts, and what you may use the artwork for.</p>
+        <div id="invList"></div>
+      </div>
+    </div>
+
+    <!-- One commission -->
+    <div id="detailView" style="display:none;"></div>
+  </section>
+
+  <p class="contact-line">Questions about a commission? Email <a href="mailto:crowsquill@crowcore.uk">crowsquill@crowcore.uk</a></p>
+</main>
+
+<script>
+const FN = window.SUPABASE_URL + '/functions/v1/';
+const KEY = window.SUPABASE_ANON_KEY;
+const SKEY = 'cq_client_session';
+const $ = (id) => document.getElementById(id);
+const Q0 = new URLSearchParams(location.search);
+// Studio view: /site/account/?as=<client email>, opened from admin by a signed-in studio admin.
+// Every call then goes out with the studio's own sign-in and the client's email, read-only.
+const STUDIO_AS = (Q0.get('as') || '').trim().toLowerCase();
+const STUDIO = !!STUDIO_AS;
+const DIS = STUDIO ? ' disabled title="Read-only in the studio view"' : '';
+let commissions = [], filter = 'active', tab = 'comms', chars = null, receipts = null, profile = {};
+let sbStudio = null;
+
+async function studioToken() {
+  if (!sbStudio) {
+    if (!window.supabase) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+    }
+    sbStudio = window.supabase.createClient(window.SUPABASE_URL, KEY);
+  }
+  const { data } = await sbStudio.auth.getSession();
+  return data?.session?.access_token || null;
+}
+
+async function call(fn, body) {
+  body = { ...body };
+  let auth = KEY;
+  if (STUDIO && fn !== 'portal-auth') {
+    try { auth = await studioToken(); } catch (_) { auth = null; }
+    if (!auth) return { status: 403, data: { error: 'studio' } };
+    body.as_email = STUDIO_AS; delete body.session;
+  } else if (!('session' in body) && fn !== 'portal-auth') body.session = localStorage.getItem(SKEY);
+  try {
+    const r = await fetch(FN + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + auth }, body: JSON.stringify(body) });
+    let data = {}; try { data = await r.json(); } catch (_) {}
+    if (r.status === 401 && fn !== 'portal-auth' && !STUDIO) sessionEnded();
+    return { status: r.status, data };
+  } catch (_) {
+    return { status: 0, data: { error: 'Network problem. Please check your connection and try again.' } };
+  }
+}
+function sessionEnded() {
+  localStorage.removeItem(SKEY);
+  err('siErr', 'Your session has ended. Please sign in again.');
+  show('signinView');
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function money(n) { const v = Number(n || 0); return '$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+function fmtDate(d) { return d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; }
+function fmtWhen(d) { return d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; }
+const refOf = (c) => String(c.id).slice(0, 8).toUpperCase();
+const titleOf = (c) => c.framing || c.typeLabel || 'Commission';
+// What the piece is beyond its title: "1 character" for a "Half body — 1 character" commission.
+function detailOf(c) {
+  const t = String(c.typeLabel || ''), f = titleOf(c);
+  if (t === f) return '';
+  return t.startsWith(f) ? t.slice(f.length).replace(/^[\s,—–-]+/, '') : t;
+}
+// One commission on the account: show that piece and its next step, without tabs, filters or repeat offers.
+const SOLO = () => commissions.length === 1;
+// Book the same again: the server sets repeatPrice and repeatFrom only for the signed-in client's own pieces
+// with an agreed price (repeatFrom is the newest piece of the same type and options, which sets the price).
+// The page offers it on completed (delivered) pieces only. Never in the studio's read-only view: the booking
+// page would use whatever client is signed in on this browser, not the client being viewed (the server sends
+// none there either).
+const canRepeat = (c) => !STUDIO && !!c.repeatPrice && !!c.repeatFrom;
+const canBookAgain = (c) => canRepeat(c) && c.status === 'delivered';
+const repeatHref = (c) => `/site/?repeat=${encodeURIComponent(c.repeatFrom)}`;
+function show(view) {
+  ['signinView', 'requestView', 'setView', 'dashView'].forEach((v) => $(v).style.display = v === view ? 'block' : 'none');
+  document.body.classList.toggle('wide', view === 'dashView');
+  window.scrollTo(0, 0);
+}
+function err(id, msg) { const el = $(id); if (!el) return; el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+// Links inside the page keep the studio view's ?as= so the studio never drops out of it.
+function pageUrl(params) {
+  const q = new URLSearchParams();
+  if (STUDIO) q.set('as', STUDIO_AS);
+  Object.entries(params || {}).forEach(([k, v]) => v && q.set(k, v));
+  const s = q.toString();
+  return location.pathname + (s ? '?' + s : '');
+}
+
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.go === 'request') { $('rqEmail').value = $('siEmail').value; $('rqOk').style.display = 'none'; show('requestView'); }
+  else show('signinView');
+}));
+
+$('signinForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('siErr');
+  const email = $('siEmail').value.trim(), password = $('siPassword').value;
+  if (!email || !password) return err('siErr', 'Please enter your email and password.');
+  $('siBtn').disabled = true; $('siBtn').textContent = 'Signing in…';
+  const { status, data } = await call('portal-auth', { action: 'signin', email, password });
+  $('siBtn').disabled = false; $('siBtn').textContent = 'Sign in';
+  if (status === 200 && data.session) { localStorage.setItem(SKEY, data.session); $('siPassword').value = ''; loadDashboard().then(route); }
+  else err('siErr', data.error || 'Something went wrong. Please try again.');
+});
+
+$('requestForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('rqErr'); $('rqOk').style.display = 'none';
+  const email = $('rqEmail').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('rqErr', 'Please enter a valid email address.');
+  $('rqBtn').disabled = true; $('rqBtn').textContent = 'Sending…';
+  const { status, data } = await call('portal-auth', { action: 'request_link', email });
+  $('rqBtn').disabled = false; $('rqBtn').textContent = 'Email me a link';
+  if (status === 200) $('rqOk').style.display = 'block'; else err('rqErr', data.error || 'Something went wrong. Please try again.');
+});
+
+let setupToken = null;
+$('setForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('spErr'); $('spAgain').style.display = 'none';
+  const p1 = $('spPass').value, p2 = $('spPass2').value;
+  if (p1.length < 8) return err('spErr', 'Please choose a password of at least 8 characters.');
+  if (p1 !== p2) return err('spErr', "Those passwords don't match.");
+  $('spBtn').disabled = true; $('spBtn').textContent = 'Saving…';
+  const { status, data } = await call('portal-auth', { action: 'set_password', token: setupToken, password: p1 });
+  $('spBtn').disabled = false; $('spBtn').textContent = 'Save and sign in';
+  if (status === 200 && data.session) { localStorage.setItem(SKEY, data.session); setupToken = null; loadDashboard().then(route); }
+  else { err('spErr', data.error || 'Something went wrong. Please try again.'); $('spAgain').style.display = 'block'; }
+});
+
+$('signoutBtn').addEventListener('click', async () => {
+  const s = localStorage.getItem(SKEY); localStorage.removeItem(SKEY);
+  if (s) call('portal-auth', { action: 'signout', session: s });
+  chars = null; receipts = null;
+  show('signinView');
+});
+
+document.querySelectorAll('#filterBar button').forEach((b) => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x === b));
+  renderList();
+}));
+
+const STATUS = {
+  enquiry: 'Enquiry', quoted: 'Awaiting your agreement', accepted: 'Booked', in_progress: 'In progress',
+  delivered: 'Delivered', declined: 'Declined', cancelled: 'Cancelled',
+};
+const DONE = new Set(['delivered', 'declined', 'cancelled']);
+const STEPS = [['booked', 'Booked'], ['sketch', 'Sketch'], ['colour', 'Colour'], ['final', 'Final'], ['delivered', 'Delivered']];
+
+// ---------- What tells one piece from another ----------
+const ICON = {
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/><path d="M16 4.13a4 4 0 0 1 0 7.75"/><path d="M22 21v-1a7 7 0 0 0-4-6.3"/></svg>',
+  scene: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>',
+};
+const charsText = (n) => n ? `${n} character${n === 1 ? '' : 's'}` : '';
+const SHORT_EXTRA = { merch: 'Merch licence', rush: 'Rush' };
+function chipsFor(c, { dropRush = false, noChars = false } = {}) {
+  const out = [];
+  if (c.characters && !noChars) out.push(`<span class="chip key">${c.characters > 1 ? ICON.users : ICON.user}${charsText(c.characters)}</span>`);
+  (c.extras || []).forEach((e) => {
+    if (dropRush && e.id === 'rush') return;
+    out.push(`<span class="chip">+ ${esc(SHORT_EXTRA[e.id] || e.label)}</span>`);
+  });
+  return out.length ? `<div class="chips">${out.join('')}</div>` : '';
+}
+const LB = [];
+function lbIndex(items) { return LB.push(items) - 1; }
+function thumbFor(c, cls) {
+  const imgs = c.images || [];
+  if (imgs.length) {
+    const i = lbIndex(imgs.map((m) => ({ url: m.url, name: c.typeLabel, caption: `${c.typeLabel}${m.at ? ' · ' + fmtDate(m.at) : ''}` })));
+    return `<button type="button" class="thumb ${cls || ''}" data-lb="${i}" aria-label="View images of ${esc(c.typeLabel)}"><img src="${esc(imgs[0].url)}" alt="" loading="lazy" draggable="false">${imgs.length > 1 ? `<span class="thumb-count">${imgs.length}</span>` : ''}</button>`;
+  }
+  if (cls) return '';
+  const icon = c.category === 'illustrated_scene' ? ICON.scene : (c.characters > 1 ? ICON.users : ICON.user);
+  return `<div class="thumb-ph" aria-hidden="true">${icon}<span>${esc(c.framing ? c.framing.split(',')[0] : 'Commission')}</span></div>`;
+}
+function wire(root) {
+  root.querySelectorAll('[data-lb]').forEach((b) => b.addEventListener('click', () => {
+    if (typeof openLightbox === 'function') openLightbox(LB[Number(b.dataset.lb)], Number(b.dataset.lbi || 0), b);
+  }));
+  root.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault(); openDetail(b.dataset.open, b.dataset.at || '');
+  }));
+}
+function whatHtml(c) {
+  if (!((c.images && c.images.length) || c.subject || (c.extras && c.extras.length))) return '';
+  return `<div class="comm-what">${thumbFor(c, 'comm-thumb')}<div style="min-width:0;">${chipsFor(c, { noChars: true })}${c.subject ? `<p class="rp-subject">${esc(c.subject)}</p>` : ''}</div></div>`;
+}
+
+// ---------- Order again ----------
+const REPEAT_SHOWN = 4;
+let repeatAll = false;
+// One card per kind of completed piece: pieces of the same type and options share a repeatFrom (the newest of
+// them, which sets the price), so three delivered Half body pieces show as one card.
+function repeatGroups() {
+  const groups = new Map();
+  commissions.filter(canBookAgain).forEach((c) => {
+    const g = groups.get(c.repeatFrom) || { list: [] };
+    g.list.push(c);
+    groups.set(c.repeatFrom, g);
+  });
+  return [...groups.entries()].map(([from, g]) => {
+    const c = g.list.find((x) => x.id === from) || g.list[0];
+    return { ...c, _count: g.list.length, _books: [...new Set(g.list.map((x) => x.bookTitle).filter(Boolean))] };
+  });
+}
+// The Book a new piece box: always with several commissions; with one, only once it is a completed piece
+// that can be booked again (a first commission still under way keeps its page uncluttered).
+const bookShown = () => !SOLO() || repeatGroups().length > 0;
+function renderRepeat() {
+  const repeatable = repeatGroups();
+  $('repeatCta').style.display = repeatable.length ? 'block' : 'none';
+  $('bookSec').classList.toggle('has-repeat', repeatable.length > 0);
+  $('bookNewK').style.display = repeatable.length ? '' : 'none';
+  $('bookNewBtn').className = repeatable.length ? 'btn-ghost' : 'btn';
+  const shown = repeatAll ? repeatable : repeatable.slice(0, REPEAT_SHOWN);
+  $('repeatList').innerHTML = shown.map((c) => {
+    const books = c._books.length > 2 ? `${esc(c._books[0])} and ${c._books.length - 1} more books` : c._books.map(esc).join(', ');
+    const meta = [books, c._count > 1 ? `Ordered ${c._count} times, last delivered piece booked ${fmtDate(c.createdAt)}` : `Booked ${fmtDate(c.createdAt)}`].filter(Boolean).join(' · ');
+    return `<article class="rp-card">
+      <div class="rp-media">${thumbFor(c)}</div>
+      <div class="rp-head">
+        <div class="rp-title">${esc(titleOf(c))}</div>
+        ${chipsFor(c, { dropRush: true })}
+      </div>
+      <div class="rp-desc">
+        ${c.subject ? `<p class="rp-subject">${esc(c.subject)}</p>` : ''}
+        <div class="rp-meta">${meta}</div>
+      </div>
+      <div class="rp-foot">
+        <div class="rp-price">${money(c.repeatPrice)}<small>Price agreed last time</small><small>from ${money(Math.round(c.repeatPrice * 0.5))} deposit to book</small></div>
+        <a class="btn btn-repeat" href="${repeatHref(c)}" aria-label="Book the same again: ${esc(c.typeLabel)}${c.bookTitle ? ', ' + esc(c.bookTitle) : ''}, ${money(c.repeatPrice)}">Book this again &rarr;</a>
+      </div>
+    </article>`;
+  }).join('');
+  const more = $('repeatMore');
+  more.style.display = repeatable.length > REPEAT_SHOWN ? 'inline' : 'none';
+  more.textContent = repeatAll ? 'Show fewer' : `Show all ${repeatable.length}`;
+  wire($('repeatList'));
+}
+$('repeatMore').addEventListener('click', () => { repeatAll = !repeatAll; renderRepeat(); });
+
+// ---------- Stage tracker ----------
+function trackerHtml(c) {
+  if (c.status === 'declined' || c.status === 'cancelled') return '';
+  if (!c.stage) {
+    const t = c.status === 'quoted' ? 'Your quote is ready. Review and sign the agreement to book your start date.' : 'The studio is preparing your quote.';
+    return `<p class="track-note">${esc(t)}</p>`;
+  }
+  const at = STEPS.findIndex(([k]) => k === c.stage);
+  return `<div class="track" role="img" aria-label="Stage: ${esc(STEPS[at]?.[1] || c.stage)} (${at + 1} of ${STEPS.length})">${STEPS.map(([, label], i) =>
+    `<div class="${i <= at ? 'on' : ''}${i === at ? ' now' : ''}">${label}</div>`).join('')}</div>`;
+}
+function payState(c) {
+  if (c.status === 'declined' || c.status === 'cancelled') return '—';
+  if (c.balancePaid) return '<span class="paid-yes">Paid in full</span>';
+  if (c.depositPaid) return `Deposit paid · ${money(c.balance)} to go`;
+  if (c.priceUnconfirmed) return 'Estimate, not yet due';
+  return `${money(c.deposit)} deposit due`;
+}
+
+// ---------- Your turn ----------
+const TURN_ORDER = ['custom', 'sketch_review', 'deposit_due', 'balance_due', 'refs_needed', 'reply_needed'];
+function turnItems(list) {
+  const out = [];
+  list.forEach((c) => (c.turn || []).filter((t) => t.show).forEach((t) => out.push({ c, t })));
+  return out.sort((a, b) => TURN_ORDER.indexOf(a.t.kind) - TURN_ORDER.indexOf(b.t.kind));
+}
+function turnItemHtml({ c, t }, inDetail, solo) {
+  const piece = inDetail || solo ? '' : esc(titleOf(c)) + (c.bookTitle ? ' · ' + esc(c.bookTitle) : '');
+  const open = (at, label, ghost) => inDetail ? '' : `<button type="button" class="${ghost ? 'btn-ghost' : 'btn'} btn-sm" data-open="${esc(c.id)}" data-at="${at}">${label}</button>`;
+  let title = '', extra = '', acts = '';
+  if (t.kind === 'deposit_due' || t.kind === 'balance_due') {
+    const amt = t.kind === 'deposit_due' ? c.deposit : c.balance;
+    title = t.kind === 'deposit_due' ? `Pay your ${money(amt)} deposit` : `Pay the remaining ${money(amt)}`;
+    extra = t.kind === 'deposit_due' ? 'Your start date is held once it is paid.' : 'Due before the final files are released.';
+    acts = `<button type="button" class="btn btn-sm" data-pay="${esc(c.id)}"${DIS}>Pay ${money(amt)} securely</button>`;
+  } else if (t.kind === 'refs_needed') {
+    title = 'Add your reference images';
+    acts = inDetail ? `<button type="button" class="btn btn-sm" data-pick="${esc(c.id)}"${DIS}>Upload references</button>` : open('upload', 'Upload references');
+  } else if (t.kind === 'sketch_review') {
+    title = 'Your sketch is ready to review';
+    extra = 'Approve it, or tell the studio what to change.';
+    acts = inDetail ? '' : open('respond', 'Review the sketch');
+  } else if (t.kind === 'reply_needed') {
+    const n = c.unreadMessages;
+    title = n ? `The studio sent you ${n === 1 ? 'a message' : n + ' messages'}` : 'The studio is waiting for your reply';
+    acts = inDetail ? `<button type="button" class="btn-ghost btn-sm" data-scroll="messages">Go to messages</button>` : open('messages', n ? 'Read and reply' : 'Reply');
+  } else if (t.kind === 'custom') {
+    title = 'The studio needs something from you';
+    acts = `<button type="button" class="btn btn-sm" data-done="${esc(c.id)}"${DIS}>Mark as done</button>${open('messages', 'Reply', true)}`;
+  }
+  const sub = [piece, extra].filter(Boolean).join(' · ');
+  return `<div class="titem" data-turn="${esc(c.id)}" data-kind="${esc(t.kind)}"${t.override ? '' : ' data-auto'}>
+    <div class="titem-text"><div class="titem-title">${esc(title)}</div>${sub ? `<div class="titem-sub">${sub}</div>` : ''}
+      ${t.note ? `<div class="titem-note">${esc(t.note)}</div>` : ''}<div class="tmsg" role="status"></div></div>
+    <div class="titem-actions">${acts}</div>
+  </div>`;
+}
+function wireTurn(root) {
+  root.querySelectorAll('[data-pay]').forEach((b) => b.addEventListener('click', async () => {
+    const c = commissions.find((x) => x.id === b.dataset.pay); if (!c) return;
+    const msg = b.closest('.titem').querySelector('.tmsg');
+    const label = b.textContent; b.disabled = true; b.textContent = 'Opening…';
+    const { data } = await call('portal-account', { action: 'pay_link', commission_id: c.id });
+    if (data.url) { location.href = data.url; return; }
+    b.disabled = false; b.textContent = label;
+    msg.textContent = `Use the secure payment link the studio emailed you${c.paymentLinkSentAt ? ' on ' + fmtDate(c.paymentLinkSentAt) : ''}. If you can't find it, send the studio a message and they'll send a fresh one.`;
+  }));
+  root.querySelectorAll('[data-done]').forEach((b) => b.addEventListener('click', async () => {
+    const msg = b.closest('.titem').querySelector('.tmsg');
+    b.disabled = true; b.textContent = 'Saving…';
+    const { status, data } = await call('portal-messages', { action: 'respond', commission_id: b.dataset.done, kind: 'custom' });
+    if (status !== 200) { b.disabled = false; b.textContent = 'Mark as done'; msg.textContent = data.error || 'That didn\'t save. Please try again.'; return; }
+    await refresh();
+  }));
+  root.querySelectorAll('[data-scroll]').forEach((b) => b.addEventListener('click', () => { const t = $(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  root.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { const f = $('refInput'); if (f) f.click(); }));
+  wire(root);
+}
+function renderTurn() {
+  const items = turnItems(commissions);
+  const box = $('turnBox');
+  // Only when something is waiting, and not for one commission (its card carries the next step).
+  box.style.display = items.length && !SOLO() ? 'block' : 'none';
+  $('turnHead').textContent = 'Waiting on you';
+  $('turnIntro').textContent = items.length === 1 ? 'One thing is waiting for you.' : `${items.length} things are waiting for you.`;
+  $('turnList').innerHTML = items.map((x) => turnItemHtml(x, false)).join('');
+  wireTurn($('turnList'));
+}
+
+// What the studio last said, as words rather than just a date.
+function lastStudioHtml(c) {
+  const l = c.lastStudio;
+  if (!l) return `<div class="last-studio"><span class="ls-k">Latest from the studio</span><span class="ls-none">Nothing yet. Updates and messages will show here.</span></div>`;
+  const text = l.text && l.text.length > 120 ? l.text.slice(0, 118).trimEnd() + '…' : l.text;
+  return `<div class="last-studio"><span class="ls-k">Latest from the studio · ${l.kind === 'update' ? 'progress update' : 'message'}, ${fmtDate(l.at)}</span>${text ? `<span class="ls-text">“${esc(text)}”</span>` : ''}</div>`;
+}
+function downloadBtn(c, big) {
+  const f = c.finals || [];
+  if (c.status !== 'delivered' || !f.length) return '';
+  const cls = 'btn' + (big ? ' btn-lg' : '');
+  return f.length === 1
+    ? `<a class="${cls}" href="${esc(f[0].download)}" download>Download your artwork</a>`
+    : `<button type="button" class="${cls}" data-open="${esc(c.id)}" data-at="files">Download your artwork (${f.length} files)</button>`;
+}
+// Book the same again: completed pieces only, at the price agreed last time (quick form, 50% deposit to book).
+function repeatBtn(c) {
+  if (!canBookAgain(c)) return '';
+  return `<a class="btn-ghost rp-again" href="${repeatHref(c)}" aria-label="Book the same again at ${money(c.repeatPrice)}, the price agreed last time"><span class="pl">Book the same again</span><span class="pp">${money(c.repeatPrice)}</span></a>`;
+}
+function openBtn(c) { return `<button type="button" class="btn-ghost" data-open="${esc(c.id)}">Open commission &rarr;</button>`; }
+// Open commission, with Book the same again beside it as a matching pair on completed pieces.
+function pairHtml(c) {
+  const r = repeatBtn(c);
+  return r ? `<div class="pair">${openBtn(c)}${r}</div>` : openBtn(c);
+}
+function quietNext(c) {
+  if (c.status === 'enquiry') return 'The studio is preparing your quote and will email you when it is ready.';
+  if (c.status === 'accepted') return `The studio starts on ${fmtDate(c.startDate)}. You'll get an email when your sketch is ready to look at.`;
+  // The client has answered the latest sketch (approved or asked for changes): don't tell them it is still being drawn.
+  if (c.status === 'in_progress' && c.stage === 'sketch' && c.lastClientAt && (!c.lastStudio || c.lastClientAt > c.lastStudio.at)) return "Thanks, the studio has your reply on the sketch and will post the next update here.";
+  if (c.status === 'in_progress') return ({ sketch: "The studio is working on your sketch. You'll get an email when it's ready to look at.", colour: 'Colour is under way. The studio will post progress here.', final: 'Final touches are under way.' })[c.stage] || 'The studio is working on your piece.';
+  return '';
+}
+
+// ---------- One commission: the piece and its next step ----------
+function soloHtml(c) {
+  const delivered = c.status === 'delivered';
+  const fin = (c.finals || []).filter((f) => f.isImage && f.url);
+  const pics = delivered && fin.length
+    ? fin.map((f) => ({ url: f.url, name: f.name, caption: `${titleOf(c)} · ${fmtDate(f.at)}` }))
+    : (c.images || []).map((m) => ({ url: m.url, name: titleOf(c), caption: `${titleOf(c)}${m.at ? ' · ' + fmtDate(m.at) : ''}` }));
+  const icon = c.category === 'illustrated_scene' ? ICON.scene : (c.characters > 1 ? ICON.users : ICON.user);
+  const media = pics.length
+    ? `<button type="button" class="solo-img" data-lb="${lbIndex(pics)}" aria-label="View ${delivered && fin.length ? 'your finished artwork' : 'the latest image'} full size"><img src="${esc(pics[0].url)}" alt="" draggable="false">${pics.length > 1 ? `<span class="thumb-count">${pics.length}</span>` : ''}<span class="solo-zoom">Tap to enlarge</span></button>`
+    : `<div class="solo-ph" aria-hidden="true">${icon}<span>${['enquiry', 'quoted', 'accepted'].includes(c.status) || c.stage === 'sketch' ? 'Your sketch will appear here' : 'Images will appear here as the studio shares them'}</span></div>`;
+  const items = turnItems([c]);
+  let next = '';
+  if (c.status === 'quoted' && c.portalUrl) {
+    next = `<div class="solo-next"><div class="solo-k">Next step</div><div class="titem"><div class="titem-text"><div class="titem-title">Your quote is ready</div><div class="titem-sub">Review and sign the agreement to book your start date.</div></div><div class="titem-actions"><a class="btn btn-sm" href="${esc(c.portalUrl)}">Review and sign</a></div></div></div>`;
+  } else if (items.length) {
+    next = `<div class="solo-next"><div class="solo-k">Waiting on you</div>${items.map((x) => turnItemHtml(x, false, true)).join('')}</div>`;
+  } else if (delivered) {
+    next = (c.finals || []).length ? `<div class="solo-next done"><div class="solo-k">Your artwork is ready</div><div class="solo-acts">${downloadBtn(c, true)}</div></div>` : '';
+  } else {
+    const q = quietNext(c);
+    if (q) next = `<p class="solo-quiet">${esc(q)}</p>`;
+  }
+  const det = detailOf(c);
+  return `<article class="comm solo" data-solo="${esc(c.id)}">
+    <div class="solo-media">${media}</div>
+    <div class="solo-body">
+      <div class="comm-head">
+        <div><div class="comm-title">${esc(titleOf(c))}</div><div class="comm-sub">${[det ? esc(det) : '', c.bookTitle ? esc(c.bookTitle) : '', c.isRepeat ? 'Repeat order' : ''].filter(Boolean).join(' · ')}</div></div>
+        <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
+      </div>
+      ${trackerHtml(c)}
+      <div class="comm-grid">
+        <div><span>${c.dueIsDeadline ? 'Needed by' : 'Estimated delivery'}</span>${delivered ? 'Delivered' : fmtDate(c.dueDate)}</div>
+        <div><span>Payment</span>${payState(c)}</div>
+      </div>
+      ${next}
+      ${lastStudioHtml(c)}
+      <div class="comm-actions">${pairHtml(c)}</div>
+    </div>
+  </article>`;
+}
+function linksHtml(list) {
+  return list.filter(Boolean).join('<span class="dot" aria-hidden="true">·</span>');
+}
+function renderSolo() {
+  const solo = SOLO();
+  $('soloView').style.display = solo && tab === 'comms' ? 'block' : 'none';
+  if (!solo) { $('soloView').innerHTML = ''; return; }
+  const c = commissions[0];
+  const nChars = (chars || []).length;
+  // Account buttons under the piece. Book a new piece sits here unless the Book a new piece box is shown below.
+  $('soloView').innerHTML = soloHtml(c) + `<div class="acct-actions" id="soloActions">${[
+    (c.finals || []).length > 1 ? '<button type="button" class="btn-ghost" data-tab="gallery">Finished pieces</button>' : '',
+    `<button type="button" class="btn-ghost" data-tab="chars">${nChars ? `Your characters (${nChars})` : 'Your characters'}</button>`,
+    ['enquiry', 'declined', 'cancelled'].includes(c.status) ? '' : '<button type="button" class="btn-ghost" data-tab="inv">Payments and receipts</button>',
+    bookShown() ? '' : '<a class="btn-ghost" href="/site/">Book a new piece</a>',
+  ].filter(Boolean).join('')}</div>`;
+  wireTurn($('soloView'));
+  $('soloView').querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { setTab(b.dataset.tab); window.scrollTo(0, 0); }));
+}
+
+// ---------- Commissions list ----------
+function renderList() {
+  const list = commissions.filter((c) => filter === 'all' || (filter === 'done' ? DONE.has(c.status) : !DONE.has(c.status)));
+  if (!commissions.length) { $('commList').innerHTML = '<p class="empty">No commissions yet.</p>'; return; }
+  if (!list.length) { $('commList').innerHTML = `<p class="empty">${filter === 'active' ? 'Nothing in progress right now.' : 'Nothing here yet.'}</p>`; return; }
+  $('commList').innerHTML = list.map((c) => {
+    const flagged = (c.turn || []).some((t) => t.show && t.kind === 'reply_needed');
+    const dl = downloadBtn(c);
+    const det = detailOf(c);
+    return `<article class="comm">
+      <div class="comm-head">
+        <div><div class="comm-title">${esc(titleOf(c))}</div><div class="comm-sub">${[det ? esc(det) : '', c.bookTitle ? esc(c.bookTitle) : '', `Booked ${fmtDate(c.createdAt)}`, c.isRepeat ? 'Repeat order' : ''].filter(Boolean).join(' · ')}</div></div>
+        <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
+      </div>
+      ${whatHtml(c)}
+      ${trackerHtml(c)}
+      <div class="comm-grid">
+        <div><span>${c.dueIsDeadline ? 'Needed by' : 'Estimated delivery'}</span>${c.status === 'delivered' ? 'Delivered' : fmtDate(c.dueDate)}</div>
+        <div><span>Payment</span>${payState(c)}</div>
+      </div>
+      ${lastStudioHtml(c)}
+      <div class="comm-actions">
+        ${dl}
+        ${pairHtml(c)}
+        ${c.unreadMessages && !flagged ? `<button type="button" class="unread" data-open="${esc(c.id)}" data-at="messages" style="border:0;cursor:pointer;">${c.unreadMessages} new message${c.unreadMessages === 1 ? '' : 's'}</button>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+  wire($('commList'));
+}
+
+// ---------- Finished pieces ----------
+function allFinals() {
+  return commissions.flatMap((c) => (c.finals || []).map((f) => ({ ...f, c }))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+function galleryCard(f) {
+  const cap = `${titleOf(f.c)} · ${fmtDate(f.at)}`;
+  const media = f.isImage && f.url
+    ? `<button type="button" class="gimg" data-lb="${lbIndex([{ url: f.url, name: f.name, caption: cap }])}" aria-label="View ${esc(f.name)}"><img src="${esc(f.url)}" alt="" loading="lazy" draggable="false"></button>`
+    : `<div class="gfile">${esc(f.name)}</div>`;
+  return `<div class="gcard">${media}<div class="gbody">
+    <div class="gtitle">${esc(titleOf(f.c))}</div>
+    <div class="muted">${f.c.bookTitle ? esc(f.c.bookTitle) + ' · ' : ''}delivered ${fmtDate(f.at)}</div>
+    <div class="gacts"><a href="${esc(f.download)}" download>Download</a><a href="#" data-open="${esc(f.c.id)}">Commission</a></div>
+  </div></div>`;
+}
+function renderGallery() {
+  const all = allFinals();
+  $('galleryGrid').innerHTML = all.length ? all.map(galleryCard).join('') : '<p class="empty">Your finished pieces will appear here once the studio delivers them.</p>';
+  wire($('galleryGrid'));
+}
+
+// ---------- Characters ----------
+async function loadChars(force) {
+  if (chars && !force) return chars;
+  const { status, data } = await call('portal-characters', { action: 'list' });
+  chars = status === 200 ? (data.characters || []) : (chars || []);
+  return chars;
+}
+async function putFile(url, file) {
+  const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file });
+  if (!r.ok) throw new Error('upload ' + r.status);
+}
+function charCard(ch) {
+  const lb = lbIndex(ch.refs.map((r) => ({ url: r.url, name: r.name, caption: `${ch.name}${r.fromRef ? ' · from one of your briefs' : ''}` })));
+  return `<article class="ccard" data-char="${esc(ch.id)}">
+    <div class="ccard-head"><h4>${esc(ch.name)}</h4><span class="muted">${ch.pieces.length ? `In ${ch.pieces.length} piece${ch.pieces.length === 1 ? '' : 's'}` : 'Not in a piece yet'}</span></div>
+    ${ch.description ? `<p class="cdesc">${esc(ch.description)}</p>` : ''}
+    <div class="refs">${ch.refs.map((r, i) => `<div class="ref"><button type="button" class="rimg" data-lb="${lb}" data-lbi="${i}" aria-label="View reference ${esc(r.name)}"><img src="${esc(r.url)}" alt="" loading="lazy"></button>${r.fromRef ? '<span class="rtag">From a brief</span>' : ''}${r.canDelete && !STUDIO ? `<button type="button" class="rdel" data-delref="${esc(r.id)}" aria-label="Remove reference ${esc(r.name)}">×</button>` : ''}</div>`).join('')
+      || '<p class="muted">No reference images yet.</p>'}</div>
+    ${ch.pieces.length ? `<div class="pieces">${ch.pieces.map((p) => `<button type="button" class="piece" data-open="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : '<span class="pdot"></span>'}${esc(p.typeLabel.split(' — ')[0])} · ${fmtDate(p.createdAt)}</button>`).join('')}</div>` : ''}
+    <div class="crow client-only">
+      <label class="btn-ghost btn-sm file-btn">Add reference images<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-addref></label>
+      <button type="button" class="btn-ghost btn-sm" data-edit>Edit</button>
+      <button type="button" class="btn-ghost btn-sm" data-archive>Remove</button>
+    </div>
+    <form class="cform" data-form hidden novalidate>
+      <div class="field"><label>Name</label><input data-name maxlength="80" value="${esc(ch.name)}"></div>
+      <div class="field"><label>What the studio should know</label><textarea data-desc maxlength="2000">${esc(ch.description)}</textarea></div>
+      <button class="btn btn-sm" type="submit">Save</button> <button class="btn-ghost btn-sm" type="button" data-cancel>Cancel</button>
+    </form>
+    <div class="error-msg" data-err></div>
+  </article>`;
+}
+async function renderChars(force) {
+  const list = await loadChars(force);
+  $('cnt-chars').textContent = list.length || '';
+  $('charList').innerHTML = list.length ? list.map(charCard).join('') : '<p class="empty">No characters saved yet. Add your recurring characters below and their references stay on file for every piece.</p>';
+  wire($('charList'));
+  $('charList').querySelectorAll('[data-char]').forEach((card) => {
+    const id = card.dataset.char;
+    const fail = (m) => { const e = card.querySelector('[data-err]'); e.textContent = m; e.style.display = 'block'; };
+    const form = card.querySelector('[data-form]');
+    card.querySelector('[data-edit]').addEventListener('click', () => { form.hidden = !form.hidden; });
+    card.querySelector('[data-cancel]').addEventListener('click', () => { form.hidden = true; });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { status, data } = await call('portal-characters', { action: 'save', id, name: form.querySelector('[data-name]').value, description: form.querySelector('[data-desc]').value });
+      if (status !== 200) return fail(data.error || 'That didn\'t save. Please try again.');
+      await renderChars(true); refresh();
+    });
+    card.querySelector('[data-archive]').addEventListener('click', async () => {
+      if (!confirm('Remove this character from your list? The studio keeps a record of the pieces they appeared in.')) return;
+      const { status, data } = await call('portal-characters', { action: 'archive', id });
+      if (status !== 200) return fail(data.error || 'That didn\'t work. Please try again.');
+      await renderChars(true); refresh();
+    });
+    card.querySelectorAll('[data-delref]').forEach((b) => b.addEventListener('click', async () => {
+      if (!confirm('Remove this reference image?')) return;
+      const { status, data } = await call('portal-characters', { action: 'delete_ref', id, ref_id: b.dataset.delref });
+      if (status !== 200) return fail(data.error || 'That didn\'t work. Please try again.');
+      renderChars(true);
+    }));
+    card.querySelector('[data-addref]').addEventListener('change', async (e) => {
+      const files = [...e.target.files]; e.target.value = '';
+      const label = e.target.parentElement; const was = label.firstChild.textContent;
+      for (const [i, file] of files.entries()) {
+        label.firstChild.textContent = `Uploading ${i + 1} of ${files.length}…`;
+        const { status, data } = await call('portal-characters', { action: 'upload_url', id, content_type: file.type, size: file.size, file_name: file.name });
+        if (status !== 200) { label.firstChild.textContent = was; return fail(data.error || 'That image couldn\'t be uploaded.'); }
+        try { await putFile(data.url, file); } catch (_) { label.firstChild.textContent = was; return fail('The upload didn\'t finish. Please try again.'); }
+        const r = await call('portal-characters', { action: 'add_ref', id, path: data.path });
+        if (r.status !== 200) { label.firstChild.textContent = was; return fail(r.data.error || 'That image couldn\'t be added.'); }
+      }
+      label.firstChild.textContent = was;
+      renderChars(true);
+    });
+  });
+}
+$('newCharForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); err('ncErr');
+  const { status, data } = await call('portal-characters', { action: 'save', name: $('ncName').value, description: $('ncDesc').value });
+  if (status !== 200) return err('ncErr', data.error || 'That didn\'t save. Please try again.');
+  $('ncName').value = ''; $('ncDesc').value = '';
+  renderChars(true);
+});
+
+// ---------- Invoices & licences ----------
+function licenceHtml(c) {
+  const merch = !!(c.licence && c.licence.merch);
+  return `<details class="lic">
+    <summary><span><strong>${merch ? 'Author Promotional + Merchandise Licence' : 'Author Promotional Licence'}</strong> · ${c.balancePaid ? 'active, paid in full' : 'starts once paid in full'}</span><span class="lic-more">Read licence</span></summary>
+    <div class="lic-body">
+    <p><strong>Author Promotional Licence</strong> (included): use the finished artwork to promote your book, characters or series, including social media, websites, newsletters, paid advertising, retailer, launch and preorder graphics, events, and promotional items you give away free.</p>
+    ${merch ? '<p><strong>Commercial Merchandise Licence</strong>: you may also reproduce the finished artwork on products you sell.</p>' : ''}
+    <p>Copyright stays with the artist, and the artwork itself can't be sold, transferred or licensed to someone else.</p>
+    </div>
+  </details>`;
+}
+function invoiceHtml(c, withHead) {
+  const lines = (c.lineItems || []).length ? c.lineItems : [{ label: c.typeLabel, amount: c.total }];
+  const rc = (receipts || []).filter((r) => r.commissionId === c.id);
+  const ended = c.status === 'declined' || c.status === 'cancelled';
+  return `<div class="inv">
+    ${withHead ? `<div class="inv-head"><div class="inv-title">${esc(titleOf(c))}</div><span class="muted">${c.bookTitle ? esc(c.bookTitle) + ' · ' : ''}${esc(STATUS[c.status] || c.status)}</span></div>` : ''}
+    ${lines.length > 1 ? lines.map((l) => `<div class="kv"><span>${esc(l.label)}</span><span>${money(l.amount)}</span></div>`).join('') : ''}
+    <div class="kv total"><span>${lines.length > 1 ? 'Total' : esc(lines[0].label || 'Total')}${c.priceUnconfirmed ? ' (estimate)' : ''}</span><span>${money(c.total)}</span></div>
+    ${ended ? '' : false /* repeats use the standard Deposit/Balance rows below (50/50) */ ? `<div class="kv"><span>Paid in full at booking</span><span class="${c.depositPaid ? 'paid-yes' : 'paid-no'}">${c.depositPaid ? 'Paid' : 'Due'}</span></div>` : `
+    <div class="kv"><span>Deposit ${money(c.deposit)}</span><span class="${c.depositPaid ? 'paid-yes' : 'paid-no'}">${c.depositPaid ? 'Paid' : 'Due'}</span></div>
+    <div class="kv"><span>Balance ${money(c.balance)}</span><span class="${c.balancePaid ? 'paid-yes' : 'paid-no'}">${c.balancePaid ? 'Paid' : c.depositPaid ? 'Due before final delivery' : 'Later'}</span></div>`}
+    ${c.signedAt ? `<div class="kv"><span>Agreement signed</span><span>${fmtDate(c.signedAt)}</span></div>` : ''}
+    ${rc.length ? `<div class="receipts">${rc.map((r) => `<div class="kv"><span>${esc(r.kind === 'balance' ? 'Balance' : r.kind === 'deposit' ? 'Deposit' : 'Payment')} ${money(r.amount)} · ${fmtDate(r.paidAt)}${r.card ? ' · ' + esc(r.card) : ''}</span><span>${r.receiptUrl ? `<a href="${esc(r.receiptUrl)}" target="_blank" rel="noopener">Receipt</a>` : ''}</span></div>`).join('')}</div>` : ''}
+    ${ended ? '' : licenceHtml(c)}
+  </div>`;
+}
+async function loadReceipts() {
+  if (receipts) return receipts;
+  const { data } = await call('portal-account', { action: 'receipts' });
+  receipts = data.receipts || [];
+  return receipts;
+}
+async function renderInvoices() {
+  const list = commissions.filter((c) => !['enquiry', 'declined', 'cancelled'].includes(c.status));
+  $('invList').innerHTML = list.length ? list.map((c) => invoiceHtml(c, true)).join('') : '<p class="empty">Nothing to show yet.</p>';
+  if (!receipts) { await loadReceipts(); if (tab === 'inv') $('invList').innerHTML = list.map((c) => invoiceHtml(c, true)).join(''); }
+}
+
+// ---------- Tabs ----------
+// One commission: no tabs at all. Several: Finished pieces once something is delivered, Characters once
+// there are some (otherwise a link under the list), Payments always.
+function tabShown(k) {
+  if (SOLO()) return false;
+  if (k === 'gallery') return allFinals().length > 0;
+  if (k === 'chars') return (chars || []).length > 0;
+  return true;
+}
+function layoutTabs() {
+  const solo = SOLO();
+  document.querySelector('.tabs').style.display = solo || !commissions.length ? 'none' : 'flex';
+  ['gallery', 'chars'].forEach((k) => { $('tab-' + k).style.display = tabShown(k) ? '' : 'none'; });
+  document.querySelectorAll('.pane-back').forEach((b) => {
+    const k = b.closest('[role="tabpanel"]').id.replace('pane-', '');
+    b.style.display = tabShown(k) ? 'none' : '';
+    b.innerHTML = solo ? '&larr; Back to my commission' : '&larr; Back to my commissions';
+  });
+  $('filterBar').style.display = commissions.length >= 3 ? 'flex' : 'none';
+  const ml = $('moreLinks');
+  const links = solo ? [] : [tabShown('chars') ? '' : '<button type="button" class="btn-ghost" data-tab="chars">Your characters</button>'];
+  ml.innerHTML = links.filter(Boolean).join('');
+  ml.style.display = links.filter(Boolean).length ? '' : 'none';
+  ml.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { setTab(b.dataset.tab); window.scrollTo(0, 0); }));
+}
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  const solo = SOLO();
+  ['comms', 'gallery', 'chars', 'inv'].forEach((k) => { $('pane-' + k).hidden = k !== t || (solo && k === 'comms'); });
+  $('soloView').style.display = solo && t === 'comms' ? 'block' : 'none';
+  $('bookSec').style.display = t === 'comms' && bookShown() ? '' : 'none';
+  if (t === 'gallery') renderGallery();
+  if (t === 'chars') renderChars();
+  if (t === 'inv') renderInvoices();
+}
+document.querySelectorAll('.tabs [data-tab], .pane-back').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+// ---------- One commission ----------
+let current = null;
+function openDetail(id, at) {
+  history.pushState({ c: id }, '', pageUrl({ c: id }) + (at ? '#' + at : ''));
+  route();
+}
+function route() {
+  if ($('dashView').style.display === 'none') return;
+  const id = new URLSearchParams(location.search).get('c');
+  const c = id && commissions.find((x) => x.id === id);
+  if (!c) { current = null; $('detailView').style.display = 'none'; $('homeView').style.display = 'block'; return; }
+  current = c;
+  $('homeView').style.display = 'none';
+  $('detailView').style.display = 'block';
+  renderDetail(c);
+}
+window.addEventListener('popstate', route);
+
+async function renderDetail(c) {
+  const turn = turnItems([c]);
+  const sketch = (c.turn || []).find((t) => t.kind === 'sketch_review' && t.show);
+  const canLink = ['accepted', 'in_progress', 'delivered'].includes(c.status);
+  // The sketch to review: the images posted with the newest progress update.
+  const sketchPics = sketch && c.latestUpdate ? (c.images || []).filter((m) => m.at === c.latestUpdate.at) : [];
+  const sketchLb = sketchPics.length ? lbIndex(sketchPics.map((m, i) => ({ url: m.url, name: 'Sketch', caption: `Sketch · ${fmtDate(m.at)}${sketchPics.length > 1 ? ` · ${i + 1} of ${sketchPics.length}` : ''}` }))) : -1;
+  const sketchNote = sketch && c.latestUpdate ? String(c.latestUpdate.message || '').replace(/^\[[^\]]*\]\s*/, '').trim().slice(0, 300) : '';
+  const linked = c.characterLinks || [];
+  $('detailView').innerHTML = `
+    <button type="button" class="linkish back" id="backBtn">&larr; ${SOLO() ? 'Back to my commission' : 'All commissions'}</button>
+    <div class="dhead">
+      <div><div class="kicker">Commission</div><h2>${esc(titleOf(c))}</h2>
+      <div class="comm-sub">${[detailOf(c) ? esc(detailOf(c)) : '', c.bookTitle ? esc(c.bookTitle) : '', `Booked ${fmtDate(c.createdAt)}`, c.isRepeat ? 'Repeat order' : ''].filter(Boolean).join(' · ')}</div></div>
+      <span class="badge st-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>
+    </div>
+    <div class="dcols"><div class="dmain">
+    ${whatHtml(c)}
+    ${trackerHtml(c)}
+    <div class="comm-grid">
+      <div><span>Start date</span>${fmtDate(c.startDate)}</div>
+      <div><span>${c.dueIsDeadline ? 'Needed by' : 'Estimated delivery'}</span>${c.status === 'delivered' ? 'Delivered' : fmtDate(c.dueDate)}</div>
+      <div><span>Payment</span>${payState(c)}</div>
+    </div>
+    ${c.status === 'delivered' && (c.finals || []).length ? `<div class="solo-acts" style="margin:4px 0 8px;">${downloadBtn(c, true)}${repeatBtn(c)}</div>` : ''}
+    ${c.status === 'delivered' && !(c.finals || []).length && canBookAgain(c) ? `<div class="solo-acts" style="margin:4px 0 8px;">${repeatBtn(c)}</div>` : ''}
+    ${c.status === 'quoted' ? `<p><a class="btn" href="${esc(c.portalUrl)}">Review and sign the agreement &rarr;</a></p>` : ''}
+    ${turn.length ? `<section class="turn" style="margin:22px 0 0;"><h3 style="font-size:20px;">Waiting on you</h3>
+      ${turn.filter((x) => !(sketch && x.t.kind === 'sketch_review')).length ? `<div>${turn.filter((x) => !(sketch && x.t.kind === 'sketch_review')).map((x) => turnItemHtml(x, true)).join('')}</div>` : ''}
+      ${sketch ? `<div class="respond${sketchPics.length ? ' has-pic' : ''}" id="respond">
+        <h4>Your sketch is ready to review</h4>
+        ${sketchPics.length ? `<div class="rs-media"><button type="button" class="sketch-img" data-lb="${sketchLb}" aria-label="View the sketch full size"><img src="${esc(sketchPics[0].url)}" alt="The sketch" draggable="false"><span class="solo-zoom">Tap to enlarge</span></button>
+        ${sketchPics.length > 1 ? `<div class="sketch-more">${sketchPics.slice(1).map((m, i) => `<button type="button" class="thumb" data-lb="${sketchLb}" data-lbi="${i + 1}" aria-label="View sketch image ${i + 2}"><img src="${esc(m.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>` : ''}
+        <div class="rs-body">
+        ${sketchNote ? `<p class="sketch-note">“${esc(sketchNote)}”</p>` : ''}
+        <p class="muted">${sketchPics.length ? '' : 'See the latest update in the conversation below. '}Approve it and the studio moves on to colour, or say what you'd like changed.</p>
+        <textarea id="rsText" maxlength="4000" placeholder="Anything to add? Required if you'd like changes."${DIS}></textarea>
+        <div class="crow"><button type="button" class="btn btn-sm" id="rsApprove"${DIS}>Approve the sketch</button><button type="button" class="btn-ghost btn-sm" id="rsChanges"${DIS}>Ask for changes</button></div>
+        <div class="error-msg" id="rsErr"></div>
+        </div>
+      </div>` : ''}</section>` : ''}
+
+    <section class="dsec" id="messages" aria-labelledby="msgHead">
+      <div class="convo-head"><h3 id="msgHead">Conversation with the studio</h3><span class="muted" id="convoCount"></span></div>
+      <div class="convo">
+      <div class="thread" id="thread" aria-live="polite"><p class="muted empty">Loading…</p></div>
+      <div class="composer${STUDIO ? ' preview' : ''}" id="composer" hidden>
+        <label for="msgText" style="position:absolute;left:-9999px;">Message to the studio</label>
+        <textarea id="msgText" maxlength="5000" rows="1" placeholder="${STUDIO ? 'The client writes to you here. Reply from this commission in admin.' : 'Write a message to the studio…'}"${STUDIO ? ' disabled' : ''}></textarea>
+        <div class="pending" id="pending"></div>
+        <div class="composer-row">
+          <label class="btn-ghost btn-sm file-btn attach" id="refLabel" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span>Attach</span><input type="file" id="refInput" multiple accept="image/*,.pdf,application/pdf"${STUDIO ? ' disabled' : ''}></label>
+          <button type="button" class="btn btn-sm" id="msgSend"${STUDIO ? ' disabled' : ''}>Send</button>
+        </div>
+        <div class="error-msg" id="msgErr"></div>
+      </div>
+      </div>
+    </section>
+    </div><aside class="dside">
+
+    ${(c.finals || []).length ? `<section class="dsec" id="files"><h3>Finished files</h3><div class="gallery">${c.finals.map((f) => galleryCard({ ...f, c })).join('')}</div></section>` : ''}
+
+    <section class="dsec" aria-labelledby="chHead" id="chSec"${linked.length ? '' : ' hidden'}>
+      <h3 id="chHead">Characters in this piece</h3>
+      <div class="pieces" id="pieceChars">${linked.map((ch) => `<span class="piece" style="cursor:default;padding-left:12px;">${esc(ch.name)}${canLink && !STUDIO ? ` <button type="button" class="linkish" data-unlink="${esc(ch.id)}" aria-label="Take ${esc(ch.name)} off this piece" style="text-decoration:none;font-size:16px;">×</button>` : ''}</span>`).join('')}</div>
+      ${canLink && !STUDIO ? `<div class="crow" id="linkRow" hidden><select id="linkSel" style="max-width:280px;min-height:40px;padding:8px 12px;"></select><button type="button" class="btn-ghost btn-sm" id="linkBtn">Add to this piece</button></div>` : ''}
+      <p class="muted" style="margin-top:8px;"><a href="#" id="toChars">Manage your characters</a></p>
+    </section>
+
+    ${linked.length ? '' : '<p class="muted dsec-link" id="chAdd" hidden><button type="button" class="linkish" id="chAddBtn">Add one of your characters to this piece</button></p>'}
+    <section class="dsec"><h3>Payment</h3><div id="dInv">${invoiceHtml(c, false)}</div></section>
+    <p class="muted" style="margin-top:22px;"><a href="${esc(c.portalUrl)}">Your brief and agreement</a></p>
+    </aside></div>`;
+
+  $('backBtn').addEventListener('click', () => { history.pushState({}, '', pageUrl()); route(); });
+  $('toChars').addEventListener('click', (e) => { e.preventDefault(); history.pushState({}, '', pageUrl()); route(); setTab('chars'); window.scrollTo(0, 0); });
+  wireTurn($('detailView'));
+  if (sketch && !STUDIO) {
+    const send = async (answer) => {
+      err('rsErr');
+      const { status, data } = await call('portal-messages', { action: 'respond', commission_id: c.id, kind: 'sketch_review', answer, body: $('rsText').value });
+      if (status !== 200) return err('rsErr', data.error || 'That didn\'t send. Please try again.');
+      await refresh();
+    };
+    $('rsApprove').addEventListener('click', () => send('approve'));
+    $('rsChanges').addEventListener('click', () => send('changes'));
+  }
+  $('detailView').querySelectorAll('[data-unlink]').forEach((b) => b.addEventListener('click', async () => {
+    await call('portal-characters', { action: 'link', id: b.dataset.unlink, commission_id: c.id, on: false });
+    chars = null; await refresh();
+  }));
+  if (canLink && !STUDIO) {
+    loadChars().then((list) => {
+      const linked = new Set((c.characterLinks || []).map((x) => x.id));
+      const free = list.filter((x) => !linked.has(x.id));
+      if (!free.length || current !== c) return;
+      $('linkSel').innerHTML = free.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+      $('linkRow').hidden = false;
+      if (!linked.length && $('chAdd')) {
+        $('chAdd').hidden = false;
+        $('chAddBtn').addEventListener('click', () => { $('chSec').hidden = false; $('chAdd').hidden = true; });
+      }
+      $('linkBtn').addEventListener('click', async () => {
+        await call('portal-characters', { action: 'link', id: $('linkSel').value, commission_id: c.id, on: true });
+        chars = null; await refresh();
+      });
+    });
+  }
+  loadReceipts().then(() => { if (current === c && $('dInv')) $('dInv').innerHTML = invoiceHtml(c, false); });
+  loadThread(c);
+}
+
+// Long messages show their first few lines with "Read more", so one long update doesn't fill the box.
+const CLIP = 320;
+function textHtml(t) {
+  const s = String(t || '');
+  if (s.length <= CLIP + 60) return esc(s);
+  const cut = s.lastIndexOf(' ', CLIP) > CLIP - 60 ? s.lastIndexOf(' ', CLIP) : CLIP;
+  return `<span class="clip">${esc(s.slice(0, cut))}… <button type="button" class="more" data-more>Read more</button></span><span class="full" hidden>${esc(s)}</span>`;
+}
+function threadItemHtml(it) {
+  if (it.kind === 'event') return `<div class="tevent">${esc(it.text)} · ${fmtDate(it.at)}</div>`;
+  const from = it.from === 'client' ? 'client' : 'studio';
+  const who = from === 'client' ? (STUDIO ? esc(profile.firstName || 'Client') : 'You') : '<strong>The Crow\'s Quill</strong>';
+  let body = '';
+  if (it.kind === 'update') {
+    const imgs = it.images || [];
+    const lb = imgs.length ? lbIndex(imgs.map((m) => ({ url: m.url, name: m.name, caption: `Progress update · ${fmtDate(it.at)}` }))) : -1;
+    body = `<div class="who">${who} · progress update · ${esc(fmtWhen(it.at))}</div>${textHtml(it.text)}${imgs.length ? `<div class="imgs">${imgs.map((m, i) => `<button type="button" data-lb="${lb}" data-lbi="${i}" aria-label="View ${esc(m.name)}"><img src="${esc(m.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`;
+  } else if (it.kind === 'file') {
+    const what = it.final ? 'final file' : from === 'client' ? 'file uploaded' : 'file';
+    const media = it.isImage && it.url ? `<div class="imgs"><button type="button" data-lb="${lbIndex([{ url: it.url, name: it.name, caption: it.name }])}" aria-label="View ${esc(it.name)}"><img src="${esc(it.url)}" alt="" loading="lazy"></button></div>` : '';
+    body = `<div class="who">${who} · ${what} · ${esc(fmtWhen(it.at))}</div>${esc(it.name)}${media}${it.download ? `<div><a href="${esc(it.download)}" download>Download</a></div>` : ''}`;
+  } else {
+    body = `<div class="who">${who} · ${esc(fmtWhen(it.at))}</div>${textHtml(it.text)}`;
+  }
+  return `<div class="bubble ${from}${it.unread ? ' new' : ''}">${body}</div>`;
+}
+// The conversation shows the latest few items (from the first unread one if that's earlier), with
+// "Show earlier messages" for the rest. The composer sits under it: type, attach files, Send.
+const RECENT = 4;
+async function loadThread(c) {
+  const { status, data } = await call('portal-messages', { action: 'thread', commission_id: c.id });
+  if (current !== c) return;
+  const th = $('thread');
+  if (status !== 200) { th.innerHTML = '<p class="muted empty">The conversation couldn\'t be loaded just now. Please refresh to try again.</p>'; return; }
+  const items = data.items || [];
+  const firstUnread = items.findIndex((it) => it.unread);
+  let from = Math.max(0, items.length - RECENT);
+  if (firstUnread >= 0) from = Math.min(from, firstUnread);
+  const msgCount = (list) => list.filter((it) => it.kind !== 'event').length;
+  const count = () => { const n = msgCount(items); $('convoCount').textContent = n ? `${n} message${n === 1 ? '' : 's'}` : ''; };
+  const draw = (all) => {
+    const start = all ? 0 : from;
+    const hidden = msgCount(items.slice(0, start));
+    th.innerHTML = (hidden ? `<button type="button" class="earlier" id="showEarlier">Show ${hidden} earlier message${hidden === 1 ? '' : 's'}</button>` : '')
+      + (items.length ? items.slice(start).map(threadItemHtml).join('')
+        : `<p class="muted empty">${STUDIO ? 'No messages yet.' : 'No messages yet. Questions, changes or new references for this piece: write them here.'}</p>`);
+    wire(th);
+    const more = $('showEarlier');
+    if (more) more.onclick = () => { const h = th.scrollHeight; draw(true); th.scrollTop = th.scrollHeight - h; };
+  };
+  // "Read more" on long messages
+  th.onclick = (e) => {
+    const b = e.target.closest('[data-more]'); if (!b) return;
+    const bub = b.closest('.bubble'); bub.querySelector('.clip').hidden = true; bub.querySelector('.full').hidden = false;
+  };
+  draw(false); count();
+  th.scrollTop = th.scrollHeight;
+  if (data.canMessage) $('composer').hidden = false;
+  if (data.canUpload) $('refLabel').hidden = false;
+  const jump = (id) => setTimeout(() => { const el = $(id); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
+  if (location.hash === '#messages' || location.hash === '#upload') jump('messages');
+  if (location.hash === '#respond') jump($('respond') ? 'respond' : 'messages');
+  if (location.hash === '#files') jump('files');
+  if (!STUDIO && c.unreadMessages) {
+    c.unreadMessages = 0; renderCounts();
+    // Reading the thread answers the automatic "The studio sent you a message" item.
+    $('detailView').querySelectorAll('.titem[data-kind="reply_needed"][data-auto]').forEach((el) => {
+      const sec = el.closest('section.turn'); el.remove();
+      if (sec && !sec.querySelector('.titem')) sec.remove();
+    });
+  }
+  if (STUDIO) return;
+
+  const ta = $('msgText');
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + 'px'; };
+  ta.oninput = grow;
+  ta.onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('msgSend').click(); } };
+  if (location.hash === '#upload' && data.canUpload) setTimeout(() => $('refInput').focus(), 120);
+
+  // Files wait as chips until Send, so a note and its files go together.
+  let pending = [];
+  const MAXB = 25 * 1024 * 1024;
+  const drawPending = () => {
+    $('pending').innerHTML = pending.map((f, i) => `<span class="chip"><span>${esc(f.name)}</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('');
+    $('pending').querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { pending.splice(Number(b.dataset.rm), 1); drawPending(); });
+  };
+  $('refInput').onchange = (e) => {
+    err('msgErr');
+    const picked = [...e.target.files]; e.target.value = '';
+    const tooBig = picked.filter((f) => f.size > MAXB);
+    pending = pending.concat(picked.filter((f) => f.size <= MAXB)).slice(0, 10);
+    drawPending();
+    if (tooBig.length) err('msgErr', `${tooBig.map((f) => f.name).join(', ')} ${tooBig.length === 1 ? 'is' : 'are'} over 25 MB, so ${tooBig.length === 1 ? 'it wasn\'t' : 'they weren\'t'} added.`);
+  };
+  const add = (item) => { items.push(item); th.insertAdjacentHTML('beforeend', threadItemHtml(item)); wire(th.lastElementChild); th.scrollTop = th.scrollHeight; count(); const empty = th.querySelector('.empty'); if (empty) empty.remove(); };
+  $('msgSend').onclick = async () => {
+    err('msgErr');
+    const text = ta.value.trim();
+    if (!text && !pending.length) return err('msgErr', 'Write a message or attach a file first.');
+    const btn = $('msgSend'); btn.disabled = true;
+    try {
+      if (text) {
+        btn.textContent = 'Sending…';
+        const r = await call('portal-messages', { action: 'send', commission_id: c.id, body: text });
+        if (r.status !== 200) return err('msgErr', r.data.error || 'That didn\'t send. Please try again.');
+        ta.value = ''; grow();
+        add(r.data.item);
+      }
+      const files = pending.slice();
+      for (const [i, file] of files.entries()) {
+        btn.textContent = files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : 'Uploading…';
+        const u = await call('portal-messages', { action: 'upload_url', commission_id: c.id, content_type: file.type, size: file.size, file_name: file.name });
+        if (u.status !== 200) return err('msgErr', u.data.error || `${file.name} couldn't be uploaded.`);
+        try { await putFile(u.data.url, file); } catch (_) { return err('msgErr', `${file.name} didn't finish uploading. Please try again.`); }
+        const a = await call('portal-messages', { action: 'attach', commission_id: c.id, path: u.data.path });
+        if (a.status !== 200) return err('msgErr', a.data.error || `${file.name} couldn't be added.`);
+        pending.splice(pending.indexOf(file), 1); drawPending();
+        add(a.data.item);
+      }
+      if (files.length || (c.turn || []).some((t) => t.kind === 'reply_needed' && t.show)) refresh(true);
+    } finally { btn.disabled = false; btn.textContent = 'Send'; }
+  };
+}
+
+// ---------- Load ----------
+function renderCounts() {
+  const active = commissions.filter((c) => !DONE.has(c.status)).length;
+  const unread = commissions.reduce((n, c) => n + (c.unreadMessages || 0), 0);
+  void unread;
+  $('cnt-comms').textContent = active || '';
+  $('cnt-gallery').textContent = allFinals().length || '';
+  renderTurn();
+}
+function renderHome() {
+  LB.length = 0;
+  renderCounts();
+  layoutTabs();
+  renderSolo();
+  renderRepeat();
+  renderList();
+  setTab(tab);
+}
+async function fetchList() {
+  const { status, data } = await call('portal-account', { action: 'list' });
+  if (status === 200) {
+    profile = data.profile || {};
+    commissions = data.commissions || [];
+  }
+  return { status, data };
+}
+// After the client does something: reload the data and redraw where they are.
+async function refresh(quiet) {
+  const { status } = await fetchList();
+  if (status !== 200) return;
+  if (quiet && current) { const c = commissions.find((x) => x.id === current.id); if (c) { current = c; renderCounts(); return; } }
+  renderHome();
+  route();
+}
+async function loadDashboard() {
+  if (!STUDIO && !localStorage.getItem(SKEY)) return show('signinView');
+  show('dashView');
+  const { status, data } = await fetchList();
+  if (status === 401 && !STUDIO) return;
+  if (STUDIO && status === 403) {
+    $('commList').innerHTML = '<p class="empty">Sign in to the studio dashboard in this browser first, then open the studio view again.</p>';
+    $('studioText').textContent = 'Studio view: sign in to the studio dashboard first.';
+    return;
+  }
+  if (status !== 200) { $('commList').innerHTML = `<p class="empty">${esc(data.error && STUDIO ? data.error : 'We couldn\'t load your commissions just now. Please refresh to try again.')}</p>`; return; }
+  const p = profile;
+  // "Welcome" the first time someone opens their account in this browser, "Welcome back" after that.
+  const seenKey = 'cq_seen_' + String(p.email || '').toLowerCase();
+  let seen = false; try { seen = !!localStorage.getItem(seenKey); if (!STUDIO) localStorage.setItem(seenKey, '1'); } catch (_) {}
+  $('dashHello').textContent = STUDIO ? `${p.name || p.email}` : `${seen ? 'Welcome back' : 'Welcome'}, ${p.firstName || 'there'}`;
+  $('dashEmail').innerHTML = `${STUDIO ? 'Client' : 'Signed in as'} <strong>${esc(p.email)}</strong>`;
+  $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
+  if (STUDIO) $('studioText').textContent = `Studio view: this is ${p.name || p.email}'s My Commissions exactly as they see it. Nothing here can be changed, and opening it doesn't mark their messages read.`;
+  const active = commissions.filter((c) => !DONE.has(c.status)).length;
+  if (commissions.length < 3) filter = 'all';
+  else if (!active && filter === 'active') { filter = 'all'; document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); }
+  renderHome();
+  loadChars().then((l) => { $('cnt-chars').textContent = l.length || ''; layoutTabs(); if (SOLO() && tab === 'comms' && !current) renderSolo(); });
+}
+
+// Back from Stripe after a repeat order: confirm, or release the date if they backed out.
+async function handleRepeatReturn() {
+  const q = new URLSearchParams(location.search);
+  const kind = q.get('repeat'), ref = q.get('ref') || '';
+  if (!kind) return;
+  history.replaceState(null, '', location.pathname);
+  const box = $('repeatMsg');
+  if (kind === 'paid') {
+    box.textContent = 'Payment received, thank you. Your new commission is booked and confirmed, and a confirmation email is on its way. The remaining balance is due before the final artwork is delivered.';
+    box.style.display = 'block';
+    for (let i = 0; i < 6 && !commissions.some((c) => c.id === ref); i++) {
+      await new Promise((r) => setTimeout(r, 2500));
+      await refresh();
+    }
+    if (!commissions.some((c) => c.id === ref)) {
+      box.textContent = "Thanks, you're back from the payment page. Your new commission will appear here as soon as the payment is confirmed, and you'll get a confirmation email.";
+    }
+  } else if (kind === 'cancelled') {
+    if (/^[0-9a-f-]{36}$/i.test(ref)) await call('portal-repeat', { action: 'cancel', commission_id: ref });
+    box.textContent = 'Payment cancelled. Nothing was charged and the start date has been released. You can order again whenever you like.';
+    box.style.display = 'block';
+  }
+}
+
+(function init() {
+  if (STUDIO) {
+    document.body.classList.add('studio');
+    document.title = 'Studio view — My Commissions';
+    loadDashboard().then(route);
+    return;
+  }
+  const m = location.hash.match(/setup=([A-Za-z0-9_-]{20,100})/);
+  if (m) {
+    setupToken = m[1];
+    history.replaceState(null, '', location.pathname + location.search);
+    return show('setView');
+  }
+  loadDashboard().then(() => { route(); return handleRepeatReturn(); });
+})();
+</script>
+</body>
+</html>
