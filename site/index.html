@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Book an illustration commission with The Crow's Quill — select an open week, receive an instant quote, and sign your commission agreement online.">
+<link rel="canonical" href="https://crows-quill.vercel.app/site/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book a Commission — The Crow's Quill">
+<meta property="og:description" content="Book an illustration commission with The Crow's Quill — select an open week, receive an instant quote, and sign your commission agreement online.">
+<meta property="og:url" content="https://crows-quill.vercel.app/site/">
+<meta property="og:image" content="https://crows-quill.vercel.app/images/gallery/illustrated-scene.jpg">
+<meta property="og:image:alt" content="Painted winter market scene: a stallholder hands a silver-haired elf in a star-pinned coat a piece of fudge under lantern light">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0c15">
 <title>Book a Commission — The Crow's Quill</title>
@@ -554,7 +561,7 @@
   .btn-ghost {
     background: transparent;
     color: var(--parchment);
-    border: 1px solid var(--line-gold);
+    border: 1px solid var(--gold-dim);
     padding: 14px 24px;
     border-radius: var(--radius-sm);
     font-size: 15px;
@@ -1403,8 +1410,9 @@ function drawCalendar() {
   const monthName = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const inMonth = slots.find(x => x.slot_date.slice(0, 7) === calMonth);
   const left = inMonth ? Math.max(inMonth.capacity - inMonth.booked_count, 0) : 0;
+  const cap = inMonth ? inMonth.capacity : 0;
   const fitsHere = [...calInfo.values()].some(r => r.fits && r.s.slot_date.slice(0, 7) === calMonth);
-  const sub = left + ' place' + (left === 1 ? '' : 's') + ' left this month' + (fitsHere ? '' : ' · no dates here fit');
+  const sub = left + ' of ' + cap + ' places left this month' + (fitsHere ? '' : ' · no dates here fit');
 
   let html = `<div class="cal-head">
       <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month"${idx <= 0 ? ' disabled' : ''}>&lsaquo;</button>

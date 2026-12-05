@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /site/account/
+
+Sitemap: https://crows-quill.vercel.app/sitemap.xml
