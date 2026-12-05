@@ -148,7 +148,7 @@
   .panel-foot { padding:14px 26px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#15111f; display:flex; gap:10px; }
   .panel-foot .btn { flex:1; }
   .loading-msg { color:var(--lilac-dim); padding:30px 0; }
-  @media (max-width:560px) { .panel-head, .panel-body, .panel-foot { padding-left:18px; padding-right:18px; } .summary { grid-template-columns:1fr 1fr; } .summary .tile:last-child { grid-column:1 / -1; } }
+  @media (max-width:560px) { .panel-head, .panel-body, .panel-foot { padding-left:18px; padding-right:18px; } .summary { grid-template-columns:1fr 1fr !important; } .summary .tile:last-child { grid-column:1 / -1; } }
 
   /* ---- Availability calendar ---- */
   .cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
@@ -226,6 +226,51 @@
   .panel-section .mini-card .kv { font-size:12.5px; }
   .setup-hint { font-size:12.5px; color:var(--bronze-bright); background:rgba(201,160,95,.1); border:1px solid var(--line-gold); padding:10px 12px; border-radius:6px; margin-bottom:14px; }
   @media (max-width:760px) { .client-row { grid-template-columns:1fr 1fr; } }
+
+  /* ---- Mobile layout: phones and small tablets ---- */
+  @media (max-width:760px) {
+    .topbar { padding:12px 16px; }
+    #signOutBtn { min-height:44px; padding:10px 16px; }
+
+    /* Sidebar becomes a horizontal tab bar above the content */
+    .layout { flex-direction:column; }
+    .sidebar { width:100%; flex-shrink:1; border-right:none; border-bottom:1px solid var(--line); padding:8px 12px; display:flex; flex-direction:row; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .sidebar::-webkit-scrollbar { display:none; }
+    .sidebar .tab { width:auto; flex-shrink:0; white-space:nowrap; margin-bottom:0; }
+    .sidebar .tab .count { float:none; margin-left:6px; }
+    .sidebar > div { width:1px !important; height:28px !important; margin:0 4px !important; flex-shrink:0; align-self:center; background:var(--line); }
+    .main { padding:18px 16px; overflow-y:visible; }
+
+    /* Booking and client rows: two columns, name block full width */
+    .list-row { grid-template-columns:1fr 1fr; row-gap:8px; }
+    .list-row > div:first-child { grid-column:1 / -1; }
+
+    /* Key/value rows may wrap instead of squeezing */
+    .kv { flex-wrap:wrap; gap:2px 16px; }
+
+    /* Calendar: legend wraps, month arrows reach 44px */
+    .cal-legend { flex-wrap:wrap; gap:8px 16px; }
+    .cal-nav button { width:44px; height:44px; }
+    #calToday { width:auto; padding:0 14px; }
+    .cal-settings-head > div { flex-wrap:wrap; }
+
+    /* Portfolio: stack the image above the form, fields in one column */
+    .pf-row { grid-template-columns:1fr !important; }
+    .pf-row > div:last-child > div:first-child { grid-template-columns:1fr !important; }
+    #pfNew { grid-template-columns:1fr !important; }
+
+    /* Touch targets that were under 44px */
+    .panel .close { width:44px; height:44px; }
+    .mini-actions .btn, .mini-actions .btn-ghost { min-height:44px; }
+    .file-row .btn-ghost { min-height:44px; }
+    .frow .fbtns .btn-ghost { min-height:44px; }
+    .files-head .btn-ghost { min-height:44px; }
+    .link-box .btn-ghost { min-height:44px; }
+    .copy-row .btn-ghost { min-height:44px; }
+
+    /* Inputs at 16px so iOS does not zoom in on tap */
+    input, select, textarea { font-size:16px; }
+  }
 </style>
 </head>
 <body>

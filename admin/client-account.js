@@ -73,6 +73,11 @@
     .ca-check input { width:auto; min-height:0; margin:0; }
     .ca-file { position:relative; overflow:hidden; display:inline-flex; align-items:center; }
     .ca-file input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    @media (max-width:760px) {
+      .ca-thread { max-height:60vh; }
+      .ca-sm { min-height:44px !important; }
+      .ca-ref button { width:28px; height:28px; }
+    }
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
