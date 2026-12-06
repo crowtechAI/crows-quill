@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
         quantity: 1,
       }],
       // Shown under the Pay button on Stripe's page.
-      custom_text: { submit: { message: "Questions about your commission or this payment? Email crowsquill@crowcore.uk" } },
+      custom_text: { submit: { message: "Questions about your commission or this payment? Email paul@crowsquill.com" } },
       metadata: { commission_id: c.id, payment_kind: payingBalance ? "balance" : "deposit" },
       success_url: return_url || `${siteUrl}/site/?paid=1`,
       cancel_url: cancel_url || `${siteUrl}/site/?cancelled=1`,
@@ -103,8 +103,8 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <crowsquill@crowcore.uk>",
-          reply_to: "crowsquill@crowcore.uk",
+          from: Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <paul@crowsquill.com>",
+          reply_to: "paul@crowsquill.com",
           to: c.client.email,
           subject: `The Crow's Quill — ${label} link`,
           html: emailLayout(`The Crow's Quill — ${label} link`, `<p style="${P}">${gl(`Hi ${escapeHtml(c.client.name ?? "there")},`)}</p><p style="${P}">${gl(`Here's your secure ${label.toLowerCase()} link:`)}</p>${emailLinkPanel(String(session.url))}`),

@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
           quantity: 1,
         }],
         // Shown under the Pay button on Stripe's page.
-        custom_text: { submit: { message: "Questions about your commission or this payment? Email crowsquill@crowcore.uk" } },
+        custom_text: { submit: { message: "Questions about your commission or this payment? Email paul@crowsquill.com" } },
         metadata: { commission_id: commissionId, payment_kind: "repeat" },
         expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
         success_url: `${siteUrl}/site/account/?repeat=paid&ref=${commissionId}`,

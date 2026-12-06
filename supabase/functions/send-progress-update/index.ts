@@ -68,8 +68,8 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <crowsquill@crowcore.uk>",
-        reply_to: "crowsquill@crowcore.uk",
+        from: Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <paul@crowsquill.com>",
+        reply_to: "paul@crowsquill.com",
         to: client.email, subject: "A new update on your commission — The Crow's Quill", html, text,
       }),
     });

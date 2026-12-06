@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
       const m = lastMessage("studio");
       if (!resendKey || !c.client?.email || !m) return new Response("not sent", { status: 200 });
       const ok = await sendStudioMessage(c, m.body, (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, ""), resendKey,
-        Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <crowsquill@crowcore.uk>");
+        Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <paul@crowsquill.com>");
       return new Response(ok ? "sent" : "email failed", { status: 200 });
     }
     if (!to || !resendKey) {
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to, subject: `${title} — ${c.client?.name ?? ""}`.trim(), html }),
     });
-    const configured = Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <crowsquill@crowcore.uk>";
+    const configured = Deno.env.get("EMAIL_FROM") ?? Deno.env.get("FROM_EMAIL") ?? "The Crow's Quill <paul@crowsquill.com>";
     let r = await send(configured);
     // Until a domain is verified Resend only allows its own test sender
     if (!r.ok && configured !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
@@ -160,7 +160,7 @@ async function sendRepeatConfirmation(c: any, site: string, resendKey: string, f
     const send = (f: string) => fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: f, to: c.client.email, reply_to: "crowsquill@crowcore.uk", subject, html }),
+      body: JSON.stringify({ from: f, to: c.client.email, reply_to: "paul@crowsquill.com", subject, html }),
     });
     let r = await send(from);
     if (!r.ok && from !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
@@ -192,7 +192,7 @@ async function sendStudioMessage(c: any, body: string, site: string, resendKey: 
     const send = (f: string) => fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: f, to: c.client.email, reply_to: "crowsquill@crowcore.uk", subject, html }),
+      body: JSON.stringify({ from: f, to: c.client.email, reply_to: "paul@crowsquill.com", subject, html }),
     });
     let r = await send(from);
     if (!r.ok && from !== "onboarding@resend.dev") r = await send("The Crow's Quill <onboarding@resend.dev>");
