@@ -1537,6 +1537,13 @@ function showStep(id) {
 const HOMEPAGE_TYPE_TO_GROUP = { portrait: 'portrait', half_body: 'half', full_body: 'full' };
 const HOMEPAGE_BG_TO_GROUP = { basic: 'scenebasic', detailed: 'scenedetail' };
 
+// Referral link memory: when a visitor arrives with ?ref=CODE, the code is
+// remembered in localStorage for 30 days, so the $10 off still applies when
+// they come back without the link. A fresh link overwrites it and restarts
+// the clock. After 30 days the saved code is dropped.
+const CQ_REF_KEY = 'cq_ref';
+const CQ_REF_MS = 30 * 24 * 60 * 60 * 1000;
+
 function parseUrlParams() {
   const params = new URLSearchParams(window.location.search);
   const typeParam = params.get('type');
@@ -1572,14 +1579,37 @@ function parseUrlParams() {
 
   // Referral link (?ref=CODE): pre-fill the code field. There is no name lookup
   // for a code, so the code itself is what the visitor sees.
+  // Like Amazon: a code that arrives in a link is remembered for 30 days, so a
+  // visitor who comes back without the link still gets the $10 off, no typing.
   const refParam = (params.get('ref') || '').trim().slice(0, 20);
+  const refInput = document.getElementById('referralCode');
+  function fillRef(code, hint) {
+    if (!refInput) return;
+    refInput.value = code;
+    const refHint = document.getElementById('referralHint');
+    if (refHint) refHint.textContent = hint;
+    updateEstimate();
+  }
+  function readSavedRef() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CQ_REF_KEY) || 'null');
+      if (!saved || typeof saved.code !== 'string' || typeof saved.savedAt !== 'number') return null;
+      return saved;
+    } catch (_) { return null; }
+  }
   if (refParam) {
-    const refInput = document.getElementById('referralCode');
-    if (refInput) {
-      refInput.value = refParam;
-      const refHint = document.getElementById('referralHint');
-      if (refHint) refHint.textContent = 'That code came with your link. $10 off your first piece if it checks out.';
-      updateEstimate();
+    // A fresh link wins: remember it and restart the 30-day clock.
+    try { localStorage.setItem(CQ_REF_KEY, JSON.stringify({ code: refParam, savedAt: Date.now() })); } catch (_) {}
+    fillRef(refParam, 'That code came with your link. $10 off your first piece if it checks out.');
+  } else {
+    const saved = readSavedRef();
+    if (saved) {
+      if (Date.now() - saved.savedAt < CQ_REF_MS) {
+        fillRef(saved.code.trim().slice(0, 20), "Your friend's code is saved. $10 off your first piece if it checks out.");
+      } else {
+        // 30 days are up: drop it. The link (or typing the code) is needed again.
+        try { localStorage.removeItem(CQ_REF_KEY); } catch (_) {}
+      }
     }
   }
 }
@@ -2039,6 +2069,9 @@ document.getElementById('referralCode').addEventListener('input', () => {
 // A code that doesn't check out never blocks the booking: carry on without it.
 document.getElementById('referralContinueBtn').addEventListener('click', () => {
   document.getElementById('referralCode').value = '';
+  // The code did not check out, so forget it too: it would only be
+  // pre-filled and rejected again on the next visit.
+  try { localStorage.removeItem(CQ_REF_KEY); } catch (_) {}
   const refErr = document.getElementById('referralError');
   if (refErr) { refErr.style.display = 'none'; refErr.textContent = ''; }
   document.getElementById('referralContinueBtn').style.display = 'none';
