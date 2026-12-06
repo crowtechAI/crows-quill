@@ -353,7 +353,7 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   [hidden] { display: none !important; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; max-width: 100%; }
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; -webkit-text-size-adjust: 100%; overflow-x: hidden; max-width: 100%; }
   
   body {
     background-color: var(--ink);
@@ -366,6 +366,7 @@
     overflow-x: hidden;
     max-width: 100%;
     min-height: 100vh;
+    padding-top: 76px;
   }
 
   /* Atmospheric Noise & Vignette */
@@ -460,8 +461,10 @@
 
   /* Navigation Bar */
   nav.navbar {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 100;
     background: rgba(14, 12, 21, 0.88);
     backdrop-filter: blur(14px);
@@ -696,6 +699,42 @@
     padding: 14px 16px;
     justify-content: center;
   }
+
+  /* Back to top button */
+  .back-to-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1px solid var(--line-gold);
+    color: var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 90;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0.25s;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .back-to-top:hover {
+    border-color: var(--gold-bright);
+  }
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
+  .back-to-top svg { width: 20px; height: 20px; }
 
   /* Hero Section */
   header.hero {
@@ -2824,11 +2863,23 @@
   const mobileDrawer = document.getElementById('mobileDrawer');
   const navOverlay = document.getElementById('navOverlay');
 
+  // Back to top button (markup sits just before </body>, after this script,
+  // so the element is looked up lazily). Shown once the page is scrolled
+  // past 600px, hidden while the mobile drawer is open.
+  let backToTopBtn = null;
+  function updateBackToTop() {
+    if (!backToTopBtn) backToTopBtn = document.getElementById('backToTop');
+    if (!backToTopBtn) return;
+    const drawerOpen = mobileDrawer && mobileDrawer.classList.contains('open');
+    backToTopBtn.classList.toggle('visible', window.scrollY > 600 && !drawerOpen);
+  }
+
   function closeDrawer() {
     mobileDrawer.classList.remove('open');
     navOverlay.classList.remove('open');
     navToggle.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
+    updateBackToTop();
   }
 
   function openDrawer() {
@@ -2836,6 +2887,7 @@
     navOverlay.classList.add('open');
     navToggle.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
+    updateBackToTop();
   }
 
   if (navToggle && mobileDrawer && navOverlay) {
@@ -2862,10 +2914,19 @@
   if (mainNavbar) {
     const onScroll = () => {
       mainNavbar.classList.toggle('scrolled', window.scrollY > 8);
+      updateBackToTop();
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
   }
+
+  // Back to top: smooth scroll, instant when reduced motion is preferred
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('#backToTop') : null;
+    if (!btn) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
 
   // Active section highlighting in nav
   const sectionLinks = Array.from(document.querySelectorAll('.nav-link[data-section]'));
@@ -3165,6 +3226,10 @@
   // Run initial calculation
   initCalculator();
 </script>
+
+<button id="backToTop" class="back-to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
 
 </body>
 </html>
