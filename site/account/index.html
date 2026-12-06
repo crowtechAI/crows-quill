@@ -111,7 +111,7 @@
   .client-id { display: inline-block; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em; color: var(--gold-luminous); background: var(--gold-soft); border: 1px solid var(--line-gold); border-radius: var(--radius-full); padding: 3px 12px; margin-left: 6px; }
 
   /* Referrals: your code, your credit, who you've brought along */
-  .referral-sec { margin-bottom: 30px; }
+  .referral-sec { margin: 30px 0; }
   .referral-sec h3 { font-size: 24px; margin-bottom: 4px; }
   .ref-intro { font-size: 14px; color: var(--parchment-muted); margin-bottom: 6px; }
   .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
@@ -344,6 +344,7 @@
     body.wide .dcols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 48px; align-items: start; }
     body.wide .dside > .dsec:first-child { margin-top: 30px; }
     body.wide .dside .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.wide .dside .ref-grid { grid-template-columns: 1fr; }
     body.wide .bubble { max-width: min(80%, 68ch); }
     body.wide .thread { max-height: 460px; }
   }
@@ -529,55 +530,6 @@
       <div class="acct-meta"><span id="dashEmail"></span><span id="dashRef"></span></div>
       <button class="btn-ghost client-only" id="signoutBtn" type="button">Sign out</button>
     </div>
-
-    <!-- Referrals: your code, your credit, who you've brought along -->
-    <section class="card referral-sec" id="referralSec" aria-labelledby="referralHead" style="display:none;">
-      <h3 id="referralHead">Share my art, get credit</h3>
-      <p class="ref-intro">Share your code. When a friend books their first piece with it, they get $10 off and you get $20 credit once their deposit is paid.</p>
-      <div id="refMain">
-        <div class="ref-grid">
-          <div>
-            <div class="ref-k">Your referral code</div>
-            <span class="client-id" id="refCodePill" style="margin-left:0;">…</span>
-            <button type="button" class="linkish client-only" id="refChangeBtn">Change it</button>
-            <button type="button" class="linkish client-only" id="refResetBtn">Reset to my client ID</button>
-            <p class="ref-note" id="refCodeNote"></p>
-            <form id="refChangeForm" style="display:none;margin-top:14px;" novalidate>
-              <div class="field">
-                <label for="refNewCode">Your new code</label>
-                <input id="refNewCode" maxlength="20" autocomplete="off" placeholder="e.g. your author name">
-              </div>
-              <p class="ref-note" style="margin:-8px 0 14px;">3–20 letters, numbers or hyphens, saved in lower case. Your old code stops working as soon as you save the new one.</p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <button class="btn btn-sm" type="submit" id="refSaveBtn">Save my code</button>
-                <button type="button" class="btn-ghost btn-sm" id="refCancelBtn">Cancel</button>
-              </div>
-              <div class="error-msg" id="refErr"></div>
-              <p class="ok-msg" id="refOk">Saved. Your new code works straight away.</p>
-            </form>
-            <p class="ok-msg" id="refResetOk" style="margin-top:14px;">Back to your Client ID. It works as your code now.</p>
-            <div class="error-msg" id="refResetErr"></div>
-          </div>
-          <div>
-            <div class="ref-k">Your referral credit</div>
-            <div class="ref-credit" id="refCredit">$0</div>
-            <p class="ref-note" id="refCreditNote"></p>
-            <p class="ref-note">You can use credit for up to half of any one piece, so there's always at least half left to pay.</p>
-          </div>
-        </div>
-
-        <div class="ref-k">Share your code</div>
-        <div class="ref-share">
-          <input id="refShareLink" readonly value="" aria-label="Your referral link">
-          <button type="button" class="btn btn-sm client-only" id="refCopyBtn">Copy link</button>
-        </div>
-        <p class="ok-msg" id="refCopied">Copied. Share it anywhere.</p>
-
-        <div class="ref-k">Who you've referred</div>
-        <div class="ref-list" id="refList"><p class="empty">Loading your referrals…</p></div>
-      </div>
-      <p class="ref-note" id="refLoadErr" style="display:none;">I couldn't load your referral details just now. Please refresh to try again.</p>
-    </section>
 
     <div class="ok-box" id="repeatMsg" role="status"></div>
 
@@ -1397,12 +1349,15 @@ async function renderDetail(c) {
 
     ${linked.length ? '' : '<p class="muted dsec-link" id="chAdd" hidden><button type="button" class="linkish" id="chAddBtn">Add one of your characters to this piece</button></p>'}
     <section class="dsec"><h3>Payment</h3><div id="dInv">${invoiceHtml(c, false)}</div></section>
+    ${referralHtml()}
     <p class="muted" style="margin-top:22px;"><a href="${esc(c.portalUrl)}">Your brief and agreement</a></p>
     </aside></div>`;
 
   $('backBtn').addEventListener('click', () => { history.pushState({}, '', pageUrl()); route(); });
   $('toChars').addEventListener('click', (e) => { e.preventDefault(); history.pushState({}, '', pageUrl()); route(); setTab('chars'); window.scrollTo(0, 0); });
   wireTurn($('detailView'));
+  bindReferrals();
+  loadReferrals();
   if (sketch && !STUDIO) {
     const send = async (answer) => {
       err('rsErr');
@@ -1597,12 +1552,14 @@ async function refresh(quiet) {
   route();
 }
 // ---------- Referrals ----------
-// portal-account action "referral" returns the effective code (custom code if
-// set, else the Client ID), isCustom, the credit balance in dollars, and who
-// they have referred. Action "set-referral-code" sets a custom code (empty
-// clears back to the default); the server validates it and lowercases it.
-// The section stays hidden until the backend answers, so the page is
-// unchanged if referrals are not live yet.
+// portal-account action "referral" returns { referral: { code, isCustom,
+// creditBalance, history } }: the effective code (custom code if set, else the
+// Client ID), the credit balance in dollars, and who they have referred.
+// Action "set-referral-code" sets a custom code (empty clears back to the
+// default); the server validates it and lowercases it. The section lives in
+// the commission detail side column, under Payment, and stays hidden until the
+// backend answers. If the backend ever returns no code, the Client ID from the
+// profile is used so the code always shows.
 let referralCode = null, referralIsCustom = false;
 async function loadReferrals() {
   const sec = $('referralSec');
@@ -1619,8 +1576,12 @@ async function loadReferrals() {
   if (sec) sec.style.display = '';
 }
 function renderReferrals(d) {
-  const code = String(d.code ?? d.referral_code ?? '').trim();
-  referralIsCustom = d.is_custom === true || d.isCustom === true;
+  // The function nests the fields under "referral"; accept that shape (and a
+  // flat one, defensively). Fall back to the profile's Client ID so a code
+  // always shows even if the backend returns none.
+  const r = (d && d.referral) || d || {};
+  const code = String(r.code ?? r.referral_code ?? '').trim() || String(profile.clientRef || '').trim();
+  referralIsCustom = r.is_custom === true || r.isCustom === true;
   referralCode = code || null;
   const pill = $('refCodePill');
   if (pill) pill.textContent = code || '–';
@@ -1628,7 +1589,7 @@ function renderReferrals(d) {
   if (kind) kind.textContent = !code ? '' : referralIsCustom
     ? 'This is your own custom code. It works wherever you share it.'
     : 'This is your Client ID. It works as your code as it is. You can change it to your own name if you\u2019d like; your old code stops working straight away.';
-  const balance = Number(d.credit_balance ?? d.creditBalance ?? d.balance ?? d.credit ?? 0) || 0;
+  const balance = Number(r.credit_balance ?? r.creditBalance ?? r.balance ?? r.credit ?? 0) || 0;
   const cred = $('refCredit');
   if (cred) cred.textContent = money(balance);
   const note = $('refCreditNote');
@@ -1637,7 +1598,7 @@ function renderReferrals(d) {
     : 'You don\u2019t have any credit yet. When a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
   const link = $('refShareLink');
   if (link) link.value = code ? 'https://crowsquill.com/site/?ref=' + encodeURIComponent(code) : '';
-  const rows = Array.isArray(d.referrals) ? d.referrals : (Array.isArray(d.history) ? d.history : []);
+  const rows = Array.isArray(r.referrals) ? r.referrals : (Array.isArray(r.history) ? r.history : []);
   const list = $('refList');
   if (list) {
     if (!rows.length) {
@@ -1659,6 +1620,63 @@ function renderReferrals(d) {
   const main = $('refMain'); if (main) main.style.display = '';
   const le = $('refLoadErr'); if (le) le.style.display = 'none';
 }
+// The referral card lives in the commission detail side column, under Payment.
+// It is rendered into the detail template each time a commission opens, so the
+// buttons are wired by bindReferrals() after render. It starts hidden and
+// loadReferrals() shows it once the backend answers.
+function referralHtml() {
+  return `    <section class="card referral-sec" id="referralSec" aria-labelledby="referralHead" style="display:none;">
+      <h3 id="referralHead">Share my art, get credit</h3>
+      <p class="ref-intro">Share your code. When a friend books their first piece with it, they get $10 off and you get $20 credit once their deposit is paid.</p>
+      <div id="refMain">
+        <div class="ref-grid">
+          <div>
+            <div class="ref-k">Your referral code</div>
+            <span class="client-id" id="refCodePill" style="margin-left:0;">…</span>
+            <button type="button" class="btn btn-sm client-only" id="refCopyCodeBtn">Copy code</button>
+            <button type="button" class="linkish client-only" id="refChangeBtn">Change it</button>
+            <button type="button" class="linkish client-only" id="refResetBtn">Reset to my client ID</button>
+            <p class="ok-msg" id="refCodeCopied">Copied. Paste it anywhere.</p>
+            <p class="ref-note" id="refCodeNote"></p>
+            <form id="refChangeForm" style="display:none;margin-top:14px;" novalidate>
+              <div class="field">
+                <label for="refNewCode">Your new code</label>
+                <input id="refNewCode" maxlength="20" autocomplete="off" placeholder="e.g. your author name">
+              </div>
+              <p class="ref-note" style="margin:-8px 0 14px;">3–20 letters, numbers or hyphens, saved in lower case. Your old code stops working as soon as you save the new one.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-sm" type="submit" id="refSaveBtn">Save my code</button>
+                <button type="button" class="btn-ghost btn-sm" id="refCancelBtn">Cancel</button>
+              </div>
+              <div class="error-msg" id="refErr"></div>
+              <p class="ok-msg" id="refOk">Saved. Your new code works straight away.</p>
+            </form>
+            <p class="ok-msg" id="refResetOk" style="margin-top:14px;">Back to your Client ID. It works as your code now.</p>
+            <div class="error-msg" id="refResetErr"></div>
+          </div>
+          <div>
+            <div class="ref-k">Your referral credit</div>
+            <div class="ref-credit" id="refCredit">$0</div>
+            <p class="ref-note" id="refCreditNote"></p>
+            <p class="ref-note">You can use credit for up to half of any one piece, so there's always at least half left to pay.</p>
+          </div>
+        </div>
+
+        <div class="ref-k">Share your code</div>
+        <div class="ref-share">
+          <input id="refShareLink" readonly value="" aria-label="Your referral link">
+          <button type="button" class="btn btn-sm client-only" id="refCopyBtn">Copy link</button>
+        </div>
+        <p class="ok-msg" id="refCopied">Copied. Share it anywhere.</p>
+
+        <div class="ref-k">Who you've referred</div>
+        <div class="ref-list" id="refList"><p class="empty">Loading your referrals…</p></div>
+      </div>
+      <p class="ref-note" id="refLoadErr" style="display:none;">I couldn't load your referral details just now. Please refresh to try again.</p>
+    </section>`;
+}
+
+function bindReferrals() {
 $('refChangeBtn').addEventListener('click', () => {
   err('refErr'); $('refOk').style.display = 'none'; $('refResetOk').style.display = 'none';
   $('refNewCode').value = referralIsCustom && referralCode ? referralCode : '';
@@ -1696,6 +1714,13 @@ $('refCopyBtn').addEventListener('click', async () => {
   const ok = $('refCopied');
   if (ok) { ok.style.display = 'block'; setTimeout(() => { ok.style.display = 'none'; }, 2500); }
 });
+// Copy just the code itself, so it can be pasted anywhere. One tap, one result.
+$('refCopyCodeBtn').addEventListener('click', async () => {
+  if (!referralCode) return;
+  try { await navigator.clipboard.writeText(referralCode); } catch (_) { return; }
+  const ok = $('refCodeCopied');
+  if (ok) { ok.style.display = 'block'; setTimeout(() => { ok.style.display = 'none'; }, 2500); }
+});
 // Back to the default: an empty code clears the custom code, so the Client ID
 // is the code again. The section is reloaded, so the pill and the note show
 // the default code and that it is not a custom one.
@@ -1712,6 +1737,7 @@ $('refResetBtn').addEventListener('click', async () => {
     err('refResetErr', (data && data.error) || 'That didn\u2019t save. Please try again.');
   }
 });
+}
 
 async function loadDashboard() {
   if (!STUDIO && !localStorage.getItem(SKEY)) return show('signinView');
@@ -1731,7 +1757,6 @@ async function loadDashboard() {
   $('dashHello').textContent = STUDIO ? `${p.name || p.email}` : `${seen ? 'Welcome back' : 'Welcome'}, ${p.firstName || 'there'}`;
   $('dashEmail').innerHTML = `${STUDIO ? 'Client' : 'Signed in as'} <strong>${esc(p.email)}</strong>`;
   $('dashRef').innerHTML = p.clientRef ? ` · Client ID <span class="client-id">${esc(p.clientRef)}</span>` : '';
-  loadReferrals();
   if (STUDIO) $('studioText').textContent = `Studio view: this is ${p.name || p.email}'s My Commissions exactly as they see it. Nothing here can be changed, and opening it doesn't mark their messages read.`;
   const active = commissions.filter((c) => !DONE.has(c.status)).length;
   if (commissions.length < 3) filter = 'all';
