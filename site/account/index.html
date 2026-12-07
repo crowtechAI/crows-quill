@@ -579,6 +579,9 @@
         </div>
       </section>
 
+      <!-- Share my art, get credit: the referral card, shown on the home view as soon as they sign in -->
+      <div id="referralHome"></div>
+
       <div role="tabpanel" id="pane-gallery" aria-labelledby="tab-gallery" hidden>
         <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
         <h3 class="pane-title">Finished pieces</h3>
@@ -748,6 +751,7 @@ $('signoutBtn').addEventListener('click', async () => {
   const s = localStorage.getItem(SKEY); localStorage.removeItem(SKEY);
   if (s) call('portal-auth', { action: 'signout', session: s });
   chars = null; receipts = null;
+  const rs = $('referralSec'); if (rs) rs.style.display = 'none';
   show('signinView');
 });
 
@@ -1254,6 +1258,7 @@ function setTab(t) {
   ['comms', 'gallery', 'chars', 'inv'].forEach((k) => { $('pane-' + k).hidden = k !== t || (solo && k === 'comms'); });
   $('soloView').style.display = solo && t === 'comms' ? 'block' : 'none';
   $('bookSec').style.display = t === 'comms' && bookShown() ? '' : 'none';
+  $('referralHome').style.display = t === 'comms' ? '' : 'none';
   if (t === 'gallery') renderGallery();
   if (t === 'chars') renderChars();
   if (t === 'inv') renderInvoices();
@@ -1349,15 +1354,12 @@ async function renderDetail(c) {
 
     ${linked.length ? '' : '<p class="muted dsec-link" id="chAdd" hidden><button type="button" class="linkish" id="chAddBtn">Add one of your characters to this piece</button></p>'}
     <section class="dsec"><h3>Payment</h3><div id="dInv">${invoiceHtml(c, false)}</div></section>
-    ${referralHtml()}
     <p class="muted" style="margin-top:22px;"><a href="${esc(c.portalUrl)}">Your brief and agreement</a></p>
     </aside></div>`;
 
   $('backBtn').addEventListener('click', () => { history.pushState({}, '', pageUrl()); route(); });
   $('toChars').addEventListener('click', (e) => { e.preventDefault(); history.pushState({}, '', pageUrl()); route(); setTab('chars'); window.scrollTo(0, 0); });
   wireTurn($('detailView'));
-  bindReferrals();
-  loadReferrals();
   if (sketch && !STUDIO) {
     const send = async (answer) => {
       err('rsErr');
@@ -1557,7 +1559,7 @@ async function refresh(quiet) {
 // Client ID), the credit balance in dollars, and who they have referred.
 // Action "set-referral-code" sets a custom code (empty clears back to the
 // default); the server validates it and lowercases it. The section lives in
-// the commission detail side column, under Payment, and stays hidden until the
+// the home view, under Book a new piece, and stays hidden until the
 // backend answers. If the backend ever returns no code, the Client ID from the
 // profile is used so the code always shows.
 let referralCode = null, referralIsCustom = false;
@@ -1620,9 +1622,9 @@ function renderReferrals(d) {
   const main = $('refMain'); if (main) main.style.display = '';
   const le = $('refLoadErr'); if (le) le.style.display = 'none';
 }
-// The referral card lives in the commission detail side column, under Payment.
-// It is rendered into the detail template each time a commission opens, so the
-// buttons are wired by bindReferrals() after render. It starts hidden and
+// The referral card lives on the home view, under Book a new piece. It is
+// rendered into #referralHome once by initReferrals(), which wires the
+// buttons with bindReferrals(). It starts hidden and
 // loadReferrals() shows it once the backend answers.
 function referralHtml() {
   return `    <section class="card referral-sec" id="referralSec" aria-labelledby="referralHead" style="display:none;">
@@ -1739,6 +1741,11 @@ $('refResetBtn').addEventListener('click', async () => {
 });
 }
 
+function initReferrals() {
+  if (!$('referralSec')) { $('referralHome').innerHTML = referralHtml(); bindReferrals(); }
+  loadReferrals();
+}
+
 async function loadDashboard() {
   if (!STUDIO && !localStorage.getItem(SKEY)) return show('signinView');
   show('dashView');
@@ -1762,6 +1769,7 @@ async function loadDashboard() {
   if (commissions.length < 3) filter = 'all';
   else if (!active && filter === 'active') { filter = 'all'; document.querySelectorAll('#filterBar button').forEach((x) => x.classList.toggle('on', x.dataset.f === 'all')); }
   renderHome();
+  initReferrals();
   loadChars().then((l) => { $('cnt-chars').textContent = l.length || ''; layoutTabs(); if (SOLO() && tab === 'comms' && !current) renderSolo(); });
 }
 
