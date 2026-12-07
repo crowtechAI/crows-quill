@@ -1593,10 +1593,11 @@ function renderReferrals(d) {
   referralCode = code || null;
   const pill = $('refCodePill');
   if (pill) pill.textContent = code || '–';
+  const rb = $('refResetBtn'); if (rb) rb.style.display = referralIsCustom ? '' : 'none';
   const kind = $('refCodeNote');
   if (kind) kind.textContent = !code ? '' : referralIsCustom
     ? 'This is your own custom code. It works wherever you share it.'
-    : 'This is your Client ID. It works as your code as it is. You can change it to your own name if you\u2019d like; your old code stops working straight away.';
+    : 'This is your Client ID. It works as your code as it is. Tap \u201cChange my code\u201d to use your own name instead; your old code stops working straight away.';
   const balance = Number(r.credit_balance ?? r.creditBalance ?? r.balance ?? r.credit ?? 0) || 0;
   const cred = $('refCredit');
   if (cred) cred.textContent = money(balance);
@@ -1655,9 +1656,11 @@ function referralHtml() {
           <div>
             <div class="ref-k">Your referral code</div>
             <span class="client-id" id="refCodePill" style="margin-left:0;">…</span>
-            <button type="button" class="btn btn-sm client-only" id="refCopyCodeBtn">Copy code</button>
-            <button type="button" class="linkish client-only" id="refChangeBtn">Change it</button>
-            <button type="button" class="linkish client-only" id="refResetBtn">Reset to my client ID</button>
+            <div class="crow client-only" style="margin-top:12px;">
+              <button type="button" class="btn btn-sm" id="refCopyCodeBtn">Copy code</button>
+              <button type="button" class="btn-ghost btn-sm" id="refChangeBtn">Change my code</button>
+              <button type="button" class="btn-ghost btn-sm" id="refResetBtn" style="display:none;">Reset to my client ID</button>
+            </div>
             <p class="ok-msg" id="refCodeCopied">Copied. Paste it anywhere.</p>
             <p class="ref-note" id="refCodeNote"></p>
             <form id="refChangeForm" style="display:none;margin-top:14px;" novalidate>
