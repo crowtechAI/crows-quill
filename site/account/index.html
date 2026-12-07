@@ -1606,7 +1606,7 @@ function renderReferrals(d) {
     ? 'You\u2019ve got ' + money(balance) + ' credit. That\u2019s ' + money(balance) + ' off your next piece.'
     : 'You don\u2019t have any credit yet. When a friend books their first piece with your code, you\u2019ll get $20 once their deposit is paid.';
   const link = $('refShareLink');
-  if (link) link.value = code ? 'https://crowsquill.com/site/?ref=' + encodeURIComponent(code) : '';
+  if (link) link.value = code ? 'https://crowsquill.com/?ref=' + encodeURIComponent(code) : '';
   const rows = Array.isArray(r.referrals) ? r.referrals : (Array.isArray(r.history) ? r.history : []);
   const stOf = (x) => String(x.status || '').toLowerCase();
   const credited = rows.filter((x) => stOf(x) === 'credited');
