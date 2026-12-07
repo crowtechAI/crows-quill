@@ -121,6 +121,12 @@
   .ref-note { font-size: 13.5px; color: var(--parchment-muted); margin: 6px 0 0; line-height: 1.55; }
   .ref-share { display: flex; gap: 10px; }
   .ref-share input { flex: 1 1 0; min-width: 0; width: auto; }
+  .ref-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 4px; }
+  .ref-stat { background: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; }
+  .ref-stat b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 500; color: var(--parchment); line-height: 1.1; }
+  .ref-stat.gold b { color: var(--gold-bright); }
+  .ref-stat span { display: block; font-size: 11.5px; color: var(--parchment-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+  .ref-item .ref-code { color: var(--parchment-muted); font-size: 12.5px; }
   .ref-list { display: flex; flex-direction: column; }
   .ref-item { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .ref-item .ref-who { font-weight: 600; }
@@ -1601,6 +1607,18 @@ function renderReferrals(d) {
   const link = $('refShareLink');
   if (link) link.value = code ? 'https://crowsquill.com/site/?ref=' + encodeURIComponent(code) : '';
   const rows = Array.isArray(r.referrals) ? r.referrals : (Array.isArray(r.history) ? r.history : []);
+  const stOf = (x) => String(x.status || '').toLowerCase();
+  const credited = rows.filter((x) => stOf(x) === 'credited');
+  const waiting = rows.filter((x) => stOf(x) !== 'credited' && stOf(x) !== 'void');
+  const earned = credited.reduce((n, x) => n + (Number(x.referrerCredit ?? x.referrer_credit ?? 0) || 0), 0);
+  const stats = $('refStats');
+  if (stats) stats.innerHTML = [
+    ['', rows.filter((x) => stOf(x) !== 'void').length, 'Friends referred'],
+    ['', waiting.length, 'Waiting on a deposit'],
+    ['', credited.length, 'Credited'],
+    ['gold', money(earned), 'Total earned'],
+    ['gold', money(balance), 'Available now'],
+  ].map(([c, v, k]) => '<div class="ref-stat ' + c + '"><b>' + esc(v) + '</b><span>' + esc(k) + '</span></div>').join('');
   const list = $('refList');
   if (list) {
     if (!rows.length) {
@@ -1613,9 +1631,11 @@ function renderReferrals(d) {
         const commOk = comm || (typeof r.commission === 'string' && !/^[0-9a-f-]{36}$/i.test(r.commission) ? r.commission : '');
         const piece = commOk;
         const st = String(r.status || '').toLowerCase();
-        const statusText = st === 'credited' ? 'Credited, $20 added' : st === 'void' ? 'No longer counts' : 'Waiting for their deposit';
+        const amt = Number(r.referrerCredit ?? r.referrer_credit ?? 0) || 0;
+        const statusText = st === 'credited' ? 'Credited, ' + money(amt || 20) + ' added' : st === 'void' ? 'No longer counts' : 'Waiting for their deposit';
+        const used = r.codeUsed || r.code_used || '';
         const when = fmtDate(r.deposit_paid_at || r.credited_at || r.created_at || r.createdAt || r.date);
-        return '<div class="ref-item"><span class="ref-who">' + who + (piece ? ' · ' + esc(piece) : '') + '</span><span class="ref-status">' + esc(statusText) + '</span><span class="ref-date">' + esc(when) + '</span></div>';
+        return '<div class="ref-item"><span class="ref-who">' + who + (piece ? ' · ' + esc(piece) : '') + (used ? ' <span class="ref-code">code ' + esc(used) + '</span>' : '') + '</span><span class="ref-status">' + esc(statusText) + '</span><span class="ref-date">' + esc(when) + '</span></div>';
       }).join('');
     }
   }
@@ -1663,6 +1683,9 @@ function referralHtml() {
             <p class="ref-note">You can use credit for up to half of any one piece, so there's always at least half left to pay.</p>
           </div>
         </div>
+
+        <div class="ref-k">Your referral numbers</div>
+        <div class="ref-stats" id="refStats"></div>
 
         <div class="ref-k">Share your code</div>
         <div class="ref-share">
