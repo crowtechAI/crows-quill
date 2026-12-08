@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Character Illustration Reviews | The Crow's Quill</title>
-<meta name="description" content="Character illustration reviews for The Crow's Quill, in authors' own words. Read what Tris Truslove said about her endpaper commission.">
+<title>Author Review | The Crow's Quill</title>
+<meta name="description" content="Read the verified author review from Tris Truslove about her endpaper artwork for special editions.">
 <link rel="canonical" href="https://crowsquill.com/testimonials/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Character Illustration Reviews | The Crow's Quill">
+<meta property="og:title" content="Author Review | The Crow's Quill">
 <meta property="og:description" content="Character illustration reviews for The Crow's Quill, in authors' own words. Read what Tris Truslove said about her endpaper commission.">
 <meta property="og:url" content="https://crowsquill.com/testimonials/">
 <meta property="og:image" content="https://crowsquill.com/images/gallery/portrait-new.jpg">
@@ -47,79 +47,244 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  :root { --ink:#0e0c15; --ink-soft:#1a1628; --ink-raised:#221d33; --gold:#b08a4e; --gold-bright:#c9a05f;
-    --parchment:#f4efe6; --muted:#8d859b; --body:#cdc4d9; --line:rgba(205,196,217,.12); --line-gold:rgba(201,160,95,.22); }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
-  body { background:var(--ink); color:var(--body); font-family:'Inter',sans-serif; line-height:1.7; font-size:16px; -webkit-font-smoothing:antialiased; }
-  a { color:var(--gold-bright); text-underline-offset:3px; }
-  a:hover { color:var(--parchment); }
-  :focus-visible { outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:3px; }
-  .bar { border-bottom:1px solid var(--line); padding:16px 24px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
-  .brand { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--parchment); text-decoration:none; }
-  .brand em { color:var(--gold-bright); }
-  .bar nav a { font-size:14px; margin-left:20px; color:var(--muted); text-decoration:none; }
-  .bar nav a:hover, .bar nav a[aria-current] { color:var(--parchment); }
-  main { max-width:760px; margin:0 auto; padding:56px 24px 88px; }
-  .kicker { font-family:'Cinzel',serif; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-bright); margin-bottom:14px; }
-  h1 { font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(34px,6vw,48px); line-height:1.12; color:var(--parchment); }
-  .lead { font-size:17px; padding:18px 20px; background:var(--ink-soft); border:1px solid var(--line-gold); border-radius:8px; margin:28px 0 36px; }
-  h2 { font-family:'Cormorant Garamond',serif; font-size:27px; font-weight:600; color:var(--parchment); margin:44px 0 12px; padding-top:8px; }
-  p, ul { margin-bottom:14px; }
-  ul { padding-left:22px; }
-  li { margin-bottom:7px; }
-  li::marker { color:var(--gold); }
-  strong { color:var(--parchment); font-weight:600; }
-  .card { background:var(--ink-soft); border:1px solid var(--line-gold); border-radius:8px; padding:26px 28px; margin-bottom:28px; }
-  .stars { color:var(--gold-bright); letter-spacing:.22em; font-size:18px; margin-bottom:14px; }
-  blockquote { font-family:'Cormorant Garamond',serif; font-size:20px; line-height:1.6; color:var(--parchment); }
-  blockquote p { margin-bottom:12px; }
-  .byline { color:var(--muted); font-size:14.5px; margin-top:18px; }
-  .byline strong { color:var(--parchment); }
-  .btn-cta { display:inline-block; padding:14px 28px; border:1px solid var(--line-gold); border-radius:6px; background:var(--ink-raised); color:var(--parchment); text-decoration:none; font-weight:600; margin-top:8px; }
-  .btn-cta:hover { border-color:var(--gold-bright); color:var(--parchment); }
-  .fine { color:var(--muted); font-size:14px; }
-  footer { border-top:1px solid var(--line); padding:28px 24px; text-align:center; color:var(--muted); font-size:14px; }
-  footer a { color:var(--muted); margin:0 10px; }
-  footer a:hover { color:var(--parchment); }
+/* SEO landing pages — use the same section rhythm and components as the homepage */
+.seo-page { width:100%; max-width:none; margin:0; padding:0 0 96px; position:relative; z-index:2; }
+.seo-hero { position:relative; overflow:hidden; padding:76px 0 70px; }
+.seo-hero::after { content:""; position:absolute; width:560px; height:560px; right:-180px; top:-260px; border-radius:50%; pointer-events:none; background:radial-gradient(circle,rgba(201,160,95,.15),transparent 70%); }
+.seo-hero .wrap { max-width:1180px; }
+.seo-hero-inner { max-width:850px; position:relative; z-index:2; }
+.seo-page .kicker { display:inline-flex; align-items:center; gap:8px; background:var(--gold-soft); border:1px solid var(--line-gold); color:var(--gold-luminous); padding:7px 15px; border-radius:var(--radius-full); font-family:'Cinzel',serif; font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin-bottom:24px; }
+.seo-page h1 { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(42px,5.5vw,66px); line-height:1.08; letter-spacing:-.02em; font-weight:500; color:var(--parchment); margin:0 0 22px; max-width:18ch; }
+.seo-page .lead { max-width:58ch; font-size:18px; line-height:1.65; color:var(--text-body); margin:0 0 30px; }
+.seo-hero-actions { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+.seo-hero-actions .btn, .seo-hero-actions .btn-cta, .seo-page .btn, .seo-page .btn-cta { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:14px 26px; border-radius:var(--radius-sm); font-size:15px; font-weight:600; text-decoration:none; transition:all .25s var(--ease); }
+.seo-hero-actions .btn:first-child, .seo-page .btn-cta { background:linear-gradient(135deg,var(--gold),var(--gold-bright)); color:var(--ink); border:0; box-shadow:0 6px 22px rgba(176,138,78,.28); }
+.seo-hero-actions .btn:first-child:hover, .seo-page .btn-cta:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,160,95,.4); }
+.seo-hero-actions .btn:not(:first-child), .seo-page .btn:not(:first-child) { background:rgba(26,22,40,.6); color:var(--parchment); border:1px solid var(--line-gold); backdrop-filter:blur(8px); }
+.seo-hero-actions .btn:not(:first-child):hover, .seo-page .btn:not(:first-child):hover { border-color:var(--gold-bright); background:rgba(34,29,51,.9); }
+.seo-section { padding:64px 0; border-top:1px solid rgba(201,160,95,.10); position:relative; }
+.seo-section:nth-of-type(even) { background:linear-gradient(180deg,rgba(255,255,255,.012),rgba(255,255,255,0)); }
+.seo-section .wrap { max-width:1180px; }
+.seo-section .section-header { max-width:780px; margin:0 0 30px; }
+.seo-section .section-kicker { font-family:'Cinzel',serif; color:var(--gold-bright); font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px; }
+.seo-section h2 { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(32px,4vw,46px); line-height:1.12; font-weight:500; color:var(--parchment); margin:0 0 14px; }
+.seo-section p { max-width:76ch; }
+.seo-section p, .seo-section li { color:var(--text-body); line-height:1.75; }
+.seo-section a:not(.btn):not(.btn-cta) { color:var(--gold-luminous); text-decoration:underline; text-decoration-color:rgba(201,160,95,.35); text-underline-offset:3px; }
+.seo-section a:not(.btn):not(.btn-cta):hover { color:var(--gold-bright); text-decoration-color:currentColor; }
+.seo-panel { max-width:900px; background:linear-gradient(180deg,var(--ink-soft),var(--ink-subtle)); border:1px solid var(--line-gold); border-radius:var(--radius-lg); padding:32px 36px; box-shadow:var(--shadow-lg); position:relative; overflow:hidden; }
+.seo-panel::before { content:""; position:absolute; top:0; left:36px; right:36px; height:1px; background:linear-gradient(90deg,transparent,var(--gold-bright),transparent); }
+.seo-panel > :last-child { margin-bottom:0; }
+.seo-panel ul, .seo-panel ol { padding-left:22px; margin:14px 0 20px; }
+.seo-panel li { padding-left:4px; margin:0 0 9px; }
+.seo-panel strong { color:var(--parchment); }
+.seo-panel blockquote { border-left:2px solid var(--gold-bright); padding-left:24px; margin:0; color:var(--parchment); font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; line-height:1.55; }
+.seo-panel blockquote p { color:var(--parchment); max-width:none; }
+.seo-panel .stars { color:var(--gold-bright); letter-spacing:.2em; font-size:18px; margin-bottom:14px; }
+.seo-panel .byline, .seo-panel .fine { color:var(--parchment-muted); font-size:14px; margin-top:18px; }
+.seo-panel.notice { border-color:rgba(201,160,95,.45); background:linear-gradient(135deg,rgba(92,36,56,.25),var(--ink-soft)); }
+.seo-cta-section { padding:64px 0 8px; }
+.seo-cta-section .wrap { max-width:1180px; }
+.seo-cta-section .cta-banner { padding:64px 36px; }
+@media(max-width:700px) {
+ .seo-hero { padding:54px 0 48px; }
+ .seo-hero .wrap,.seo-section .wrap,.seo-cta-section .wrap { padding-left:20px; padding-right:20px; }
+ .seo-page h1 { font-size:clamp(38px,10vw,52px); }
+ .seo-page .lead { font-size:16px; }
+ .seo-section { padding:46px 0; }
+ .seo-panel { padding:24px 20px; }
+ .seo-panel::before { left:20px; right:20px; }
+ .seo-hero-actions { align-items:stretch; flex-direction:column; }
+ .seo-hero-actions .btn { width:100%; }
+}
 </style>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
 <script src="/protect.js"></script>
 </head>
 <body>
-<div class="bar">
-  <a class="brand" href="/">The Crow's <em>Quill</em></a>
-  <nav aria-label="Main"><a href="/">Home</a><a href="/#pricing">Pricing</a><a href="/#calculator">Quote</a><a href="/testimonials/" aria-current="page">Reviews</a><a href="/site/">Book a Commission</a></nav>
-</div>
-<main>
-<div class="kicker">Reviews</div>
-<h1>Character Illustration Reviews</h1>
-<p class="lead">If you're looking for The Crow's Quill reviews before you book, this is the page. Every character illustration review here comes from an author I've drawn for, printed in full and in their own words. First up is Tris Truslove, who commissioned endpaper artwork for her special editions.</p>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-<div class="card">
+<!-- Ambient Radial Lighting -->
+<div class="ambient-clip" aria-hidden="true">
+  <div class="ambient-glow glow-top-right"></div>
+  <div class="ambient-glow glow-center-left"></div>
+</div>
+
+<!-- Sticky Header Navigation -->
+<nav class="navbar" role="navigation" aria-label="Main Navigation" id="mainNavbar">
+  <div class="wrap">
+    <div class="nav-left">
+      <a class="brand-link" href="/" aria-label="The Crow's Quill home">
+        <img class="brand-logo" src="/images/crows-quill-logo.png" alt="The Crow's Quill" width="391" height="300">
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link" href="/#gallery" data-section="gallery">Gallery</a>
+        <a class="nav-link" href="/#pricing" data-section="pricing">Pricing</a>
+        <a class="nav-link" href="/#calculator" data-section="calculator">Quote</a>
+        <a class="nav-link" href="/#process" data-section="process">Process</a>
+        <a class="nav-link" href="/#reviews" data-section="reviews" id="navReviews" hidden>Reviews</a>
+        <a class="nav-link" href="/#licensing" data-section="licensing">Licensing</a>
+        <a class="nav-link" href="/#faq" data-section="faq">FAQ</a>
+        <a class="nav-link" href="/terms/" data-section="terms">Terms</a>
+      </div>
+    </div>
+
+    <div class="nav-utility">
+      <a href="/site/account/" class="nav-icon-link" aria-label="Sign in" title="Sign in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+      </a>
+      <a href="/site/track/" class="nav-icon-link" aria-label="Track" title="Track">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </a>
+      
+      <a href="/site/" class="nav-cta">
+        <span>Book</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobileDrawer">
+      <svg class="icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="nav-overlay" id="navOverlay"></div>
+
+  <div class="mobile-drawer" id="mobileDrawer" role="region" aria-label="Mobile Navigation">
+    <div class="drawer-section-label">Explore</div>
+    <a href="/#gallery">Gallery</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#calculator">Quote</a>
+    <a href="/#process">Process</a>
+    <a href="/#reviews" id="navReviewsMobile" hidden>Reviews</a>
+    <a href="/#licensing">Licensing</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/terms/">Terms</a>
+    <div class="drawer-section-label">Account</div>
+    <a href="/site/account/">
+      Sign in
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    </a>
+    <a href="/site/track/">
+      Track
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    </a>
+    <a href="/site/" class="drawer-cta">Book &rarr;</a>
+  </div>
+</nav>
+
+<main id="main-content" class="seo-page">
+<section class="seo-hero"><div class="wrap"><div class="seo-hero-inner"><div class="kicker">One author review</div><h1>One Author Review</h1><p class="lead">If you're looking for an honest account of working with The Crow's Quill before you book, read Tris Truslove's review of her endpaper artwork for special editions, reproduced in full and in her own words.</p></div></div></section>
+<section class="seo-section"><div class="wrap"><div class="seo-panel"><div class="card">
   <div class="stars" role="img" aria-label="Rated 5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
   <blockquote>
     <p>Wow, wow, wow. Where do I even start? I commissioned The Crows Quill to create endpaper artwork for my upcoming special editions, and honestly, it's as though they stepped inside my head and brought the scene straight out of my imagination. They captured it so perfectly. The whole process was such a joy. They kept me updated throughout, and watching the artwork grow from those first sketches into the finished piece was so exciting. In fact, the moment I received it, I immediately commissioned another. That probably says it all! As authors, we know finding an artist who understands your vision is like finding gold dust. And while a tiny part of me wants to keep The Crows Quill all to myself, their talent deserves to be shouted about. I can't wait to see the worlds they bring to life for other authors. Thank you for bringing my scene to life with so much care and talent. I'm already ridiculously excited for the next art piece!</p>
   </blockquote>
   <p class="byline"><strong>Tris Truslove</strong>, author of <em>The Daughters of Demons</em> series<br>Endpaper artwork for special editions &middot; 5 out of 5 stars &middot; 3 November 2026</p>
-</div>
+</div></div></div></section>
+<section class="seo-section"><div class="wrap"><div class="section-header"><div class="section-kicker">The Crow's Quill</div><div class="section-kicker">CLIENT FEEDBACK</div><h2>One review so far</h2></div><div class="seo-panel"><p>There's one review on this page because there's one public review to show. I'd rather show you one real author, named, with the book and the project attached, than fill this page with anonymous praise. As more authors send in their words, I'll add them here in full.</p>
+<p>If you've commissioned a piece from me and would like to leave a review, you can do it from your <a href="/site/account/">commissions page</a>, or just email me at <a href="mailto:paul@crowsquill.com">paul@crowsquill.com</a>.</p></div></div></section>
+<section class="seo-section"><div class="wrap"><div class="section-header"><div class="section-kicker">The Crow's Quill</div><div class="section-kicker">THE COMMISSION PROCESS</div><h2>What the review is really about</h2></div><div class="seo-panel"><p>Tris came to me for endpaper art, the kind of piece a reader sees the moment they open a special edition. What she describes is how every commission works here: I build a brief from your lore and references, send you sketches in the first week so you can watch the scene take shape, and deliver the finished piece as high-resolution files. You can see the prices she would have seen in the <a href="/#calculator">quote calculator</a> (portraits from $100, scenes from $230), and the booking page walks you through the whole flow in <a href="/how-to-book/">how to book</a>.</p>
 
-<h2>One review so far</h2>
-<p>There's one review on this page because there's one public review to show. I'd rather show you one real author, named, with the book and the project attached, than fill this page with anonymous praise. As more authors send in their words, I'll add them here in full.</p>
-<p>If you've commissioned a piece from me and would like to leave a review, you can do it from your <a href="/site/account/">commissions page</a>, or just email me at <a href="mailto:paul@crowsquill.com">paul@crowsquill.com</a>.</p>
 
-<h2>What the review is really about</h2>
-<p>Tris came to me for endpaper art, the kind of piece a reader sees the moment they open a special edition. What she describes is how every commission works here: I build a brief from your lore and references, send you sketches in the first week so you can watch the scene take shape, and deliver the finished piece as high-resolution files. You can see the prices she would have seen in the <a href="/#calculator">quote calculator</a> (portraits from $100, scenes from $230), and the booking page walks you through the whole flow in <a href="/how-to-book/">how to book</a>.</p>
+<p class="fine">Portraits from $100. You pay 50% to book and 50% before delivery. See the full price list in the <a href="/#calculator">quote calculator</a>.</p></div></div></section>
+<section class="seo-cta-section"><div class="wrap"><div class="cta-banner"><h2>Ready to start your commission?</h2><p>Explore the booking process and share the scene you want to bring to life.</p><div class="seo-hero-actions"><a class="btn-primary" href="/site/">Book a Commission from $100</a></div></div></div></section></main>
 
-<p><a class="btn-cta" href="/site/">Book a Commission from $100</a></p>
-<p class="fine">Portraits from $100. You pay 50% to book and 50% before delivery. See the full price list in the <a href="/#calculator">quote calculator</a>.</p>
+<footer class="footer" role="contentinfo">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">The Crow's <em>Quill</em></div>
+        <p class="footer-tagline">
+          Character illustration and cover art for dark fantasy and romantasy authors.
+        </p>
+      </div>
 
-</main>
-<footer>
-  <div>&copy; 2026 The Crow's Quill Studio</div>
-  <div style="margin-top:8px;"><a href="/">Home</a><a href="/testimonials/">Reviews</a><a href="/licences/">Licences</a><a href="/how-to-book/">How to Book</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a><a href="mailto:paul@crowsquill.com">Contact</a><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener">Instagram</a></div>
+      <div>
+        <div class="footer-heading">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="/#gallery">Portfolio Gallery</a></li>
+          <li><a href="/#commissions">Commissions</a></li>
+          <li><a href="/#pricing">Commission Tiers</a></li>
+          <li><a href="/#calculator">Quote Calculator</a></li>
+          <li><a href="/#process">3-Step Process</a></li>
+          <li><a href="/#licensing">Licensing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/commissions/">Character illustration commissions</a></li>
+          <li><a href="/guides/romantasy-character-art/">Romantasy character art</a></li>
+          <li><a href="/guides/fantasy-character-portraits-for-your-book/">Fantasy character portraits</a></li>
+          <li><a href="/guides/character-illustration-prices-for-authors/">Character art pricing guide</a></li>
+          <li><a href="/guides/character-art-licences-for-authors/">Character art licences</a></li>
+          <li><a href="/how-to-book/">How to book</a></li>
+          <li><a href="/testimonials/">Author review</a></li>
+          <li><a href="/nsfw/">NSFW commissions</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading">Client Services</div>
+        <ul class="footer-links">
+          <li><a href="/site/">Book a Commission Slot</a></li>
+          <li><a href="mailto:paul@crowsquill.com">Direct Enquiries</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-heading">Follow Along</div>
+        <ul class="footer-links">
+          <li><a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener">Instagram · @the_crows_quill</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; 2026 The Crow's Quill Studio. All rights reserved.</div>
+      <div><a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/site/account/" style="color:var(--parchment-muted);">Sign in</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track</a></div>
+    </div>
+  </div>
 </footer>
+
+<script>
+const navToggle = document.getElementById('navToggle');
+const mobileDrawer = document.getElementById('mobileDrawer');
+const navOverlay = document.getElementById('navOverlay');
+function closeDrawer() {
+  if (!mobileDrawer || !navOverlay || !navToggle) return;
+  mobileDrawer.classList.remove('open');
+  navOverlay.classList.remove('open');
+  navToggle.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+function openDrawer() {
+  if (!mobileDrawer || !navOverlay || !navToggle) return;
+  mobileDrawer.classList.add('open');
+  navOverlay.classList.add('open');
+  navToggle.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+if (navToggle && mobileDrawer && navOverlay) {
+  navToggle.addEventListener('click', () => mobileDrawer.classList.contains('open') ? closeDrawer() : openDrawer());
+  navOverlay.addEventListener('click', closeDrawer);
+  mobileDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+}
+const mainNavbar = document.getElementById('mainNavbar');
+if (mainNavbar) {
+  const onScroll = () => mainNavbar.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+</script>
 </body>
 </html>
