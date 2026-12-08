@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /site/account/
+
+# Private account and studio routes carry noindex directives and must remain crawlable
+# so search engines can read those directives. Authentication protects the tools.
 
 Sitemap: https://crowsquill.com/sitemap.xml
