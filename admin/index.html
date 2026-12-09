@@ -194,6 +194,7 @@
   .badge.hidden, .badge.notasked { background:rgba(148,141,163,0.2); color:var(--lilac-dim); }
   .panel.wide { width:min(720px, 100vw); }
   .panel a { color:var(--bronze-bright); }
+  .panel a.btn { color:var(--ink); }
   .mini-card { padding:14px 16px; margin-top:10px; background:var(--ink); border:1px solid var(--line); border-radius:6px; }
   .mini-card .mc-title { color:var(--parchment); font-size:14.5px; }
   .mini-card .mc-sub { color:var(--lilac-dim); font-size:12.5px; margin-top:2px; }
@@ -1053,7 +1054,7 @@ function openPanel(c) {
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
           <button class="btn-ghost" id="copyRefIdBtn" type="button" style="font-size:12px;padding:6px 12px;">Copy Reference ID</button>
           <button class="btn-ghost" id="copyTrackLinkBtn" type="button" style="font-size:12px;padding:6px 12px;">Copy Portal Link</button>
-          <a href="/site/account/?as=${encodeURIComponent(c.client?.email || '')}&c=${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Opens this commission in the client's account, read-only, as the client sees it" class="btn" style="font-size:12px;padding:6px 12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">Open Client Portal ↗</a>
+          <a href="/site/account/?as=${encodeURIComponent(c.client?.email || '')}&c=${encodeURIComponent(c.id)}" target="_blank" rel="noopener" title="Opens this commission in the client's account, read-only, as the client sees it" class="btn" style="font-size:12px;padding:6px 12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">Open Client Portal</a>
         </div>
         <div id="portalCopyMsg" style="font-size:12px;color:var(--ok);margin-top:8px;display:none;"></div>
       </div>

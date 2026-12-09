@@ -550,6 +550,7 @@
         <button type="button" role="tab" id="tab-gallery" aria-controls="pane-gallery" aria-selected="false" data-tab="gallery">Finished pieces<span class="count" id="cnt-gallery"></span></button>
         <button type="button" role="tab" id="tab-chars" aria-controls="pane-chars" aria-selected="false" data-tab="chars">Characters<span class="count" id="cnt-chars"></span></button>
         <button type="button" role="tab" id="tab-inv" aria-controls="pane-inv" aria-selected="false" data-tab="inv">Payments</button>
+        <button type="button" role="tab" id="tab-referral" aria-controls="pane-referral" aria-selected="false" data-tab="referral">Referral Credit</button>
       </div>
 
       <div role="tabpanel" id="pane-comms" aria-labelledby="tab-comms">
@@ -585,9 +586,6 @@
         </div>
       </section>
 
-      <!-- Share my art, get credit: the referral card, shown on the home view as soon as they sign in -->
-      <div id="referralHome"></div>
-
       <div role="tabpanel" id="pane-gallery" aria-labelledby="tab-gallery" hidden>
         <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
         <h3 class="pane-title">Finished pieces</h3>
@@ -616,6 +614,12 @@
         <h3 class="pane-title">Payments</h3>
         <p class="rp-intro">What each commission costs, what you've paid, your receipts, and what you may use the artwork for.</p>
         <div id="invList"></div>
+      </div>
+
+      <div role="tabpanel" id="pane-referral" aria-labelledby="tab-referral" hidden>
+        <button type="button" class="linkish pane-back" data-tab="comms">&larr; Back to my commission</button>
+        <!-- Share my art, get credit: the referral card, rendered by initReferrals() once signed in -->
+        <div id="referralHome"></div>
       </div>
     </div>
 
@@ -1261,10 +1265,9 @@ function setTab(t) {
   tab = t;
   document.querySelectorAll('.tabs [data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   const solo = SOLO();
-  ['comms', 'gallery', 'chars', 'inv'].forEach((k) => { $('pane-' + k).hidden = k !== t || (solo && k === 'comms'); });
+  ['comms', 'gallery', 'chars', 'inv', 'referral'].forEach((k) => { $('pane-' + k).hidden = k !== t || (solo && k === 'comms'); });
   $('soloView').style.display = solo && t === 'comms' ? 'block' : 'none';
   $('bookSec').style.display = t === 'comms' && bookShown() ? '' : 'none';
-  $('referralHome').style.display = t === 'comms' ? '' : 'none';
   if (t === 'gallery') renderGallery();
   if (t === 'chars') renderChars();
   if (t === 'inv') renderInvoices();
