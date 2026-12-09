@@ -1531,6 +1531,12 @@
       transition-duration: 0.001s !important;
     }
   }
+
+/* Visual balance pass (2026-12-09): centred section furniture on one axis */
+.section-header { text-align:center; max-width:680px; margin-left:auto; margin-right:auto; }
+.section-header .section-kicker { justify-content:center; }
+.section-subtitle { margin-left:auto; margin-right:auto; }
+.wrap > p { max-width:680px; margin-left:auto; margin-right:auto; text-align:center; }
 </style>
 <script src="/protect.js"></script>
 </head>
@@ -1553,7 +1559,7 @@
         <a class="nav-link" href="/#pricing" data-section="pricing">Pricing</a>
         <a class="nav-link" href="/#calculator" data-section="calculator">Quote</a>
         <a class="nav-link" href="/#process" data-section="process">Process</a>
-        <a class="nav-link" href="/#reviews" data-section="reviews" id="navReviews" hidden>Reviews</a>
+        <a class="nav-link" href="/#reviews" data-section="reviews" id="navReviews">Reviews</a>
         <a class="nav-link" href="/#licensing" data-section="licensing">Licensing</a>
         <a class="nav-link" href="/#faq" data-section="faq">FAQ</a>
         <a class="nav-link" href="/terms/" data-section="terms">Terms</a>
@@ -1596,7 +1602,7 @@
     <a href="/#pricing">Pricing</a>
     <a href="/#calculator">Quote</a>
     <a href="/#process">Process</a>
-    <a href="/#reviews" id="navReviewsMobile" hidden>Reviews</a>
+    <a href="/#reviews" id="navReviewsMobile">Reviews</a>
     <a href="/#licensing">Licensing</a>
     <a href="/#faq">FAQ</a>
     <a href="/terms/">Terms</a>
@@ -1730,7 +1736,6 @@
         <div class="footer-heading">Client Services</div>
         <ul class="footer-links">
           <li><a href="/site/">Book a Commission Slot</a></li>
-          <li><a href="/admin/">Studio Management</a></li>
           <li><a href="mailto:paul@crowsquill.com">Direct Enquiries</a></li>
         </ul>
       </div>
@@ -1738,7 +1743,7 @@
 
     <div class="footer-bottom">
       <div>&copy; 2026 The Crow's Quill Studio. All rights reserved.</div>
-      <div><a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/site/account/" style="color:var(--parchment-muted);">My commissions</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track a commission</a> &middot; <a href="/admin/" style="color:var(--parchment-muted);">Studio login</a> &middot; <a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--parchment-muted);">Instagram</a></div>
+      <div><a href="/privacy/" style="color:var(--parchment-muted);">Privacy</a> &middot; <a href="/terms/" style="color:var(--parchment-muted);">Terms</a> &middot; <a href="/site/account/" style="color:var(--parchment-muted);">My commissions</a> &middot; <a href="/site/track/" style="color:var(--parchment-muted);">Track a commission</a> &middot; <a href="https://www.instagram.com/the_crows_quill/" target="_blank" rel="noopener" style="color:var(--parchment-muted);">Instagram</a></div>
     </div>
   </div>
 </footer>
