@@ -4,6 +4,16 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/testimonial",
+      "destination": "/testimonials/",
+      "permanent": true
+    },
+    {
+      "source": "/testimonial/",
+      "destination": "/testimonials/",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
