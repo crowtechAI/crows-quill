@@ -1502,14 +1502,6 @@
     position: relative;
     padding-left: 18px;
   }
-  .licensing-list li::before {
-    content: '✦';
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: var(--gold-bright);
-    font-size: 10px;
-  }
   .licensing-list li strong {
     color: var(--parchment);
     font-weight: 600;
@@ -1531,11 +1523,6 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-  }
-  .licensing-point-icon {
-    font-size: 15px;
-    color: var(--gold-bright);
-    margin-bottom: 2px;
   }
   .licensing-point strong {
     font-size: 13.5px;
@@ -1803,17 +1790,6 @@
   .corner-tr { top: -1px; right: -1px; border-top: 2px solid var(--gold-bright); border-right: 2px solid var(--gold-bright); }
   .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--gold-bright); border-left: 2px solid var(--gold-bright); }
   .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--gold-bright); border-right: 2px solid var(--gold-bright); }
-  .hero-quill {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--ink);
-    padding: 8px 18px;
-    color: var(--gold-bright);
-    line-height: 0;
-  }
-  .hero-quill svg { width: 40px; height: 40px; display: block; }
   .hero h1 {
     font-size: clamp(44px, 6vw, 74px);
     max-width: 16em;
@@ -1857,13 +1833,63 @@
   @media (max-width: 640px) {
     header.hero { padding: 56px 0 64px; }
     .hero-frame { padding: 56px 22px 40px; }
-    .hero-quill svg { width: 34px; height: 34px; }
   }
 
   .hero-tagline { margin: 0 0 1.1rem; color: var(--gold-bright); font-family: 'Cinzel', serif; letter-spacing: .06em; font-size: clamp(1rem, 2vw, 1.2rem); }
   .hero-supporting { max-width: 60ch; margin: 0 auto 1.25rem; color: var(--parchment-muted); font-size: .96rem; }
   .hero-supporting a, .seo-context-links a { color: var(--gold-bright); text-decoration: underline; text-underline-offset: .2em; }
   .seo-context-links { max-width: 70ch; margin: 1rem auto 0; color: var(--parchment-muted); font-size: .94rem; line-height: 1.8; }
+
+  /* Homepage tidy: keep the existing palette, content and controls. */
+  header.hero { padding: clamp(26px, 4vw, 56px) 0 clamp(12px, 2vw, 28px); }
+  .hero-frame { padding: 44px clamp(24px, 5vw, 56px) 36px; }
+  .hero h1 { font-size: clamp(42px, 5.2vw, 70px); margin-bottom: 16px; text-wrap: balance; }
+  .hero-tagline { margin: 0 auto 14px; }
+  .hero-lead { font-size: clamp(15px, 2vw, 17px); margin-bottom: 16px; }
+  .hero-supporting { margin-bottom: 20px; }
+  .hero .hero-buttons { gap: 12px; margin-bottom: 18px; }
+  .hero-buttons a { justify-content: center; }
+  .hero-avail { margin-bottom: 24px; }
+  .hero-badges { gap: 18px; padding-top: 20px; }
+  .divider-wrap { padding: 16px 0; }
+  section { padding-block: clamp(44px, 6vw, 72px); }
+  .section-header { margin-bottom: clamp(24px, 4vw, 40px); }
+  .section-header.text-center .section-subtitle { margin-inline: auto; }
+  .section-subtitle + .section-subtitle { margin-top: 8px; }
+  .licensing-list { list-style: disc outside; padding-left: 1em; }
+  .licensing-list li { padding-left: 0; }
+  .licensing-list li::marker { color: var(--gold-bright); }
+  .estimator-container > *, .receipt-row span:first-child, .pl-row span:first-child { min-width: 0; }
+  .receipt-row { gap: 12px; }
+  .receipt-row span:last-child, .pl-row span:last-child { flex-shrink: 0; }
+
+  @media (max-width: 960px) {
+    .nav-links, .nav-utility { display: none; }
+    .nav-toggle { display: flex; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding-inline: 16px; }
+    .mobile-drawer { padding-inline: 16px; }
+    .hero-frame { padding: 27px 17px 24px; }
+    .hero h1 { font-size: clamp(28px, 8.4vw, 40px); margin-bottom: 12px; }
+    .hero-tagline { font-size: .86rem; margin-bottom: 12px; }
+    .hero-lead, .hero-supporting { font-size: .94rem; line-height: 1.54; margin-bottom: 14px; }
+    .hero .hero-buttons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .hero-buttons a { padding: 11px 12px; text-align: center; }
+    .hero-avail { padding: 7px 12px; margin-bottom: 20px; font-size: 13px; }
+    .hero-badges { gap: 16px 10px; padding-top: 16px; }
+    .hero-badge-item strong { font-size: 20px; }
+    .section-subtitle { font-size: 15px; }
+    .gallery-grid, .price-tier-grid, .process-timeline, .licensing-grid { gap: 16px; }
+    .estimator-container { padding: 20px 14px; gap: 24px; }
+    .receipt-box, .price-card, .process-card, .licensing-card, .pl-card { padding: 20px 16px; }
+    .calc-options { grid-template-columns: minmax(0, 1fr) !important; }
+    .faq-question { gap: 12px; }
+    .cta-banner { padding: 40px 16px; }
+    .cta-banner p { font-size: 16px; margin-bottom: 22px; }
+    .cta-banner .btn-primary { justify-content: center; max-width: 100%; padding: 14px 16px !important; }
+    footer.footer { padding-top: 42px; }
+  }
 </style>
 <script src="/protect.js"></script>
 </head>
@@ -1957,10 +1983,6 @@
       <span class="hero-corner corner-tr" aria-hidden="true"></span>
       <span class="hero-corner corner-bl" aria-hidden="true"></span>
       <span class="hero-corner corner-br" aria-hidden="true"></span>
-
-      <div class="hero-quill" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M54.5 5.5c-14.5 1-28 9.5-36 22C13.5 35 10.5 44 9.5 52L7 58.5 13.5 56c8-1 17-4 24.5-9.5 12.5-8 21-21.5 22-36 .2-3.2-2.8-6.2-6-6z"/><path d="M9.5 54.5C17 40 31 24.5 49.5 12"/></svg>
-      </div>
 
       <h1>Character illustration commissions for <span class="gilded">dark fantasy and romantasy authors</span></h1>
       <p class="hero-tagline">Your characters, drawn in <span class="gilded">ink and firelight</span></p>
@@ -2441,17 +2463,14 @@
         <p class="licensing-lead">Your licence starts once you've paid the final balance. Clear, fair rights, made for indie authors.</p>
         <div class="licensing-subgrid">
           <div class="licensing-point">
-            <div class="licensing-point-icon">✦</div>
             <strong>Lore &amp; Character Ownership</strong>
             <p>You retain 100% of the rights to your original characters and story. I will never sell or use art of your characters without your say-so.</p>
           </div>
           <div class="licensing-point">
-            <div class="licensing-point-icon">🛡</div>
             <strong>Human Art &amp; AI Protection</strong>
             <p>Crop it and add text overlays as much as you like. Repainting needs my say-so, and your art is never used to train generative AI or uploaded to AI image generators.</p>
           </div>
           <div class="licensing-point">
-            <div class="licensing-point-icon">🗓</div>
             <strong>Embargoes &amp; Credit</strong>
             <p>I respect your cover reveal schedule and never post early. A credit (&ldquo;Art by The Crow&rsquo;s Quill&rdquo;) on portfolio showcases is lovely, but you don't need it on every ad.</p>
           </div>
